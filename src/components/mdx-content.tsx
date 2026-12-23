@@ -2,6 +2,7 @@
 
 import { useState, type ComponentProps, type ElementType, type ReactNode } from "react"
 import * as runtime from "react/jsx-runtime"
+import { FontDemo } from "@/components/font-demo"
 
 type PreProps = ComponentProps<"pre"> & {
   "data-language"?: string
@@ -161,5 +162,5 @@ interface MDXProps {
 
 export function MDXContent({ code, components }: MDXProps) {
   const Component = useMDXComponent(code)
-  return <Component components={{ a: MdxLink, pre: CopyablePre, Note, ...components }} />
+  return <Component components={{ a: MdxLink, pre: CopyablePre, Note, FontDemo, ...components }} />
 }
