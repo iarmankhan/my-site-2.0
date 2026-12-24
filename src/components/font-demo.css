@@ -32,7 +32,7 @@
 }
 @font-face {
   font-family: "Font demo pet";
-  src: url("/fonts/font-demos/Comma.woff2") format("woff2");
+  src: url("/fonts/font-demos/Comma.woff2?v=2") format("woff2");
   /* The big one, so the text shows in the site font until it arrives. */
   font-display: swap;
 }

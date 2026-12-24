@@ -17,6 +17,19 @@ import "./font-demo.css";
 // This component only types into the box. The hearts, sums, counts, yes or no
 // and the pet are all drawn by the fonts, so they also work before hydration.
 
+/**
+ * Apple's text engine draws every space in the pet font far too wide, so there
+ * its box types the font's other space, U+E000, instead.
+ */
+function webSpaces(text: string) {
+  const apple =
+    /apple/i.test(navigator.vendor) &&
+    /Mac|iPhone|iPad/.test(navigator.userAgent);
+  return apple
+    ? text.replaceAll(" ", "\uE000")
+    : text;
+}
+
 const L_SHAPE = [..."#..#..###"];
 const PIXEL_NAMES = ["Top", "Middle", "Bottom"].flatMap((row) =>
   ["left", "centre", "right"].map((column) => `${row} ${column}`),
@@ -256,14 +269,22 @@ export function FontDemo({ name }: { name: FontDemoName }) {
   });
 
   function type(nextText: string, nextResult = { note: "" }) {
-    setText(nextText);
+    setText(name === "pet" ? webSpaces(nextText) : nextText);
     setResult(nextResult);
   }
 
   const field = {
     value: text,
-    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      type(event.target.value),
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      const box = event.target;
+      // Swapped in the box itself first, so that React leaves the caret alone.
+      if (name === "pet" && webSpaces(box.value) !== box.value) {
+        const { selectionStart, selectionEnd } = box;
+        box.value = webSpaces(box.value);
+        box.setSelectionRange(selectionStart, selectionEnd);
+      }
+      type(box.value);
+    },
     "aria-label": demo.label,
     spellCheck: false,
     autoComplete: "off",
