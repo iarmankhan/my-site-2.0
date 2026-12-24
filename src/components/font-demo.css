@@ -30,6 +30,34 @@
   font-family: "Font demo neuron";
   src: url("/fonts/font-demos/08-neuron.ttf") format("truetype");
 }
+@font-face {
+  font-family: "Font demo pet";
+  src: url("/fonts/font-demos/Comma.woff2") format("woff2");
+  /* The big one, so the text shows in the site font until it arrives. */
+  font-display: swap;
+}
+
+/* Breathing and blinking are variation axes in the pet's font. */
+@keyframes font-demo-pet {
+  0%,
+  40%,
+  43%,
+  80%,
+  100% {
+    font-variation-settings: "LIFE" 0, "BLNK" 0;
+  }
+  20%,
+  60% {
+    font-variation-settings: "LIFE" 100, "BLNK" 0;
+  }
+  41.5%,
+  81.5% {
+    font-variation-settings: "LIFE" 0, "BLNK" 100;
+  }
+  83% {
+    font-variation-settings: "LIFE" 0, "BLNK" 0;
+  }
+}
 
 .font-demo {
   /* The purple the fonts draw their answers in. */
@@ -156,6 +184,44 @@
     overflow: hidden;
   }
 
+  [data-one-line] {
+    --line: 170px;
+    font-size: 54px;
+    line-height: var(--line);
+    /* The pet only animates while it is on screen. */
+    content-visibility: auto;
+    contain-intrinsic-height: var(--line);
+  }
+
+  [data-one-line]::after {
+    content: none;
+  }
+
+  [data-one-line] input {
+    grid-area: 1 / 1;
+    width: 100%;
+    min-width: 0;
+    /* The tall poses are cut off in Chrome if the height isn't the line's. */
+    height: auto;
+    padding: 0 48px 0 18px;
+    border-radius: 7px;
+    background: none;
+    font: inherit;
+    font-feature-settings: inherit;
+    letter-spacing: inherit;
+  }
+
+  /* content-visibility clips anything drawn outside the box. */
+  [data-one-line] input:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-one-line] input {
+      animation: font-demo-pet 5.2s infinite steps(9);
+    }
+  }
+
   /* Says the box is editable, until it is being edited. */
   .font-demo-icon-edit {
     grid-area: 1 / 1;
@@ -168,7 +234,8 @@
     transition: opacity 160ms ease;
   }
 
-  textarea:focus + .font-demo-icon-edit {
+  textarea:focus + .font-demo-icon-edit,
+  input:focus + .font-demo-icon-edit {
     opacity: 0;
   }
 
@@ -180,6 +247,10 @@
 
     .font-demo-box {
       font-feature-settings: "calt" 0;
+    }
+
+    [data-one-line] {
+      font-feature-settings: "ccmp" 0;
     }
   }
 
@@ -379,6 +450,11 @@
   @media (max-width: 600px) {
     .font-demo-box {
       font-size: 26px;
+    }
+
+    [data-one-line] {
+      --line: 120px;
+      font-size: 32px;
     }
 
     .font-demo-stage:has(.font-demo-pixels),

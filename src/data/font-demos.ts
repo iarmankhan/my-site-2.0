@@ -1,6 +1,6 @@
 import rules from "@/data/font-demo-rules.json";
 
-export type FontDemoName = keyof typeof rules;
+export type FontDemoName = keyof typeof rules | "pet";
 
 export interface FontDemoTry {
   label: string;
@@ -14,8 +14,8 @@ interface FontDemoData {
   /** File in public/fonts/font-demos, declared as "Font demo <name>" in font-demo.css. */
   file: string;
   size: string;
-  /** The exact rules compiled into the font. */
-  rules: string;
+  /** The exact rules compiled into the font. Left out when they are too long to show. */
+  rules?: string;
   sample: string;
   /** What a screen reader calls the box. */
   label: string;
@@ -23,7 +23,7 @@ interface FontDemoData {
   note: string;
   tries: FontDemoTry[];
   /** Rules to highlight, by how the line starts. */
-  highlight: string[];
+  highlight?: string[];
   /** For long rules: the lines shown while folded, by how the line starts. */
   excerpt?: string[];
 }
@@ -257,6 +257,46 @@ export const fontDemos: Record<FontDemoName, FontDemoData> = {
       "lookup pixel1 ",
       "lookup answer",
       "} calt",
+    ],
+  },
+  pet: {
+    file: "Comma.woff2",
+    size: "530 KB",
+    sample: "hello",
+    label: "One line of text with a pet at the end that reacts to it",
+    note: "Keep typing. It stays at the end of the line and eats every letter.",
+    tries: [
+      {
+        label: "i’m sad",
+        text: "i'm sad",
+        note: "Sad is one of the words it knows.",
+      },
+      {
+        label: "i am so angry",
+        text: "i am so angry",
+        note: "This one is on its list too, and it goes red.",
+      },
+      {
+        label: "i am confused",
+        text: "i am confused",
+        note: "The question marks are part of the drawing. They’re not in the text.",
+      },
+      {
+        label: "i’m not sad",
+        text: "i'm not sad",
+        note: "Not flips the next feeling, so it’s happy.",
+      },
+      {
+        label: "extraordinarily",
+        text: "extraordinarily",
+        note: "Fifteen letters without a break, so it’s as round as it gets.",
+      },
+      {
+        label: "nobody is sad",
+        text: "nobody is sad",
+        note: "Wrong. It knows what not does, but nobody is just more food.",
+        wrong: true,
+      },
     ],
   },
 };
