@@ -1,6 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ComponentProps,
+} from "react";
 import {
   fontDemos,
   type FontDemoName,
@@ -8,8 +14,8 @@ import {
 } from "@/data/font-demos";
 import "./font-demo.css";
 
-// This component only types into the box. The hearts, sums, counts and yes or
-// no are all drawn by the fonts, so they also work before hydration.
+// This component only types into the box. The hearts, sums, counts, yes or no
+// and the pet are all drawn by the fonts, so they also work before hydration.
 
 const L_SHAPE = [..."#..#..###"];
 const PIXEL_NAMES = ["Top", "Middle", "Bottom"].flatMap((row) =>
@@ -98,7 +104,9 @@ function RuleLines({
 }
 
 function Rules({ name }: { name: FontDemoName }) {
-  const { rules, highlight, excerpt, file } = fontDemos[name];
+  const { rules, highlight = [], excerpt, file } = fontDemos[name];
+  if (!rules) return null;
+
   const lines = rules.split("\n");
   const all = <RuleLines lines={lines} highlight={highlight} file={file} />;
 
@@ -223,6 +231,23 @@ function NeuronSteps() {
   );
 }
 
+/**
+ * The pet's box. Every wrapped line would end in its own pet, so this one
+ * scrolls sideways instead, and a button's text scrolls to where the pet is.
+ */
+function LineInput(props: ComponentProps<"input">) {
+  const input = useRef<HTMLInputElement>(null);
+
+  useLayoutEffect(() => {
+    const line = input.current;
+    if (line && line !== document.activeElement) {
+      line.scrollLeft = line.scrollWidth;
+    }
+  }, [props.value]);
+
+  return <input ref={input} type="text" {...props} />;
+}
+
 export function FontDemo({ name }: { name: FontDemoName }) {
   const demo = fontDemos[name];
   const [text, setText] = useState(demo.sample);
@@ -234,6 +259,18 @@ export function FontDemo({ name }: { name: FontDemoName }) {
     setText(nextText);
     setResult(nextResult);
   }
+
+  const field = {
+    value: text,
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      type(event.target.value),
+    "aria-label": demo.label,
+    spellCheck: false,
+    autoComplete: "off",
+    autoCapitalize: "none",
+    autoCorrect: "off",
+    "data-gramm": "false",
+  };
 
   return (
     <div className="font-demo">
@@ -264,19 +301,14 @@ export function FontDemo({ name }: { name: FontDemoName }) {
         <div
           className="font-demo-box"
           data-text={text}
+          data-one-line={name === "pet" || undefined}
           style={{ fontFamily: `"Font demo ${name}", var(--font-sans)` }}
         >
-          <textarea
-            rows={1}
-            value={text}
-            onChange={(event) => type(event.target.value)}
-            aria-label={demo.label}
-            spellCheck={false}
-            autoComplete="off"
-            autoCapitalize="none"
-            autoCorrect="off"
-            data-gramm="false"
-          />
+          {name === "pet" ? (
+            <LineInput {...field} />
+          ) : (
+            <textarea rows={1} {...field} />
+          )}
           <Icon name="edit" />
         </div>
       </div>
