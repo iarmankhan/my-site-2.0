@@ -12,7 +12,7 @@ export const experience: Experience[] = [
     role: "Principal Engineer",
     dates: "May 2024 — Present",
     description:
-      "Founding principal engineer for teen mental health platform. Built an agentic AI system, scaled from 30 to 3.8K+ active users.",
+      "Founding engineer for a teen mental health product. Built the React Native app, backend and staff dashboards from inception, then worked across platform architecture and production AI as the product grew.",
     url: "https://www.somethings.com/",
   },
   {

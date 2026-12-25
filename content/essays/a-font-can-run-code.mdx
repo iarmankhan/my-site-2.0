@@ -1,0 +1,143 @@
+---
+title: "A font can run code. Here's how."
+seoTitle: "How a Font Can Run Code: From One Letter Swap to a Neuron"
+slug: a-font-can-run-code
+date: 2026-12-23
+description: "From swapping one letter to a neuron, with a tiny font you can type into at every step."
+seoDescription: "How fonts that compute work, explained with eight tiny fonts you can type into: GSUB substitutions, ligatures, word boundaries, lookup tables, a counter and a neuron."
+featured: true
+draft: false
+---
+
+I saw [Slop Sans](https://github.com/context-dot-dev/slopsans), a font that underlines AI clichés, and wanted to make one. That ended up as a font that can do math. Type `347+589=` and it draws `936`, without any JavaScript.
+
+AI agents built it, and I wanted to know how it works. So here it is as eight tiny fonts, one idea each, and a pet at the end. Every box below is a real font that you can type in, and the first eight are about 10 KB each.
+
+## A font can swap one drawing for another
+
+Your text is a list of characters. A font is a set of drawings (they're called glyphs) and a map that says which character gets which drawing.
+
+Before anything shows up on screen, a program called a shaping engine turns your text into glyphs. Chrome and Firefox use one called HarfBuzz. The font is allowed to give it instructions at this step, like "when you see this glyph, use that one". Those instructions live in a table called GSUB, short for glyph substitution.
+
+Everything else in this post is that one instruction, stacked many times.
+
+<FontDemo name="swap" />
+
+Type an `a` and you get an `o`. If you select the text and copy it, you still get `a`, because only the drawing changed.
+
+## Several glyphs can become one
+
+Designers already use this so that `f` and `i` don't crash into each other. It's called a ligature, and nothing stops you from using it for something silly.
+
+<FontDemo name="ligature" />
+
+## A rule can check the neighbors
+
+You can put a condition on a swap, so it only happens when certain glyphs are around. In the rules below, the `'` marks the glyph that changes and `lookup red` says what to change it to.
+
+The red comes from two more tables, COLR and CPAL. COLR says which layers make up a glyph and CPAL holds the colors.
+
+<FontDemo name="colour" />
+
+## It has no idea what a word is
+
+Type `lollipop` in the box above and part of it lights up. The font sees `l`, `o`, `l` and that's enough for it.
+
+So you have to tell it. An `ignore` line says "if there's a letter before or after, leave this alone".
+
+<FontDemo name="boundary" />
+
+## Let Python write the rules
+
+The rules are plain text (the format is called a feature file), so a few lines of Python can write them for you. This loop takes a list of words and writes the rules for each one:
+
+```python
+for word in ["banana", "noodle", "goose", "yeet", "pickle"]:
+    marked = " ".join(f"{c}'" for c in word)
+    rules.append(f"ignore sub @letter {marked};")
+    rules.append(f"ignore sub {marked} @letter;")
+    rules.append("sub " + " ".join(f"{c}' lookup red" for c in word) + ";")
+```
+
+<FontDemo name="generated" />
+
+[Comic Words](https://fonts.arman.wtf/comic/) is this same loop with about 3,400 words, where the glyphs swap to a comic typeface.
+
+## Try it yourself
+
+You need Python and a library called [fontTools](https://github.com/fonttools/fonttools). Take any `.ttf` you're allowed to modify (Inter is a good one) and run this:
+
+```python
+# pip install fonttools
+from fontTools.ttLib import TTFont
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+
+font = TTFont("Inter-Regular.ttf")
+addOpenTypeFeaturesFromString(font, """
+    feature calt {
+        sub a by o;
+    } calt;
+""")
+font.save("Silly.ttf")
+```
+
+Load `Silly.ttf` with CSS `@font-face` and every `a` on your page is an `o`. It works without any extra CSS because `calt` (contextual alternates) is a feature browsers keep on by default. One catch: this throws away the substitutions the font already had, and on Inter the kerning goes with them. That's fine for playing around, but you'd want to fix it in a real font.
+
+## For small sums, memorize the answers
+
+Now the math. A font can't add, but it can memorize. There are only 100 ways to add two single digits, so a loop can write all 100 rules. Each one says that when `3+4=` shows up, put a `7` after it.
+
+<FontDemo name="table" />
+
+This falls apart fast. Two 6-digit numbers have a trillion combinations, and no font can hold that. So it has to add the way you did in school, one column at a time, carrying the one. And to carry something, it needs memory.
+
+## A glyph can be a variable
+
+This is where it made sense to me.
+
+A font has no variables. But you can add extra glyphs, visible or not, and *whichever glyph is sitting there* is the value. To add one, you swap glyph `3` for glyph `4`.
+
+In this box, typing `=` drops in a counter glyph that shows 0. Then a group of rules looks one position back, the next group looks two back, and so on. Each time one finds a `|`, the counter goes up.
+
+<FontDemo name="counting" />
+
+The groups run in order over the whole line, so each one sees what the one before it left behind. That gives you a program: the glyphs are the memory, and the order of the groups is the order things happen in.
+
+The [big calculator](https://fonts.arman.wtf/) is this with a lot more bookkeeping. There's one glyph for each digit of the answer, a pass that adds each column and a pass that handles the carry. Multiply and divide are longer versions of the same thing.
+
+## A neuron is that counter with weights
+
+A neuron takes a few inputs, multiplies each one by a weight, adds them up, and fires if the total is high enough.
+
+We already have every piece for that. The inputs are 9 pixels, typed as `#` or `.`. The total is a hidden glyph, adding a weight is a substitution, and one last rule turns a big total into "yes" and anything else into "no".
+
+This one answers "is this an L?". The total starts at -7. A pixel that belongs to the L adds 2 when it's on, and a pixel that doesn't belong takes away 2.
+
+<FontDemo name="neuron" />
+
+It can handle a mistake. Turn one `#` of the L into a `.` and it still says yes, because the total is still above zero.
+
+The [digit reader](https://fonts.arman.wtf/) is the same thing many times over. 35 pixels go into 20 neurons, those go into 10 more (one per digit), and the font picks the highest one by counting down from the top. Nobody picked those weights by hand. A small Python script learned them first, and then they were written into the font as rules.
+
+In the benchmark it reads a digit in about 2 milliseconds, and it got 1,999 of 2,000 messy ones right.
+
+## A pet can live at the end of the line
+
+The last one I made is [Comma](https://fonts.arman.wtf/comma/), a small creature that lives in your text. It hatches from your first few letters, gets chubby on long words and reacts when you tell it how you feel. Try `i'm sad` or `i am so angry`.
+
+<FontDemo name="pet" />
+
+This is the counter again, with more things to remember. Behind every character the font tucks a few invisible glyphs for mood, belly, age and hat. Each one looks at the one before it and at the character it's on, and works out what it should be now. So by the time you reach the end of the line, the last set knows what happened along the way.
+
+Then there's the part I like. A font doesn't know where your line ends, but it can check whether something comes next. Stripped down, the rules look like this:
+
+```
+ignore sub @pet' @char;   # something comes after, stay invisible
+sub @pet' lookup draw;    # nothing comes after, draw the pet
+```
+
+Every character carries a pet and only the last one gets drawn, which is why it looks like it's following you as you type.
+
+The catch is that it only sees the text that's there right now. Delete a word and the pet goes back to how it was before, with no memory of you taking its food away.
+
+I also made [Comic Words](https://fonts.arman.wtf/comic/), where funny words turn into comic lettering as you type. The code for it, for Comma and for the eight tiny fonts on this page is [on GitHub](https://github.com/iarmankhan/fonts-that-compute). If you build a weird one, I'd like to see it.

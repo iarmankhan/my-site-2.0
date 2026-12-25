@@ -2,6 +2,7 @@
 
 import { useState, type ComponentProps, type ElementType, type ReactNode } from "react"
 import * as runtime from "react/jsx-runtime"
+import { FontDemo } from "@/components/font-demo"
 
 type PreProps = ComponentProps<"pre"> & {
   "data-language"?: string
@@ -132,6 +133,23 @@ function CopyablePre({ children, ...props }: PreProps) {
   )
 }
 
+function Note({ children, anchor }: { children: ReactNode; anchor?: "code" }) {
+  return (
+    <aside className={`article-note${anchor === "code" ? " article-note-code" : ""}`}>
+      <svg className="article-note-arrow" aria-hidden="true" viewBox="0 0 38 28" fill="none">
+        <path
+          d="M36 3C22 2 21 19 3 19m0 0 8-6m-8 6 9 5"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+      {children}
+    </aside>
+  )
+}
+
 const useMDXComponent = (code: string) => {
   const fn = new Function(code)
   return fn({ ...runtime }).default
@@ -144,5 +162,5 @@ interface MDXProps {
 
 export function MDXContent({ code, components }: MDXProps) {
   const Component = useMDXComponent(code)
-  return <Component components={{ a: MdxLink, pre: CopyablePre, ...components }} />
+  return <Component components={{ a: MdxLink, pre: CopyablePre, Note, FontDemo, ...components }} />
 }

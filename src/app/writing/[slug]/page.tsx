@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { format } from "date-fns";
 import { essays } from "#velite";
-import { getEssayBySlug, getEssaysBySeries } from "@/lib/content";
+import { getEssayBySlug } from "@/lib/content";
 import { MDXContent } from "@/components/mdx-content";
 import { JsonLd } from "@/components/json-ld";
 import { absoluteUrl, siteConfig } from "@/lib/seo";
@@ -52,16 +52,6 @@ export default async function EssayPage({ params }: Props) {
   const url = absoluteUrl(`/writing/${essay.slug}`);
   const publishedIso = new Date(essay.date).toISOString();
   const headline = essay.seoTitle ?? essay.title;
-  const seriesEssays = essay.series ? getEssaysBySeries(essay.series) : [];
-  const seriesIndex = seriesEssays.findIndex(
-    (seriesEssay) => seriesEssay.slug === essay.slug,
-  );
-  const previousSeriesEssay =
-    seriesIndex > 0 ? seriesEssays[seriesIndex - 1] : undefined;
-  const nextSeriesEssay =
-    seriesIndex >= 0 && seriesIndex < seriesEssays.length - 1
-      ? seriesEssays[seriesIndex + 1]
-      : undefined;
   const blogPosting = {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -86,22 +76,17 @@ export default async function EssayPage({ params }: Props) {
   };
 
   return (
-    <article className="animate-in">
+    <article className="interior-page article-page">
       <JsonLd data={blogPosting} />
-      <div className="mb-8">
-        <Link
-          href="/writing"
-          className="text-sm text-(--color-foreground-muted) hover:text-(--color-accent) transition-colors"
-        >
-          ← Back to writing
+      <div>
+        <Link href="/writing" className="article-back">
+          ← Writing
         </Link>
       </div>
 
-      <header className="mb-10">
-        <h1 className="font-bold text-3xl sm:text-4xl tracking-tight leading-tight text-balance">
-          {essay.title}
-        </h1>
-        <div className="mt-4 flex items-center gap-2 text-sm text-(--color-foreground-muted)">
+      <header>
+        <h1 className="page-title">{essay.title}</h1>
+        <div className="article-meta flex items-center gap-2">
           <time className="tabular-nums">
             {format(new Date(essay.date), "MMM d, yyyy")}
           </time>
@@ -117,40 +102,20 @@ export default async function EssayPage({ params }: Props) {
         </div>
       </header>
 
-      {essay.series && seriesEssays.length > 1 && (
-        <section className="mb-10 border-l border-(--color-border) pl-4">
-          <h2 className="text-xs font-medium uppercase tracking-[0.14em] text-(--color-foreground-muted)">
-            Part of {essay.series}
-          </h2>
-          <p className="mt-1 text-sm text-(--color-foreground-muted)">
-            {seriesIndex + 1} of {seriesEssays.length}
-          </p>
-          {(previousSeriesEssay || nextSeriesEssay) && (
-            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-              {previousSeriesEssay && (
-                <Link
-                  href={`/writing/${previousSeriesEssay.slug}`}
-                  className="text-(--color-foreground-muted) hover:text-(--color-accent) transition-colors"
-                >
-                  ← {previousSeriesEssay.title}
-                </Link>
-              )}
-              {nextSeriesEssay && (
-                <Link
-                  href={`/writing/${nextSeriesEssay.slug}`}
-                  className="text-(--color-foreground-muted) hover:text-(--color-accent) transition-colors"
-                >
-                  {nextSeriesEssay.title} →
-                </Link>
-              )}
-            </div>
-          )}
-        </section>
-      )}
-
-      <div className="prose">
+      <div className="prose article-body">
         <MDXContent code={essay.body} />
       </div>
+      <footer className="article-endnote">
+        <p>
+          Something useful, or something I got wrong?{" "}
+          <a
+            href={`mailto:${siteConfig.author.email}?subject=${encodeURIComponent(`About: ${essay.title}`)}`}
+            className="text-link"
+          >
+            Tell me ↗
+          </a>
+        </p>
+      </footer>
     </article>
   );
 }

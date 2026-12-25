@@ -15,37 +15,37 @@ export const metadata: Metadata = {
 
 export default function LessonsPage() {
   return (
-    <div className="animate-in">
-      <h1 className="font-bold text-3xl tracking-tight">Lessons</h1>
-      <p className="mt-2 text-(--color-foreground-muted)">
-        One idea each, about half a minute long. They run live in your
-        browser, so you can stop one anywhere, edit the code and see what
-        happens.
-      </p>
-
-      <div className="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2">
+    <div className="interior-page">
+      <header className="interior-header">
+        <h1 className="page-title">Lessons</h1>
+        <p className="page-intro">
+          One idea each, about half a minute long. They run live in your
+          browser, so you can stop one anywhere, edit the code and see what
+          happens.
+        </p>
+      </header>
+      <div className="entry-list">
         {lessons.map(({ slug, concept }, i) => (
           <article key={slug}>
-            <Link href={`/lessons/${slug}`} className="group block">
-              <div className="flex aspect-3/2 items-center overflow-hidden rounded-xl border border-(--color-border) bg-[#0b0b0c] p-3">
+            <Link href={`/lessons/${slug}`} className="work-entry lesson-entry">
+              <div>
+                <h2 className="entry-title">
+                  {concept.title}{"\u00a0"}<span className="entry-arrow">↗</span>
+                </h2>
+                <p className="entry-description">{concept.lesson.summary}</p>
+              </div>
+              <div className="lesson-entry-picture">
                 <Image
                   src={`/reel/posters/${slug}.jpg`}
                   alt=""
                   width={984}
                   height={concept.stage.height}
-                  sizes="(min-width: 640px) 300px, calc(100vw - 72px)"
-                  className="w-full object-cover object-top"
+                  sizes="(min-width: 761px) 220px, 104px"
                   // The picture without the captions under it.
                   style={{ aspectRatio: `984 / ${concept.lesson.crops[0][3]}` }}
-                  priority={i < 2}
+                  priority={i < 4}
                 />
               </div>
-              <h2 className="mt-3 font-medium leading-snug text-balance transition-colors group-hover:text-(--color-accent)">
-                {concept.title}
-              </h2>
-              <p className="mt-1 text-sm leading-relaxed text-(--color-foreground-muted)">
-                {concept.lesson.summary}
-              </p>
             </Link>
           </article>
         ))}

@@ -4,7 +4,7 @@
 
 .lesson {
   position: relative;
-  margin-inline: -1.5rem;
+  margin-inline: -20px;
   padding: 12px 8px;
   overflow: clip;
   background: var(--page);
@@ -17,9 +17,10 @@
   .lesson { margin-inline: 0; padding: 14px; border-radius: 16px; box-shadow: 0 0 0 1px var(--rule); }
 }
 @media (min-width: 860px) {
-  /* A little wider than the column of text, so that the picture is not cramped by the frame around it. */
-  .lesson { margin-inline: -48px; padding: 18px; }
+  .lesson { padding: 18px; }
 }
+/* On a phone the site's header sticks to the top, where the picture has to stay while the code is edited. */
+.site-shell:has(.lesson) .site-header { position: static; }
 .lesson button { font: inherit; color: var(--soft); cursor: pointer; }
 .lesson button:disabled { cursor: default; }
 .lesson :focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; border-radius: 6px; }

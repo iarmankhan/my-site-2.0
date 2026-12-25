@@ -1,0 +1,496 @@
+@font-face {
+  font-family: "Font demo swap";
+  src: url("/fonts/font-demos/01-swap.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Font demo ligature";
+  src: url("/fonts/font-demos/02-ligature.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Font demo colour";
+  src: url("/fonts/font-demos/03-colour.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Font demo boundary";
+  src: url("/fonts/font-demos/04-boundary.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Font demo generated";
+  src: url("/fonts/font-demos/05-generated.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Font demo table";
+  src: url("/fonts/font-demos/06-table.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Font demo counting";
+  src: url("/fonts/font-demos/07-counting.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Font demo neuron";
+  src: url("/fonts/font-demos/08-neuron.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Font demo pet";
+  src: url("/fonts/font-demos/Comma.woff2?v=2") format("woff2");
+  /* The big one, so the text shows in the site font until it arrives. */
+  font-display: swap;
+}
+
+/* Breathing and blinking are variation axes in the pet's font. */
+@keyframes font-demo-pet {
+  0%,
+  40%,
+  43%,
+  80%,
+  100% {
+    font-variation-settings: "LIFE" 0, "BLNK" 0;
+  }
+  20%,
+  60% {
+    font-variation-settings: "LIFE" 100, "BLNK" 0;
+  }
+  41.5%,
+  81.5% {
+    font-variation-settings: "LIFE" 0, "BLNK" 100;
+  }
+  83% {
+    font-variation-settings: "LIFE" 0, "BLNK" 0;
+  }
+}
+
+.font-demo {
+  /* The purple the fonts draw their answers in. */
+  --computed: #8c5cf5;
+  --cell: 44px;
+  margin: 1.75em 0 2.25em;
+  font-size: 14px;
+  line-height: 1.5;
+
+  .font-demo-icon {
+    display: inline-block;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    vertical-align: -2px;
+  }
+
+  .font-demo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--color-foreground-muted);
+    font-size: 13px;
+
+    a {
+      color: inherit;
+      text-decoration-color: var(--color-border);
+    }
+
+    a .font-demo-icon {
+      margin: 0 4px;
+    }
+
+    label .font-demo-icon {
+      margin-right: 6px;
+    }
+
+    a:hover {
+      color: var(--color-accent);
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      cursor: pointer;
+    }
+
+    input {
+      appearance: none;
+      width: 36px;
+      height: 20px;
+      border: 1px solid var(--color-foreground-muted);
+      border-radius: 10px;
+      background: radial-gradient(
+          circle,
+          var(--color-foreground-muted) 6px,
+          transparent 6.5px
+        )
+        -8px 50% / 100% 100% no-repeat;
+      cursor: pointer;
+      transition: background-position 160ms ease;
+    }
+
+    input:checked {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent);
+      background-image: radial-gradient(
+        circle,
+        var(--color-background) 6px,
+        transparent 6.5px
+      );
+      background-position-x: 8px;
+    }
+  }
+
+  .font-demo-stage {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-background-alt);
+    transition: background-color 160ms ease;
+  }
+
+  /* The hidden copy of the text gives the textarea its height. */
+  .font-demo-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1;
+    min-width: 0;
+    font-size: 30px;
+    line-height: 1.4;
+    /* Browsers skip a font's calt rules when letter-spacing isn't normal. */
+    letter-spacing: normal;
+    font-feature-settings: normal;
+    font-variant-ligatures: normal;
+  }
+
+  .font-demo-box::after {
+    content: attr(data-text) " ";
+    visibility: hidden;
+  }
+
+  .font-demo-box::after,
+  textarea {
+    grid-area: 1 / 1;
+    padding: 16px 48px 16px 18px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    border-radius: 7px;
+    background: none;
+    font: inherit;
+    font-feature-settings: inherit;
+    letter-spacing: inherit;
+    resize: none;
+    overflow: hidden;
+  }
+
+  [data-one-line] {
+    --line: 170px;
+    font-size: 54px;
+    line-height: var(--line);
+    /* The pet only animates while it is on screen. */
+    content-visibility: auto;
+    contain-intrinsic-height: var(--line);
+  }
+
+  [data-one-line]::after {
+    content: none;
+  }
+
+  [data-one-line] input {
+    grid-area: 1 / 1;
+    width: 100%;
+    min-width: 0;
+    /* The tall poses are cut off in Chrome if the height isn't the line's. */
+    height: auto;
+    padding: 0 48px 0 18px;
+    border-radius: 7px;
+    background: none;
+    font: inherit;
+    font-feature-settings: inherit;
+    letter-spacing: inherit;
+  }
+
+  /* content-visibility clips anything drawn outside the box. */
+  [data-one-line] input:focus-visible {
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-one-line] input {
+      animation: font-demo-pet 5.2s infinite steps(9);
+    }
+  }
+
+  /* Says the box is editable, until it is being edited. */
+  .font-demo-icon-edit {
+    grid-area: 1 / 1;
+    place-self: center end;
+    width: 16px;
+    height: 16px;
+    margin-right: 18px;
+    color: var(--color-foreground-muted);
+    pointer-events: none;
+    transition: opacity 160ms ease;
+  }
+
+  textarea:focus + .font-demo-icon-edit,
+  input:focus + .font-demo-icon-edit {
+    opacity: 0;
+  }
+
+  /* Off is the same font and the same text, with the rules not run. */
+  &:has([role="switch"]:not(:checked)) {
+    .font-demo-stage {
+      background: none;
+    }
+
+    .font-demo-box {
+      font-feature-settings: "calt" 0;
+    }
+
+    [data-one-line] {
+      font-feature-settings: "ccmp" 0;
+    }
+  }
+
+  .font-demo-tries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 4px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition:
+        color 160ms ease,
+        border-color 160ms ease;
+    }
+
+    button:hover {
+      border-color: var(--color-accent);
+      color: var(--color-accent);
+    }
+  }
+
+  .font-demo-note {
+    display: flex;
+    gap: 8px;
+    min-height: 1.6em;
+    margin: 10px 0 16px;
+    color: var(--color-foreground-muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .font-demo-note .font-demo-icon {
+    margin-top: 4px;
+  }
+
+  .font-demo-icon-wrong {
+    color: var(--color-warm);
+  }
+
+  .font-demo-code pre {
+    margin: 0;
+    color: #8b949e;
+    tab-size: 2;
+  }
+
+  .font-demo-code code {
+    display: grid;
+    width: max-content;
+    min-width: 100%;
+    font-size: 13px;
+  }
+
+  [data-highlighted-line] {
+    color: #e6edf3;
+  }
+
+  details .font-demo-code pre {
+    max-height: 60vh;
+  }
+
+  details[open] + .font-demo-code,
+  details[open] .font-demo-more,
+  details:not([open]) .font-demo-less {
+    display: none;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    margin-bottom: 8px;
+    color: var(--color-foreground-muted);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .font-demo-icon-chevron {
+    transition: transform 160ms ease;
+  }
+
+  details[open] .font-demo-icon-chevron {
+    transform: rotate(90deg);
+  }
+
+  summary:hover {
+    color: var(--color-accent);
+  }
+
+  .font-demo-computed {
+    color: var(--computed);
+  }
+
+  .font-demo-steps {
+    width: 100%;
+    margin: 20px 0 24px;
+    border-collapse: collapse;
+
+    caption {
+      padding-bottom: 10px;
+      color: var(--color-foreground-muted);
+      text-align: left;
+    }
+
+    th {
+      width: 10em;
+      color: var(--color-foreground-muted);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      text-align: left;
+    }
+
+    td {
+      color: color-mix(in srgb, var(--color-foreground) 38%, transparent);
+      font-size: 20px;
+      letter-spacing: 0.1em;
+    }
+
+    b {
+      color: var(--color-foreground);
+      font-weight: 600;
+    }
+  }
+
+  .font-demo-pixels {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(3, var(--cell));
+    grid-auto-rows: var(--cell);
+    gap: 4px;
+
+    > * {
+      display: grid;
+      place-content: center;
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      background: var(--color-background);
+      color: var(--color-foreground-muted);
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--color-accent);
+    }
+
+    [aria-pressed="true"],
+    [data-on] {
+      border-color: var(--color-foreground);
+      background: var(--color-foreground);
+      color: var(--color-background);
+    }
+  }
+
+  .font-demo-stage .font-demo-pixels {
+    padding: 16px 0 16px 16px;
+  }
+
+  .font-demo-total {
+    --cell: 34px;
+    display: flex;
+    align-items: center;
+    gap: 16px 28px;
+    margin: 20px 0 24px;
+
+    > div {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 14px;
+      font-size: 20px;
+    }
+
+    figcaption {
+      color: var(--color-foreground-muted);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .font-demo-box {
+      font-size: 26px;
+    }
+
+    [data-one-line] {
+      --line: 120px;
+      font-size: 32px;
+    }
+
+    .font-demo-stage:has(.font-demo-pixels),
+    .font-demo-total {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .font-demo-stage .font-demo-pixels {
+      padding-bottom: 0;
+    }
+
+    .font-demo-tries button {
+      min-height: 40px;
+    }
+
+    /* Room for two lines, so a longer note doesn't push the article down. */
+    .font-demo-note {
+      min-height: 3.2em;
+    }
+  }
+
+  @media (scripting: none) {
+    .font-demo-tries,
+    .font-demo-note {
+      display: none;
+    }
+
+    .font-demo-stage {
+      margin-bottom: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+}

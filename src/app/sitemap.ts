@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { essays } from "#velite";
 import { lessons } from "@/lessons";
 import { absoluteUrl } from "@/lib/seo";
+import { caseStudies } from "@/data/case-studies";
 
 export const dynamic = "force-static";
 
@@ -54,6 +55,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
+  const workRoutes: MetadataRoute.Sitemap = caseStudies.map(({ slug }) => ({
+    url: absoluteUrl(`/work/${slug}`),
+    changeFrequency: "yearly",
+    priority: 0.8,
+  }));
+
   const lessonRoutes: MetadataRoute.Sitemap = lessons.map(
     ({ slug, concept }) => ({
       url: absoluteUrl(`/lessons/${slug}`),
@@ -63,5 +70,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }),
   );
 
-  return [...staticRoutes, ...lessonRoutes, ...essayRoutes];
+  return [...staticRoutes, ...workRoutes, ...lessonRoutes, ...essayRoutes];
 }

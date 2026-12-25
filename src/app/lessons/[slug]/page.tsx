@@ -48,7 +48,7 @@ export default async function LessonPage({ params }: Props) {
   const author = { "@type": "Person", name: siteConfig.author.name, url: siteConfig.url };
 
   return (
-    <article className="animate-in pt-8">
+    <article className="interior-page article-page">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -66,20 +66,15 @@ export default async function LessonPage({ params }: Props) {
           publisher: author,
         }}
       />
-      <div className="mb-8">
-        <Link
-          href="/lessons"
-          className="text-sm text-(--color-foreground-muted) hover:text-(--color-accent) transition-colors"
-        >
-          ← All lessons
+      <div>
+        <Link href="/lessons" className="article-back">
+          ← Lessons
         </Link>
       </div>
 
-      <header className="mb-6">
-        <h1 className="font-bold text-3xl sm:text-4xl tracking-tight leading-tight text-balance">
-          {title}
-        </h1>
-        <p className="mt-3 text-(--color-foreground-muted)">{lesson.summary}</p>
+      <header className="lesson-header">
+        <h1 className="page-title">{title}</h1>
+        <p className="page-intro">{lesson.summary}</p>
       </header>
 
       <LessonPlayer
@@ -97,7 +92,7 @@ export default async function LessonPage({ params }: Props) {
         handle={siteConfig.author.twitter}
       />
 
-      <div className="prose mt-10">
+      <div className="prose article-body">
         {lesson.note && (
           <blockquote>
             <p>{lesson.note}</p>
@@ -109,15 +104,14 @@ export default async function LessonPage({ params }: Props) {
       </div>
 
       {next !== entry && (
-        <p className="mt-10 text-sm text-(--color-foreground-muted)">
-          Next:{" "}
-          <Link
-            href={`/lessons/${next.slug}`}
-            className="text-(--color-foreground) hover:text-(--color-accent) transition-colors"
-          >
-            {next.concept.title} →
-          </Link>
-        </p>
+        <footer className="article-endnote">
+          <p>
+            Next lesson:{" "}
+            <Link href={`/lessons/${next.slug}`} className="text-link">
+              {next.concept.title} ↗
+            </Link>
+          </p>
+        </footer>
       )}
     </article>
   );

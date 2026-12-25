@@ -8,9 +8,9 @@
 export const siteConfig = {
   name: "Arman Khan",
   url: "https://arman.wtf",
-  title: "Arman Khan — Software Engineer",
+  title: "Arman Khan | Engineer, founder and open source developer",
   description:
-    "Software engineer building things for the web, mobile, and AI. Writing about tech, ideas, and whatever else comes to mind.",
+    "Arman builds products and developer tools, runs Plixy.tech and works as a principal and founding engineer at Somethings.",
   locale: "en_US",
   author: {
     name: "Arman Khan",
