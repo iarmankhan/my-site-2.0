@@ -670,6 +670,32 @@ body {
   font-size: 14px;
   line-height: 1.6;
 }
+.lesson-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  align-items: start;
+  gap: 40px;
+}
+.lesson-entry .entry-title {
+  transition: color 160ms ease;
+}
+/* The pictures are frames of the player, so they are dark in both themes. */
+.lesson-entry-picture {
+  display: flex;
+  align-items: center;
+  aspect-ratio: 3 / 2;
+  padding: 10px;
+  overflow: hidden;
+  background: #0b0b0c;
+}
+.lesson-entry-picture img {
+  width: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.lesson-header {
+  margin-bottom: 38px;
+}
 .experience-entry {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -964,6 +990,21 @@ body {
   .interior-section {
     margin-top: 48px;
   }
+  .lesson-entry {
+    grid-template-columns: minmax(0, 1fr) 104px;
+    gap: 16px;
+  }
+  /* Inline, so that the arrow never wraps away from the title. */
+  .lesson-entry .entry-arrow {
+    display: inline;
+  }
+  .lesson-entry-picture {
+    margin-top: 4px;
+    padding: 6px;
+  }
+  .lesson-header {
+    margin-bottom: 25px;
+  }
   .experience-entry,
   .writing-entry {
     grid-template-columns: 1fr;
@@ -1002,6 +1043,14 @@ body {
   .site-nav {
     gap: 14px;
     font-size: 12px;
+  }
+}
+@media (max-width: 345px) {
+  .site-header {
+    gap: 8px;
+  }
+  .site-nav {
+    gap: 9px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

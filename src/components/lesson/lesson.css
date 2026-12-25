@@ -1,0 +1,134 @@
+/* The lesson player. It is dark in both of the site's themes; its colors (--page, --ink, …) come from css-reel. */
+@font-face { font-family: Inter; src: url(/reel/fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: JetBrains; src: url(/reel/fonts/jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
+
+.lesson {
+  position: relative;
+  margin-inline: -20px;
+  padding: 12px 8px;
+  overflow: clip;
+  background: var(--page);
+  color: var(--ink);
+  font: 500 15px/1.45 Inter, system-ui, sans-serif;
+  letter-spacing: -0.011em;
+  -webkit-text-size-adjust: 100%;
+}
+@media (min-width: 640px) {
+  .lesson { margin-inline: 0; padding: 14px; border-radius: 16px; box-shadow: 0 0 0 1px var(--rule); }
+}
+@media (min-width: 860px) {
+  .lesson { padding: 18px; }
+}
+/* On a phone the site's header sticks to the top, where the picture has to stay while the code is edited. */
+.site-shell:has(.lesson) .site-header { position: static; }
+.lesson button { font: inherit; color: var(--soft); cursor: pointer; }
+.lesson button:disabled { cursor: default; }
+.lesson :focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; border-radius: 6px; }
+
+.lesson-head { display: flex; align-items: center; gap: 14px; min-height: 40px; margin-bottom: 10px; }
+.lesson-modes { flex: none; display: flex; padding: 3px; border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--rule); }
+.lesson-modes button { min-height: 36px; padding: 0 14px; border-radius: 7px; font-weight: 600; }
+.lesson-modes button[aria-pressed="true"] { background: var(--edge); color: var(--ink); }
+.lesson-modes button:disabled { color: var(--faint); }
+.lesson .lesson-reset { flex: none; min-height: 40px; margin-left: auto; padding: 0 8px; font-size: 14px; }
+.lesson-hint { color: var(--soft); font-size: 14px; line-height: 1.35; text-wrap: balance; }
+
+/* The picture. Everything inside a canvas is in the film's own pixels. */
+.lesson-stage { position: relative; background: var(--page); }
+.lesson-poster { display: block; width: 100%; height: auto; }
+.lesson-crop { position: relative; overflow: hidden; }
+.lesson-canvas { position: absolute; left: 0; top: 0; width: 984px; transform-origin: 0 0; color: var(--ink); font-family: Inter; text-rendering: geometricPrecision; user-select: none; -webkit-user-select: none; }
+.lesson-canvas > * { position: absolute; }
+.lesson-canvas img { max-width: none; }
+.lesson-shapes { left: 0; top: 0; width: 984px; height: 1px; max-width: none; overflow: visible; pointer-events: none; }
+.lesson-canvas .notes { pointer-events: none; }
+/* `start` and `end` are Tailwind utilities too, and `end` would stretch a note across the stage. */
+.lesson .notes > div { right: auto; }
+.lesson-page { overflow: hidden; }
+[data-mode="watch"] :is(.lesson-page, .lesson-grip) { display: none; }
+.lesson .probe { max-width: none; border: 0; transform-origin: 0 0; background: transparent; }
+.lesson-page .probe { position: relative; display: block; }
+.lesson-hidden { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; visibility: hidden; pointer-events: none; }
+.lesson-grip { left: 0; top: 0; width: calc(44px / var(--scale)); height: calc(120px / var(--scale)); cursor: ew-resize; touch-action: pan-y; }
+.lesson-grip:empty:not([style]) { display: none; }
+
+/* On a phone the words leave the picture, where they would be too small, and are set at a normal size. */
+.lesson-readout { display: none; }
+.is-narrow .lesson-readout { display: block; padding: 6px 4px 4px; }
+.lesson-readout .notes { position: static; display: grid; }
+.lesson-readout .notes > div { position: static; transform: none; margin: 0; white-space: normal; }
+.lesson-rows.notes { grid-template-columns: 1fr 1fr; column-gap: 20px; }
+.lesson-rows.notes > .row { width: auto !important; height: 34px; font-size: 14px; line-height: 20px; border-bottom: 1px solid var(--rule); }
+.lesson-rows.notes .mono { font-size: 15px; gap: 5px; }
+.lesson-rows.notes svg { width: 13px; height: 13px; }
+.lesson-caption.notes { min-height: 52px; align-content: center; padding-top: 4px; }
+.lesson-caption.notes > .say { grid-area: 1 / 1; font-size: 16px; line-height: 22px; text-wrap: pretty; }
+/* Two short lines stay two lines; a longer caption runs on. */
+.lesson-caption .say:has(> div:nth-child(3)) > div { display: inline; }
+.lesson-caption .say:has(> div:nth-child(3)) > div + div::before { content: " "; }
+.lesson-caption.notes .say .mono { font-size: 16px; }
+.is-narrow .notes .words:not(.code) { font-size: 36px; }
+.is-narrow .notes .value { font-size: 37px; }
+.is-narrow[data-mode="try"] .lesson-stage { position: sticky; top: 0; z-index: 2; margin-inline: -8px; padding: 8px 8px 0; box-shadow: 0 1px 0 var(--rule); }
+.lesson-rest:not(:empty) { margin-top: 8px; }
+
+/* Under the picture: the film's transport, or the lesson's own controls. */
+.lesson input[type="range"] { --hue: var(--ink); appearance: none; -webkit-appearance: none; flex: 1; min-width: 0; height: 36px; margin: 0; background: linear-gradient(to right, var(--hue) var(--done, 0%), var(--edge) var(--done, 0%)) center / 100% 3px no-repeat; cursor: pointer; touch-action: pan-y; }
+.lesson input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border: 3px solid var(--hue); border-radius: 50%; background: var(--raised); }
+.lesson input[type="range"]::-moz-range-thumb { box-sizing: border-box; width: 20px; height: 20px; border: 3px solid var(--hue); border-radius: 50%; background: var(--raised); }
+.lesson input[type="range"]:disabled { opacity: 0.45; cursor: default; }
+.lesson-transport { display: flex; align-items: center; gap: 10px; margin: 8px 0 10px; }
+.lesson-transport button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; color: var(--ink); }
+.lesson-transport button:disabled { color: var(--faint); }
+.lesson-time { flex: none; color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+.lesson-controls { display: grid; gap: 0 28px; margin: 10px 4px 12px; }
+.lesson-controls:empty { margin: 6px 0; }
+@media (min-width: 640px) {
+  .lesson-controls { grid-template-columns: 1fr 1fr; }
+}
+.lesson-slider { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.lesson-slider span { flex: none; width: 70px; color: var(--soft); font-size: 14px; }
+.lesson-slider output { flex: none; width: 60px; text-align: right; font: 600 14px/1 JetBrains, monospace; }
+.lesson-slider[data-missing] { color: var(--faint); }
+.lesson-switch { display: flex; align-items: center; gap: 12px; min-height: 44px; color: var(--soft); font-size: 14px; cursor: pointer; }
+.lesson-switch input { appearance: none; -webkit-appearance: none; position: relative; width: 42px; height: 24px; border-radius: 12px; background: var(--edge); cursor: pointer; transition: background 0.15s; }
+.lesson-switch input::before { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); transition: transform 0.15s; }
+.lesson-switch input:checked { background: var(--violet); }
+.lesson-switch input:checked::before { transform: translateX(18px); background: var(--page); }
+.lesson .lesson-press { min-height: 44px; padding: 0 16px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--edge); color: var(--ink); font-weight: 600; }
+.lesson-notice { margin: 0 4px 12px; padding-left: 12px; border-left: 2px solid var(--amber); color: var(--soft); font-size: 14px; line-height: 1.5; }
+
+/* The editor. Laid out at 16px and scaled to the width there is. */
+.lesson-editor { border-radius: 10px; background: var(--raised); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
+.lesson-bar { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--rule); padding: 0 6px 0 14px; }
+.lesson-files { display: flex; gap: 4px; margin-left: -6px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.lesson-files button { flex: none; padding: 0 6px; height: 42px; font-size: 14px; color: var(--quiet); }
+.lesson-files button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.lesson .lesson-files button:focus-visible { outline-offset: -3px; }
+.lesson-actions { flex: none; display: flex; }
+.lesson-actions button { height: 42px; padding: 0 9px; font-size: 14px; }
+.lesson-actions button:hover, .lesson-files button:not(:disabled):hover { color: var(--ink); }
+.lesson-scroll { overflow-x: auto; overflow-y: hidden; height: calc(var(--code-scale, 0.85) * (var(--rows) * 24px + 24px)); }
+.lesson-code { position: relative; width: calc(100% / var(--code-scale, 0.85)); height: calc(var(--rows) * 24px + 24px); transform: scale(var(--code-scale, 0.85)); transform-origin: 0 0; font: 400 16px/24px JetBrains, ui-monospace, monospace; letter-spacing: 0; font-variant-ligatures: none; }
+.lesson-numbers { position: absolute; left: 0; top: 12px; width: 25px; text-align: right; color: var(--faint); }
+.lesson-numbers .here { color: var(--soft); }
+.lesson-lines, .lesson-plain, .lesson-code textarea { position: absolute; left: 38px; top: 12px; margin: 0; padding: 0; font: inherit; letter-spacing: inherit; white-space: pre; tab-size: 2; }
+.lesson-plain { color: var(--soft); }
+.lesson-lines { pointer-events: none; }
+.lesson-line { position: relative; z-index: 1; height: 24px; }
+.lesson-lines > :not(.lesson-line) { position: absolute; }
+.lesson-code textarea { z-index: 2; height: calc(var(--rows) * 24px); border: 0; outline: 0; resize: none; overflow: hidden; background: transparent; color: transparent; caret-color: var(--ink); }
+.lesson .lesson-code textarea:focus-visible { outline: 0; }
+.lesson-code textarea::selection { background: rgb(163 173 255 / 0.28); color: transparent; }
+.lesson-editor:has(textarea:focus-visible) { box-shadow: inset 0 0 0 1px var(--quiet); }
+.lesson-selection { height: 24px; background: var(--selection); }
+.lesson-chip { height: 22px; border-radius: 4px; }
+.lesson-caret { width: 2px; height: 20px; background: var(--ink); }
+.lesson-key { padding: 0 6px; height: 20px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--edge); color: var(--soft); font: 500 13px/19px Inter; }
+.lesson-scrubber { left: 0; top: 0; width: 1px; height: 1px; max-width: none; overflow: visible; }
+.lesson-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; padding: 8px 14px 10px; border-top: 1px solid var(--rule); color: var(--quiet); font-size: 14px; }
+.lesson-support { display: flex; gap: 12px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.lesson-support li { display: flex; align-items: center; gap: 4px; }
+.lesson-support [data-none] { color: var(--wrong); }
+.lesson-support [data-none] img { opacity: 0.55; }
+.lesson-mouse { position: absolute; left: 0; top: 0; z-index: 3; width: 72px; height: 72px; max-width: none; overflow: visible; opacity: 0; pointer-events: none; transform-origin: 0 0; }

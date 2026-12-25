@@ -1,0 +1,21 @@
+/* What stage.js puts words in. Shared by the film (look.css) and by the lessons on the site, so it is all under .notes. */
+.notes {
+  position: absolute; inset: 0;
+  > div { position: absolute; white-space: pre; }
+  .center { transform: translate(-50%, -50%); }
+  .start { transform: translate(0, -50%); }
+  .end { transform: translate(-100%, -50%); }
+  .top { transform: none; }
+  .mono, .value, .code { font-family: JetBrains; font-variant-ligatures: none; }
+  .mono, .value { letter-spacing: -0.02em; }
+  .value { font-size: 34px; line-height: 36px; font-weight: 600; }
+  .say { font-size: 34px; line-height: 46px; }
+  .say .mono { font-size: 38px; font-weight: 500; }
+  .row { width: 405px; height: 67px; display: flex; align-items: center; justify-content: space-between; font-size: 34px; line-height: 40px; color: var(--soft); }
+  .row .mono { font-size: 34px; font-weight: 600; display: flex; align-items: center; gap: 14px; }
+  .row svg { width: 28px; height: 28px; }
+  .words { font-size: 32px; line-height: 40px; }
+  .words.cut { overflow: hidden; text-overflow: ellipsis; }
+  .live, .live * { white-space: normal; }
+  .code { font-size: 34px; line-height: 50px; letter-spacing: 0; }
+}

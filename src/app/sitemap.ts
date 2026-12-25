@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { essays } from "#velite";
+import { lessons } from "@/lessons";
 import { absoluteUrl } from "@/lib/seo";
 import { caseStudies } from "@/data/case-studies";
 
@@ -24,6 +25,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: absoluteUrl("/writing"),
       lastModified: latestPublishedAt,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: absoluteUrl("/lessons"),
+      lastModified: new Date(lessons[0].concept.lesson.date),
       changeFrequency: "weekly",
       priority: 0.9,
     },
@@ -54,5 +61,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...workRoutes, ...essayRoutes];
+  const lessonRoutes: MetadataRoute.Sitemap = lessons.map(
+    ({ slug, concept }) => ({
+      url: absoluteUrl(`/lessons/${slug}`),
+      lastModified: new Date(concept.lesson.date),
+      changeFrequency: "yearly",
+      priority: 0.7,
+    }),
+  );
+
+  return [...staticRoutes, ...workRoutes, ...lessonRoutes, ...essayRoutes];
 }

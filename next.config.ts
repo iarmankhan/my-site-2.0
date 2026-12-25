@@ -3,11 +3,6 @@ import { build } from "velite";
 
 const isDev = process.argv.indexOf("dev") !== -1;
 const isBuild = process.argv.indexOf("build") !== -1;
-if (!process.env.VELITE_STARTED && (isDev || isBuild)) {
-  process.env.VELITE_STARTED = "1";
-  build({ watch: isDev, clean: !isDev });
-}
-
 const canonicalOrigin = "https://arman.wtf";
 const alternateHosts = ["armankhan.dev", "www.armankhan.dev", "www.arman.wtf"];
 
@@ -70,4 +65,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Next awaits an async config, so the pages never compile before velite has
+// written .velite.
+export default async function config() {
+  if (!process.env.VELITE_STARTED && (isDev || isBuild)) {
+    process.env.VELITE_STARTED = "1";
+    await build({ watch: isDev, clean: !isDev });
+  }
+  return nextConfig;
+}
