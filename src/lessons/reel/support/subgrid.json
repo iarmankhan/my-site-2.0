@@ -1,0 +1,19 @@
+{
+  "source": "https://unpkg.com/@mdn/browser-compat-data/data.json",
+  "dataVersion": "8.1.14",
+  "dataDate": "2026-12-17T13:17:50.108Z",
+  "versions": {
+    "chrome": "117",
+    "edge": "117",
+    "firefox": "71",
+    "safari": "16"
+  },
+  "features": {
+    "css/properties/grid-template-rows/subgrid": {
+      "chrome": "117",
+      "edge": "117",
+      "firefox": "71",
+      "safari": "16"
+    }
+  }
+}

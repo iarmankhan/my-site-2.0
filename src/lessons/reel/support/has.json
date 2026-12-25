@@ -1,0 +1,19 @@
+{
+  "source": "https://unpkg.com/@mdn/browser-compat-data/data.json",
+  "dataVersion": "8.1.14",
+  "dataDate": "2026-12-17T13:17:50.108Z",
+  "versions": {
+    "chrome": "105",
+    "edge": "105",
+    "firefox": "121",
+    "safari": "15.4"
+  },
+  "features": {
+    "css/selectors/has": {
+      "chrome": "105",
+      "edge": "105",
+      "firefox": "121",
+      "safari": "15.4"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "source": "https://unpkg.com/@mdn/browser-compat-data/data.json",
+  "dataVersion": "8.1.14",
+  "dataDate": "2026-12-17T13:17:50.108Z",
+  "versions": {
+    "chrome": "79",
+    "edge": "79",
+    "firefox": "75",
+    "safari": "13.1"
+  },
+  "features": {
+    "css/types/clamp": {
+      "chrome": "79",
+      "edge": "79",
+      "firefox": "75",
+      "safari": "13.1"
+    },
+    "css/types/length/vw": {
+      "chrome": "20",
+      "edge": "12",
+      "firefox": "19",
+      "safari": "6"
+    },
+    "css/types/length/rem": {
+      "chrome": "4",
+      "edge": "12",
+      "firefox": "3.6",
+      "safari": "5"
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "source": "https://unpkg.com/@mdn/browser-compat-data/data.json",
+  "dataVersion": "8.1.14",
+  "dataDate": "2026-12-17T13:17:50.108Z",
+  "versions": {
+    "chrome": "129",
+    "edge": "129",
+    "firefox": null,
+    "safari": null
+  },
+  "features": {
+    "css/properties/interpolate-size": {
+      "chrome": "129",
+      "edge": "129",
+      "firefox": null,
+      "safari": null
+    }
+  },
+  "fallback": {
+    "versions": {
+      "chrome": "107",
+      "edge": "107",
+      "firefox": "66",
+      "safari": "16"
+    },
+    "features": {
+      "css/properties/grid-template-rows/animation": {
+        "chrome": "107",
+        "edge": "107",
+        "firefox": "66",
+        "safari": "16"
+      }
+    }
+  }
+}

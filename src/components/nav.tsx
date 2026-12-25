@@ -26,6 +26,16 @@ const links = [
     ),
   },
   {
+    href: "/lessons",
+    label: "Lessons",
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <polyline points="16 18 22 12 16 6" />
+        <polyline points="8 6 2 12 8 18" />
+      </svg>
+    ),
+  },
+  {
     href: "/projects",
     label: "Projects",
     icon: (
@@ -54,9 +64,12 @@ export function Nav() {
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href)
 
+  // Lesson pages have an editor the floating nav would cover, so it sits at the top there.
+  const position = pathname.startsWith("/lessons/") ? "absolute top-4" : "fixed bottom-6"
+
   return (
     <nav
-      className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 rounded-full border border-(--color-border) bg-(--color-background)/80 px-2 py-2 shadow-lg backdrop-blur-xl"
+      className={`${position} left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 rounded-full border border-(--color-border) bg-(--color-background)/80 px-2 py-2 shadow-lg backdrop-blur-xl`}
       role="navigation"
     >
       {links.map((link) => (
