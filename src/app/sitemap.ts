@@ -46,6 +46,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.7,
     },
+    {
+      url: absoluteUrl("/playground/properties-by-hand"),
+      lastModified: new Date("2026-12-29"),
+      changeFrequency: "yearly",
+      priority: 0.6,
+    },
   ];
 
   const essayRoutes: MetadataRoute.Sitemap = publishedEssays.map((e) => ({
