@@ -6,6 +6,20 @@ const isBuild = process.argv.indexOf("build") !== -1;
 const canonicalOrigin = "https://arman.wtf";
 const alternateHosts = ["armankhan.dev", "www.armankhan.dev", "www.arman.wtf"];
 
+// Self-contained HTML pages in public/, served at clean URLs.
+const playground = "/playground/properties-by-hand";
+
+const contentSecurityPolicy = (fontSrc: string) =>
+  [
+    "default-src 'self' vercel.live",
+    "script-src 'self' 'unsafe-eval' 'unsafe-inline' va.vercel-scripts.com cdn.vercel-insights.com vercel.live",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src * blob: data:",
+    "media-src 'none'",
+    "connect-src *",
+    `font-src ${fontSrc}`,
+  ].join("; ");
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
 
@@ -18,6 +32,16 @@ const nextConfig: NextConfig = {
     }));
   },
 
+  async rewrites() {
+    return [
+      { source: playground, destination: `${playground}/index.html` },
+      {
+        source: `${playground}/:demo(frost|ruler|pump)`,
+        destination: `${playground}/:demo.html`,
+      },
+    ];
+  },
+
   async headers() {
     return [
       {
@@ -25,15 +49,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Content-Security-Policy",
-            value: [
-              "default-src 'self' vercel.live",
-              "script-src 'self' 'unsafe-eval' 'unsafe-inline' va.vercel-scripts.com cdn.vercel-insights.com vercel.live",
-              "style-src 'self' 'unsafe-inline'",
-              "img-src * blob: data:",
-              "media-src 'none'",
-              "connect-src *",
-              "font-src 'self'",
-            ].join("; "),
+            value: contentSecurityPolicy("'self'"),
           },
           {
             key: "Referrer-Policy",
@@ -59,6 +75,18 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
+        ],
+      },
+      // Later entries win. These pages embed their fonts as data: URLs, and
+      // the index shows each demo in a same-origin iframe.
+      {
+        source: `${playground}/:path*`,
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy("'self' data:"),
+          },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
         ],
       },
     ];
