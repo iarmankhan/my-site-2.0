@@ -497,14 +497,14 @@ const sound=(()=>{
   const set=(p,v,t)=>p.setTargetAtTime(v,ac.currentTime,t);
   return {get on(){return on},
     toggle(){on=!on;try{localStorage.setItem('frost-sound',on?'on':'off')}catch{}if(ac)set(out.gain,on?1:0,.02)},
-    unlock(){if(ac){if(ac.state==='suspended')ac.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();out=amp(on?1:0);chain(out,ac.destination);
+    unlock(){if(ac){if(ac.state==='suspended')ac.resume();return}const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();out=amp(on?1:0);const cap=ac.createWaveShaper();cap.curve=Float32Array.from({length:3073},(_,i)=>{const x=(i/1536-1)*3,a=Math.abs(x);return Math.sign(x)*(a<.6?a:.6+.29*Math.tanh((a-.6)/.29))});chain(out,amp(1/3),cap,ac.destination);  // peaks are rounded off at -1 dBFS
       br=amp(0);bf=filt('bandpass',620,.7);const n=noise(3,true);chain(n,bf,br,filt('lowpass',2300,.5),out);chain(n,filt('bandpass',1500,1.6),amp(.3),br);
       rub=amp(0);rf=filt('bandpass',2400,.8);chain(noise(2),rf,rub,out);
       sqo=ac.createOscillator();sqo.type='sawtooth';sqo.frequency.value=900;sqo.start();sq=amp(0);const rough=amp(.55),lfo=ac.createOscillator();lfo.type='sawtooth';lfo.frequency.value=83;lfo.start();chain(lfo,amp(.45),rough.gain);chain(sqo,rough,filt('bandpass',1700,1.1),sq,out)},
-    breath(k,age){if(!ac)return;set(br.gain,k*.15*smooth(0,.5,age),k?.09:.16);set(bf.frequency,560+180*Math.sin(age*1.7)+smooth(0,2.5,age)*160,.1)},
-    wipe(v,wet,t){if(!ac)return;const k=smooth(40,1800,v);set(rub.gain,k*.018,.03);set(rf.frequency,1500+k*2100,.04);
-      const chirp=wet<.55&&v>260?smooth(.35,.75,vn(t*5.5,3))*smooth(.6,.1,wet):0;set(sq.gain,chirp*.013*k,.015);set(sqo.frequency,720+k*760+vn(t*13,7)*190,.02)},
-    plip(r,g){if(!ac||!on)return;const t=ac.currentTime;if(t-(this.last||0)<.045)return;this.last=t;const o=ac.createOscillator(),a=amp(0),f=clamp(2900-r*170,900,2500)*rnd(.94,1.06);o.frequency.setValueAtTime(f*.62,t);o.frequency.exponentialRampToValueAtTime(f,t+.035);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.035*g,t+.004);a.gain.exponentialRampToValueAtTime(.0001,t+.11);chain(o,a,out);o.start(t);o.stop(t+.13)}};
+    breath(k,age){if(!ac)return;set(br.gain,k*.62*smooth(0,.5,age),k?.09:.16);set(bf.frequency,560+180*Math.sin(age*1.7)+smooth(0,2.5,age)*160,.1)},
+    wipe(v,wet,t){if(!ac)return;const k=smooth(40,1100,v);set(rub.gain,Math.sqrt(k)*.2,.03);set(rf.frequency,1500+k*2100,.04);
+      const chirp=wet<.55&&v>260?smooth(.35,.75,vn(t*5.5,3))*smooth(.6,.1,wet):0;set(sq.gain,chirp*.085*k,.015);set(sqo.frequency,720+k*760+vn(t*13,7)*190,.02)},
+    plip(r,g){if(!ac||!on)return;const t=ac.currentTime;if(t-(this.last||0)<.045)return;this.last=t;const o=ac.createOscillator(),a=amp(0),f=clamp(2900-r*170,900,2500)*rnd(.94,1.06);o.frequency.setValueAtTime(f*.62,t);o.frequency.exponentialRampToValueAtTime(f,t+.035);a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(.24*g,t+.004);a.gain.exponentialRampToValueAtTime(.0001,t+.11);chain(o,a,out);o.start(t);o.stop(t+.13)}};
 })();
 const paintMute=()=>{mute.setAttribute('aria-pressed',!sound.on);mute.setAttribute('aria-label',sound.on?'Mute sound':'Unmute sound')};mute.addEventListener('click',()=>{sound.toggle();paintMute()});paintMute();
 
