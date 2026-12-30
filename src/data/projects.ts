@@ -43,6 +43,13 @@ export const projects: Project[] = [
 
 export const openSource: Project[] = [
   {
+    name: "Doodle QR",
+    description:
+      "A generator that turns a link into a QR code drawn like a marker doodle, and checks that it still scans. It runs entirely in the browser.",
+    tech: ["JavaScript", "Canvas", "Cloudflare Workers"],
+    url: "https://qr.arman.wtf",
+  },
+  {
     name: "git-tidy",
     description:
       "An interactive CLI for cleaning up stale and merged git branches — dry-run by default, with a non-interactive mode for CI and agents.",
