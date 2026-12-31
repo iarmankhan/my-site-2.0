@@ -1,14 +1,16 @@
 import { ImageResponse } from "next/og";
-import { siteConfig } from "@/lib/seo";
+import { figureImage } from "@/lib/figure-image";
+import type { Place } from "@/lib/places";
 
 /** Open Graph / Twitter recommended size. */
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 export const OG_CONTENT_TYPE = "image/png";
 
-const ACCENT = "#e8a04a";
-const BG = "#0a0a0a";
-const FG = "#fafafa";
-const MUTED = "#8a8a8a";
+const PAPER = "#fff9ed";
+const INK = "#30251f";
+const SOFT = "#6e584a";
+/** Keeps the shape of the drawing's own frame, 380 by 456. */
+const FIGURE = { width: 440, height: 528 } as const;
 
 /**
  * Fetch a single Google Font, subset to the glyphs actually rendered.
@@ -48,41 +50,29 @@ async function loadGoogleFont(
 }
 
 interface OgImageOptions {
-  /** Large headline — page or essay title. */
   title: string;
-  /** Small uppercase label above the title (e.g. "Essay"). */
-  eyebrow?: string;
-  /** Optional muted line below the title. */
   subtitle?: string;
+  /** Where he is, which decides his clothes, his pose and what he carries. */
+  place: Place;
 }
 
-/**
- * Render the site's social share image. Shared by every `opengraph-image`
- * route so the brand stays consistent: dark canvas, amber signature rule,
- * typographic title, identity footer.
- */
+/** The share image of every page: its title on the site's paper, and him on the floor next to it. */
 export async function renderOgImage({
   title,
-  eyebrow,
   subtitle,
+  place,
 }: OgImageOptions): Promise<ImageResponse> {
-  const glyphs = `${title}${eyebrow ?? ""}${subtitle ?? ""}${siteConfig.name}arman.wtf ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789—·`;
-
-  const [bold, regular, mono] = await Promise.all([
-    loadGoogleFont("Plus Jakarta Sans", 700, glyphs),
-    loadGoogleFont("Plus Jakarta Sans", 500, glyphs),
-    loadGoogleFont("Geist Mono", 500, glyphs),
+  const site = "arman.wtf";
+  const [serif, sans] = await Promise.all([
+    loadGoogleFont("Young Serif", 400, title),
+    loadGoogleFont("Onest", 500, `${subtitle ?? ""}${site}`),
   ]);
-
   const fonts = [
-    bold && { name: "Jakarta", data: bold, weight: 700 as const },
-    regular && { name: "Jakarta", data: regular, weight: 500 as const },
-    mono && { name: "Mono", data: mono, weight: 500 as const },
-  ].filter(Boolean) as {
-    name: string;
-    data: ArrayBuffer;
-    weight: 500 | 700;
-  }[];
+    serif && { name: "Serif", data: serif, weight: 400 as const },
+    sans && { name: "Sans", data: sans, weight: 500 as const },
+  ].filter((font) => font !== null);
+  const figure = await figureImage(place);
+  const size = title.length < 14 ? 128 : title.length < 34 ? 76 : 62;
 
   return new ImageResponse(
     <div
@@ -90,60 +80,28 @@ export async function renderOgImage({
         width: "100%",
         height: "100%",
         display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        background: BG,
-        padding: "80px",
-        fontFamily: "Jakarta",
-        position: "relative",
+        background: PAPER,
+        color: INK,
+        fontFamily: "Sans",
       }}
     >
-      {/* Soft amber glow for depth — subtle, not loud. */}
       <div
         style={{
-          position: "absolute",
-          top: -260,
-          left: -180,
-          width: 620,
-          height: 620,
-          borderRadius: "50%",
-          background: ACCENT,
-          opacity: 0.14,
-          filter: "blur(120px)",
+          width: 660,
           display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          gap: 30,
+          padding: "0 0 84px 72px",
         }}
-      />
-
-      {/* Eyebrow */}
-      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <div
-          style={{ width: 48, height: 4, background: ACCENT, borderRadius: 2 }}
-        />
-        {eyebrow && (
-          <div
-            style={{
-              fontFamily: "Mono",
-              fontSize: 24,
-              letterSpacing: 6,
-              textTransform: "uppercase",
-              color: ACCENT,
-            }}
-          >
-            {eyebrow}
-          </div>
-        )}
-      </div>
-
-      {/* Title + optional subtitle */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      >
         <div
           style={{
-            fontSize: title.length > 48 ? 64 : 80,
-            fontWeight: 700,
-            color: FG,
-            lineHeight: 1.05,
-            letterSpacing: -2,
             display: "flex",
+            fontFamily: "Serif",
+            fontSize: size,
+            lineHeight: size > 100 ? 0.95 : 1.12,
+            letterSpacing: size * -0.035,
           }}
         >
           {title}
@@ -151,154 +109,42 @@ export async function renderOgImage({
         {subtitle && (
           <div
             style={{
-              fontSize: 30,
-              fontWeight: 500,
-              color: MUTED,
-              lineHeight: 1.35,
               display: "flex",
+              fontSize: 28,
+              lineHeight: 1.45,
+              color: SOFT,
             }}
           >
             {subtitle}
           </div>
         )}
       </div>
-
-      {/* Identity footer */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={figure}
+        alt=""
+        width={FIGURE.width}
+        height={FIGURE.height}
+        style={{ position: "absolute", right: 34, bottom: 78 }}
+      />
       <div
         style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 84,
           display: "flex",
           alignItems: "center",
-          justifyContent: "space-between",
+          paddingLeft: 72,
+          borderTop: `3px solid ${INK}`,
+          background: PAPER,
+          fontSize: 25,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div
-            style={{
-              width: 12,
-              height: 12,
-              borderRadius: "50%",
-              background: ACCENT,
-              display: "flex",
-            }}
-          />
-          <div style={{ fontSize: 30, fontWeight: 700, color: FG }}>
-            {siteConfig.name}
-          </div>
-        </div>
-        <div style={{ fontFamily: "Mono", fontSize: 26, color: MUTED }}>
-          arman.wtf
-        </div>
+        {site}
       </div>
     </div>,
     { ...OG_SIZE, fonts: fonts.length ? fonts : undefined },
-  );
-}
-
-/** The home share card mirrors the portrait and typography on the home page. */
-export async function renderHomeOgImage(artworkUrl: string): Promise<ImageResponse> {
-  const response = await fetch(artworkUrl, { cache: "no-store" });
-  if (!response.ok) {
-    throw new Error(`Could not load OG artwork: ${response.status}`);
-  }
-  const artwork = Buffer.from(await response.arrayBuffer());
-  const font = await loadGoogleFont(
-    "Plus Jakarta Sans",
-    700,
-    "Hi, I'm Arman. Engineer, founder, open source developer. arman.wtf",
-  );
-
-  return new ImageResponse(
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        display: "flex",
-        background: "#ffffff",
-        color: "#1d2421",
-        fontFamily: "Jakarta, Arial, sans-serif",
-        padding: 48,
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          width: 685,
-          padding: "22px 54px 18px 18px",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            fontSize: 25,
-            fontWeight: 700,
-            letterSpacing: -0.6,
-          }}
-        >
-          Arman Khan
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column" }}>
-          <div
-            style={{
-              display: "flex",
-              fontSize: 80,
-              fontWeight: 700,
-              lineHeight: 1.06,
-              letterSpacing: -4,
-            }}
-          >
-            Hi, I&apos;m
-          </div>
-          <div
-            style={{
-              display: "flex",
-              width: 330,
-              fontSize: 100,
-              fontWeight: 700,
-              lineHeight: 1.08,
-              letterSpacing: -5,
-              borderBottom: "7px solid #315f59",
-              paddingBottom: 2,
-            }}
-          >
-            Arman.
-          </div>
-          <div
-            style={{
-              display: "flex",
-              maxWidth: 520,
-              marginTop: 38,
-              fontSize: 29,
-              lineHeight: 1.34,
-              color: "#59635e",
-            }}
-          >
-            Engineer, founder, open source developer.
-          </div>
-        </div>
-
-        <div style={{ display: "flex", fontSize: 24, color: "#315f59" }}>
-          arman.wtf
-        </div>
-      </div>
-      <img
-        src={`data:image/jpeg;base64,${artwork.toString("base64")}`}
-        alt="Painted sunlit town with flowering stairs"
-        style={{
-          display: "flex",
-          width: 419,
-          height: 534,
-          objectFit: "cover",
-          objectPosition: "center 48%",
-        }}
-      />
-    </div>,
-    {
-      ...OG_SIZE,
-      headers: { "Cache-Control": "no-store" },
-      fonts: font ? [{ name: "Jakarta", data: font, weight: 700 }] : undefined,
-    },
   );
 }
