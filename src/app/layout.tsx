@@ -1,16 +1,48 @@
-import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
-import { Nav } from "@/components/nav";
-import { Footer } from "@/components/footer";
+import { Patterns } from "@/components/site/patterns";
+import { Shell } from "@/components/site/shell";
+import { library } from "@/lib/library";
+import { OPEN_PARAM, roomPaths } from "@/lib/places";
 import { siteConfig } from "@/lib/seo";
+import { themeScript } from "@/lib/theme";
 import "./globals.css";
+
+const onest = localFont({
+  src: "../fonts/onest.woff2",
+  weight: "100 900",
+  variable: "--font-onest",
+});
+const youngSerif = localFont({
+  src: "../fonts/young-serif.woff2",
+  weight: "400",
+  variable: "--font-young-serif",
+  adjustFontFallback: "Times New Roman",
+});
+/** Only the letters of the handwritten notes. */
+const shantellSans = localFont({
+  src: "../fonts/shantell-sans.woff2",
+  weight: "300 800",
+  variable: "--font-shantell-sans",
+  preload: false,
+});
+
+/** Opens or shuts the room before the first paint, which is how phones lay out the page. See rooms.css. */
+const roomScript = `document.documentElement.dataset.room=${JSON.stringify(Object.values(roomPaths))}.includes(location.pathname.replace(/(.)\\/$/,"$1"))&&!new URLSearchParams(location.search).has("${OPEN_PARAM}")?"shut":"open";`;
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  // He may reach under the notch.
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: {
     default: siteConfig.title,
-    template: `%s — ${siteConfig.name}`,
+    template: `%s · ${siteConfig.name}`,
   },
   description: siteConfig.description,
   metadataBase: new URL(siteConfig.url),
@@ -28,14 +60,6 @@ export const metadata: Metadata = {
     "React",
     "Next.js",
   ],
-  alternates: {
-    canonical: "/",
-    types: {
-      "application/rss+xml": [
-        { url: "/feed.xml", title: `${siteConfig.name} — Writing` },
-      ],
-    },
-  },
   openGraph: {
     type: "website",
     locale: siteConfig.locale,
@@ -63,44 +87,23 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      className={`${onest.variable} ${youngSerif.variable} ${shantellSans.variable}`}
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var mode = localStorage.getItem('theme');
-                  if (mode === 'dark' || (!mode && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                    document.documentElement.classList.add('dark');
-                  }
-                } catch (e) {}
-              })();
-            `,
+            __html: `(function(){${themeScript}${roomScript}})()`,
           }}
         />
       </head>
-      <body className="min-h-screen bg-(--color-background) text-(--color-foreground) font-sans antialiased">
-        <a href="#main" className="skip-to-content">
-          Skip to content
-        </a>
-        <div className="site-shell">
-          <Nav />
-          <main id="main" className="site-main">
-            {children}
-          </main>
-          <Footer />
-        </div>
+      <body>
+        <Patterns />
+        <Shell library={library}>{children}</Shell>
         <Analytics />
       </body>
     </html>

@@ -1,55 +1,55 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { Metadata } from "next";
+import { BackArrow } from "@/components/site/arrow";
 import { lessons } from "@/lessons";
+import { pageMetadata } from "@/lib/seo";
 
-const description =
-  "Short lessons that run in the page. Watch the code get typed, then change it yourself and see what the browser does.";
-
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Lessons",
-  description,
-  alternates: { canonical: "/lessons" },
-  openGraph: { type: "website", url: "/lessons", title: "Lessons", description },
-};
+  description:
+    "Short lessons that run in the page. Watch the code get typed, then change it yourself and see what the browser does.",
+  path: "/lessons",
+});
 
 export default function LessonsPage() {
   return (
-    <div className="interior-page">
-      <header className="interior-header">
-        <h1 className="page-title">Lessons</h1>
-        <p className="page-intro">
+    <>
+      <div className="intro">
+        <Link className="back" href="/projects">
+          <BackArrow />
+          All work
+        </Link>
+        <h1 tabIndex={-1}>Lessons</h1>
+        <p className="sum hint">
           One idea each, about half a minute long. They run live in your
           browser, so you can stop one anywhere, edit the code and see what
           happens.
         </p>
-      </header>
-      <div className="entry-list">
+      </div>
+      <ul className="tiles">
         {lessons.map(({ slug, concept }, i) => (
-          <article key={slug}>
-            <Link href={`/lessons/${slug}`} className="work-entry lesson-entry">
-              <div>
-                <h2 className="entry-title">
-                  {concept.title}{"\u00a0"}<span className="entry-arrow">↗</span>
-                </h2>
-                <p className="entry-description">{concept.lesson.summary}</p>
-              </div>
-              <div className="lesson-entry-picture">
+          <li key={slug}>
+            <Link href={`/lessons/${slug}`} className="tile lesson-tile">
+              <span className="art">
                 <Image
                   src={`/reel/posters/${slug}.jpg`}
                   alt=""
                   width={984}
                   height={concept.stage.height}
-                  sizes="(min-width: 761px) 220px, 104px"
                   // The picture without the captions under it.
                   style={{ aspectRatio: `984 / ${concept.lesson.crops[0][3]}` }}
-                  priority={i < 4}
+                  sizes="(min-width: 961px) 36vw, (min-width: 720px) 60vw, 100vw"
+                  priority={i < 2}
                 />
-              </div>
+              </span>
+              <b>
+                <span>{concept.title}</span>
+              </b>
+              <small>{concept.lesson.summary}</small>
             </Link>
-          </article>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </>
   );
 }

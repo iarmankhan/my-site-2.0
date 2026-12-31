@@ -1,0 +1,155 @@
+/* The floor he stands on, with the menu on the left and his wardrobe on the right. */
+#floor {
+  position: fixed;
+  inset: auto 0 0 0;
+  height: var(--floor);
+  background: var(--bg);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-left: var(--edge);
+  z-index: 2;
+}
+/* Text fades out before it reaches the floor. */
+#floor::before {
+  content: "";
+  position: absolute;
+  inset: -56px var(--stage) 100% 0;
+  background: linear-gradient(transparent, var(--bg) 86%);
+  pointer-events: none;
+}
+#floor .line {
+  position: absolute;
+  left: 0;
+  top: -4px;
+  width: 100%;
+  height: 8px;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  pointer-events: none;
+}
+#floor nav {
+  display: flex;
+  gap: clamp(14px, 2vw, 30px);
+  margin-left: -8px;
+}
+#floor nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-weight: 600;
+  text-decoration: none;
+  font-size: clamp(15px, 1.2vw, 17px);
+  white-space: nowrap;
+}
+#floor nav a:hover {
+  color: inherit;
+}
+#floor nav a span {
+  background: linear-gradient(var(--sun), var(--sun)) 0 92%/0 0.34em no-repeat;
+}
+#floor nav a:is(:hover, [aria-current]) span {
+  background-size: 100% 0.34em;
+}
+#floor nav i {
+  font-style: normal;
+}
+#floor .short {
+  display: none;
+}
+
+#wardrobe {
+  width: var(--stage);
+  display: flex;
+  justify-content: center;
+  gap: clamp(2px, 0.7vw, 12px);
+  position: relative;
+}
+#wardrobe button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: clamp(48px, 4.6vw, 66px);
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+#wardrobe svg {
+  width: clamp(38px, 3.4vw, 48px);
+  height: auto;
+  transition: transform 0.2s cubic-bezier(0.15, 0.83, 0.5, 1.8);
+}
+#wardrobe button:is(:hover, :focus-visible) svg {
+  transform: translateY(-4px) rotate(-8deg);
+}
+#wardrobe button:active svg {
+  transform: scale(0.88);
+}
+#wardrobe button:hover {
+  color: var(--red);
+}
+
+/* The light switch */
+#settings {
+  position: fixed;
+  top: 16px;
+  right: 20px;
+  z-index: 4;
+  color: var(--soft);
+}
+#settings button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 22px;
+}
+#settings button:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+#settings svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+}
+.moon,
+.dark .sun {
+  display: none;
+}
+.dark .moon {
+  display: block;
+}
+
+@media (min-width: 720px) and (max-width: 1080px) {
+  #floor nav {
+    gap: 4px;
+  }
+  #floor nav a {
+    padding: 0 5px;
+  }
+  #floor .full {
+    display: none;
+  }
+  #floor .short {
+    display: inline;
+  }
+  #wardrobe {
+    gap: 4px;
+  }
+  #wardrobe button {
+    width: min(6.1vw, 54px);
+    font-size: 12px;
+  }
+}
+@media (max-height: 620px) and (min-width: 720px) {
+  #wardrobe button {
+    font-size: 0;
+  }
+}

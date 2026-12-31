@@ -19,8 +19,10 @@
 @media (min-width: 860px) {
   .lesson { padding: 18px; }
 }
-/* On a phone the site's header sticks to the top, where the picture has to stay while the code is edited. */
-.site-shell:has(.lesson) .site-header { position: static; }
+/* On a phone he hangs at the top, where the picture has to stay while the code is edited. So he scrolls away here. */
+@media (max-width: 719px) {
+  [data-mode="lesson"] ~ :is(#hang, #shut) { position: absolute; }
+}
 .lesson button { font: inherit; color: var(--soft); cursor: pointer; }
 .lesson button:disabled { cursor: default; }
 .lesson :focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; border-radius: 6px; }

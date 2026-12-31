@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
+import { BackArrow } from "@/components/site/arrow";
 import { LessonPlayer } from "@/components/lesson/lesson-player";
 import { getLesson, lessons } from "@/lessons";
-import { absoluteUrl, siteConfig } from "@/lib/seo";
+import { absoluteUrl, alternates, siteConfig } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description: lesson.summary,
-    alternates: { canonical: url },
+    alternates: alternates(url),
     openGraph: {
       type: "article",
       title,
@@ -33,7 +34,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: new Date(lesson.date).toISOString(),
       authors: [siteConfig.author.name],
     },
-    twitter: { card: "summary_large_image", title, description: lesson.summary },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: lesson.summary,
+    },
   };
 }
 
@@ -45,10 +50,57 @@ export default async function LessonPage({ params }: Props) {
   const url = absoluteUrl(`/lessons/${slug}`);
   const at = lessons.indexOf(entry);
   const next = lessons[(at + 1) % lessons.length];
-  const author = { "@type": "Person", name: siteConfig.author.name, url: siteConfig.url };
+  const author = {
+    "@type": "Person",
+    name: siteConfig.author.name,
+    url: siteConfig.url,
+  };
 
   return (
-    <article className="interior-page article-page">
+    <>
+      <div className="intro">
+        <Link className="back" href="/lessons">
+          <BackArrow />
+          All lessons
+        </Link>
+        <h1 tabIndex={-1} className="long">
+          {title}
+        </h1>
+        <p className="sum">{lesson.summary}</p>
+      </div>
+      <article className="lesson-body">
+        <LessonPlayer
+          key={slug}
+          slug={slug}
+          title={title}
+          file={file}
+          code={code}
+          poster={{
+            src: `/reel/posters/${slug}.jpg`,
+            width: 984,
+            height: concept.stage.height,
+          }}
+          support={support}
+          handle={siteConfig.author.twitter}
+        />
+        <div className="prose">
+          {lesson.note && (
+            <blockquote>
+              <p>{lesson.note}</p>
+            </blockquote>
+          )}
+          {lesson.body.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
+        </div>
+        {next !== entry && (
+          <p className="onward">
+            <Link href={`/lessons/${next.slug}`}>
+              Next: {next.concept.title}
+            </Link>
+          </p>
+        )}
+      </article>
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -66,53 +118,6 @@ export default async function LessonPage({ params }: Props) {
           publisher: author,
         }}
       />
-      <div>
-        <Link href="/lessons" className="article-back">
-          ← Lessons
-        </Link>
-      </div>
-
-      <header className="lesson-header">
-        <h1 className="page-title">{title}</h1>
-        <p className="page-intro">{lesson.summary}</p>
-      </header>
-
-      <LessonPlayer
-        key={slug}
-        slug={slug}
-        title={title}
-        file={file}
-        code={code}
-        poster={{
-          src: `/reel/posters/${slug}.jpg`,
-          width: 984,
-          height: concept.stage.height,
-        }}
-        support={support}
-        handle={siteConfig.author.twitter}
-      />
-
-      <div className="prose article-body">
-        {lesson.note && (
-          <blockquote>
-            <p>{lesson.note}</p>
-          </blockquote>
-        )}
-        {lesson.body.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
-      </div>
-
-      {next !== entry && (
-        <footer className="article-endnote">
-          <p>
-            Next lesson:{" "}
-            <Link href={`/lessons/${next.slug}`} className="text-link">
-              {next.concept.title} ↗
-            </Link>
-          </p>
-        </footer>
-      )}
-    </article>
+    </>
   );
 }

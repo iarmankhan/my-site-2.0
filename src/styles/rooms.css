@@ -1,0 +1,349 @@
+/*
+ * Phones. There is no room for him next to the text, so each page of the menu
+ * is a room with a door. Shut, it is one word, him doing it and one button.
+ * Open, it is the text, and he hangs from a curtain along the top.
+ *
+ * The script in the head sets data-room. Without it both the text and he are
+ * simply on the page.
+ */
+@media (max-width: 719px) {
+  :root {
+    --floor: calc(92px + env(safe-area-inset-bottom));
+    --edge: 22px;
+    --stage: 100vw;
+    --head: 158px;
+    --top: env(safe-area-inset-top, 0px);
+  }
+  .aside {
+    display: none;
+  }
+  body {
+    min-height: 100svh;
+  }
+  #view {
+    width: auto;
+    max-width: none;
+    min-height: 0;
+    margin: 0 var(--edge);
+    padding: 32px 0 calc(var(--floor) + 44px);
+  }
+  #view h1 {
+    font-size: min(13.45vw, 74px);
+  }
+  #view[data-view="home"] h1 {
+    font-size: min(21vw, 12.6svh, 96px);
+  }
+  #view h1.long {
+    font-size: 32px;
+  }
+  .lede {
+    margin-top: 1.05em;
+    line-height: 1.45;
+  }
+  h1.long + .lede {
+    margin-top: 0.9em;
+  }
+  .title {
+    font-size: 20px;
+  }
+  .go {
+    margin-top: 12px;
+  }
+  .new {
+    margin-top: 17px;
+  }
+  .entry,
+  .ways .entry {
+    padding: 13px 0;
+  }
+  .job {
+    padding: 14px 0;
+  }
+  .essays small {
+    display: none;
+  }
+  .essays b {
+    font-size: 19px;
+  }
+  #wardrobe {
+    display: none;
+  }
+
+  /* The floor has one button and a dot for each room. */
+  #floor {
+    padding: 0 22px env(safe-area-inset-bottom);
+  }
+  #floor::before {
+    display: none;
+  }
+  #floor nav {
+    gap: 0;
+    margin: 0 -10px 0 0;
+  }
+  #floor nav a {
+    min-height: 44px;
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+  #floor nav a::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 5px;
+    background: var(--rule);
+    transition:
+      width 0.25s,
+      background 0.25s;
+  }
+  #floor nav a[aria-current]::before {
+    width: 22px;
+    background: var(--mark);
+  }
+  #floor nav span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 24px;
+    border-radius: 25px;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  #open:hover {
+    color: var(--bg);
+  }
+  #settings {
+    position: absolute;
+    top: 4px;
+    right: 8px;
+  }
+  #settings button {
+    background: var(--bg);
+  }
+
+  /* Shut */
+  [data-room="shut"] body {
+    overflow: hidden;
+    touch-action: none;
+  }
+  [data-room="shut"] #view {
+    position: fixed;
+    inset: 0 0 auto;
+    display: block;
+    margin: 0 22px;
+    padding: max(52px, 7svh) 0 0;
+  }
+  [data-room="shut"] #view[data-view="home"] {
+    padding-top: max(26px, 4.5svh);
+  }
+  [data-room="shut"] #view > * {
+    display: none;
+  }
+  [data-room="shut"] #view > :is(h1, .door-line) {
+    display: block;
+  }
+  [data-room="shut"] #stage {
+    inset: auto 0 var(--floor);
+    width: auto;
+    height: min(120vw, 100svh - var(--floor) - 194px);
+    z-index: 0;
+  }
+  .door-line {
+    max-width: 20em;
+    min-height: 2.9em;
+    margin-top: 14px;
+    color: var(--soft);
+    font-size: 18px;
+    line-height: 1.45;
+  }
+  .door-line b {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  [data-view="home"] .door-line {
+    margin-top: 16px;
+    color: var(--ink);
+    font-weight: 600;
+  }
+  #stage [data-rig="hint"] {
+    display: none;
+  }
+  [data-view="contact"] ~ #stage [data-rig="hint"] {
+    display: block;
+  }
+  .swipe {
+    position: fixed;
+    z-index: 1;
+    right: 20px;
+    top: max(214px, 31svh);
+    font: 600 19px var(--hand);
+    letter-spacing: -0.03em;
+    color: var(--blue);
+    transform: rotate(-5deg);
+    pointer-events: none;
+    text-align: right;
+  }
+  .swipe svg {
+    display: block;
+    width: 52px;
+    margin: 0 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+  }
+  [data-room="shut"] [data-view="home"] ~ .swipe {
+    display: block;
+  }
+
+  /* Open */
+  [data-room="open"] {
+    scroll-padding-top: calc(var(--head) + 8px);
+    scroll-padding-bottom: 24px;
+  }
+  [data-room="open"] body {
+    display: flex;
+    flex-direction: column;
+  }
+  [data-room="open"] :is(#stage, #floor, .back) {
+    display: none;
+  }
+  [data-room="open"] #view {
+    display: block;
+    padding: calc(var(--head) + var(--top) + 20px) 0 40px;
+  }
+  [data-room="open"] #hang {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto;
+    height: calc(var(--head) + var(--top));
+    z-index: 2;
+    pointer-events: none;
+  }
+  .veil {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+  }
+  .veil::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 -14px;
+    background: linear-gradient(var(--bg), transparent);
+  }
+  #hang::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: var(--top);
+    background: var(--cloth);
+  }
+  #hang svg {
+    position: absolute;
+    left: 0;
+    top: var(--top);
+    width: 100%;
+    height: var(--head);
+    overflow: visible;
+  }
+  [data-hang="him"] {
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  #hang {
+    --cloth: var(--scarlet);
+    --trim: var(--gold);
+  }
+  :is([data-view="writing"], [data-view="essay"]) ~ #hang {
+    --cloth: var(--sweater);
+  }
+  [data-view="experience"] ~ #hang {
+    --cloth: var(--gold);
+    --trim: var(--scarlet);
+  }
+  [data-view="contact"] ~ #hang {
+    --cloth: var(--cobalt);
+  }
+  .dark
+    #hang
+    :is(
+      [fill="url(#tiny-cotton)"],
+      [fill="url(#tiny-locks)"]:not([stroke="none"])
+    ) {
+    stroke: var(--night-rim);
+    stroke-width: 1.45;
+  }
+  #shut {
+    position: fixed;
+    z-index: 3;
+    left: 22px;
+    top: calc(var(--top) + 62px);
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  [data-room="open"] #shut {
+    display: inline-flex;
+  }
+  #shut svg {
+    width: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+  }
+  /* The light switch sits at the end of an open page. */
+  [data-room="open"] #settings {
+    position: relative;
+    order: 1;
+    inset: auto;
+    margin: auto 0 0;
+    padding: 0 10px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  /* Without the script */
+  :root:not([data-room]) :is(#open, #settings) {
+    display: none;
+  }
+  :root:not([data-room]) #stage {
+    position: relative;
+    width: auto;
+    height: 72vw;
+    bottom: auto;
+  }
+  :root:not([data-room]) #view {
+    padding-bottom: 0;
+  }
+  :root:not([data-room]) #floor {
+    position: relative;
+  }
+  :root:not([data-room]) #floor nav a {
+    width: auto;
+    padding: 0 6px;
+    font-size: 14px;
+  }
+  :root:not([data-room]) #floor nav a::before {
+    display: none;
+  }
+  :root:not([data-room]) #floor nav span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+/* The light switch and the wardrobe need the script. */
+:root:not([data-room]) :is(#settings, #wardrobe) {
+  visibility: hidden;
+}

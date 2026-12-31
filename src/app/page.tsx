@@ -1,22 +1,27 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
-import { ShuffledHeroArt } from "@/components/shuffled-hero-art";
-import { siteConfig } from "@/lib/seo";
-import { caseStudies } from "@/data/case-studies";
-import { getAllWriting } from "@/lib/content";
+import { roomLines } from "@/data/copy";
+import { getEssays } from "@/lib/content";
+import { alternates, siteConfig } from "@/lib/seo";
+
+export const metadata: Metadata = { alternates: alternates("/") };
+
+const { author } = siteConfig;
 
 const personJsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
-  name: siteConfig.author.name,
+  name: author.name,
   url: siteConfig.url,
-  email: siteConfig.author.email,
-  jobTitle: "Principal Engineer",
-  sameAs: [
-    siteConfig.author.twitterUrl,
-    siteConfig.author.github,
-    siteConfig.author.linkedin,
-  ],
+  email: author.email,
+  jobTitle: siteConfig.jobTitle,
+  worksFor: {
+    "@type": "Organization",
+    name: "Somethings",
+    url: "https://www.somethings.com/",
+  },
+  sameAs: [author.twitterUrl, author.github, author.linkedin],
 };
 
 const websiteJsonLd = {
@@ -25,78 +30,43 @@ const websiteJsonLd = {
   name: siteConfig.name,
   url: siteConfig.url,
   description: siteConfig.description,
-  author: { "@type": "Person", name: siteConfig.author.name },
+  author: { "@type": "Person", name: author.name },
 };
 
 export default function Home() {
-  const essays = getAllWriting()
-    .filter((item) => item.type === "essay")
-    .slice(0, 2);
-
+  const [latest] = getEssays();
   return (
-    <div className="home-page">
+    <>
+      <h1 tabIndex={-1}>
+        <span>Arman</span> <span>Khan</span>
+      </h1>
+      <p className="door-line phone-only">{roomLines.home}</p>
+      <p className="title">
+        Founding principal engineer at{" "}
+        <a href="https://www.somethings.com/" target="_blank" rel="noopener">
+          Somethings
+        </a>
+      </p>
+      <p className="lede">
+        I also make odd little things for the web, like a typing test inside a
+        giant mouth and a typewriter that sends letters.
+      </p>
+      <p className="go">
+        <Link href="/projects" data-to="work">
+          See what I’ve made
+        </Link>
+        <Link href="/contact" data-to="contact">
+          Say hi
+        </Link>
+      </p>
+      <p className="new">
+        Latest writing:{" "}
+        <Link href={latest.permalink} data-to="writing">
+          {latest.title}
+        </Link>
+      </p>
       <JsonLd data={personJsonLd} />
       <JsonLd data={websiteJsonLd} />
-      <div className="home-hero">
-        <div className="home-intro">
-          <h1 className="home-title">
-            Hi, I&apos;m <span className="signature-underline">Arman</span>.
-          </h1>
-          <div className="home-bio">
-            <p>
-              I run{" "}
-              <a
-                className="text-link"
-                href="https://plixy.tech"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <strong>Plixy.tech</strong>
-              </a>{" "}
-              and publish open source developer tools. I work across mobile
-              apps, backend platforms, and AI.
-            </p>
-            <p>
-              At <strong>Somethings</strong>, I&apos;m a founding engineer who
-              has built across the app, backend, staff dashboards, and
-              production AI. My earlier work spans legal tech and commerce.
-            </p>
-          </div>
-          <div className="home-links">
-            <Link href="/projects">Explore my work ↗</Link>
-            <Link href="/writing">Read my writing ↗</Link>
-          </div>
-        </div>
-        <ShuffledHeroArt />
-        <section className="home-selected" aria-labelledby="selected-work-title">
-          <h2 id="selected-work-title">Selected work</h2>
-          <div className="home-selected-list">
-            <a
-              href="https://www.npmjs.com/package/git-tidy-cli"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>git-tidy, a safer way to clean Git branches</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-            <Link href={`/work/${caseStudies[0].slug}`}>
-              <span>{caseStudies[0].title}</span>
-              <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-        </section>
-        <section className="home-writing" aria-labelledby="home-writing-title">
-          <h2 id="home-writing-title">Writing</h2>
-          <div className="home-selected-list">
-            {essays.map(({ data }) => (
-              <Link href={`/writing/${data.slug}`} key={data.slug}>
-                <span>{data.title}</span>
-                <span aria-hidden="true">↗</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      </div>
-    </div>
+    </>
   );
 }

@@ -57,7 +57,16 @@ export default defineConfig({
     remarkPlugins: [remarkGfm],
     rehypePlugins: [
       rehypeSlug,
-      [rehypePrettyCode, { theme: "github-dark-default" }],
+      [
+        rehypePrettyCode,
+        {
+          theme: {
+            light: "github-light-high-contrast",
+            dark: "github-dark-high-contrast",
+          },
+          keepBackground: false,
+        },
+      ],
       [rehypeAutolinkHeadings, { behavior: "wrap" }],
     ],
   },

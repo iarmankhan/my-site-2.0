@@ -16,7 +16,8 @@ const contentSecurityPolicy = (fontSrc: string) =>
     "script-src 'self' 'unsafe-eval' 'unsafe-inline' va.vercel-scripts.com cdn.vercel-insights.com vercel.live",
     "style-src 'self' 'unsafe-inline'",
     "img-src * blob: data:",
-    "media-src 'none'",
+    // The clips on the Work page are fetched first and played from memory.
+    "media-src 'self' blob:",
     "connect-src *",
     `font-src ${fontSrc}`,
   ].join("; ");

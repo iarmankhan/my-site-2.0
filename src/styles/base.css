@@ -1,0 +1,125 @@
+@theme inline {
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --font-serif: var(--font-young-serif), Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Paper by day. */
+:root {
+  --bg: #fff9ed;
+  --ink: #30251f;
+  --soft: #6e584a;
+  --rule: #ad8c76;
+  --surface: #f6ead7;
+  --ground: #ebd9c2;
+  /* Links and marks are rust. The name is from the drawing, where blue is a cloth. */
+  --blue: #a3351e;
+  --red: #9f321b;
+  /* The marker behind the current item. */
+  --sun: #ffd478;
+  --mark: #f29338;
+  /* His clothes and everything else drawn keep their colors at night. */
+  --scarlet: #ed5b39;
+  --denim: #748da9;
+  --sweater: #518467;
+  --cobalt: #4368ad;
+  --gold: #ffc04a;
+  --hand: var(--font-shantell-sans), cursive;
+  --ease: cubic-bezier(0.22, 0.75, 0.22, 1);
+  --move: 460ms var(--ease);
+  --arrow: url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' d='M2 10 Q10 9 18 10 M11 3 L18 10 11 17'/%3E%3C/svg%3E");
+  /* The frame: the floor along the bottom, the margin on the left, and his half on the right. */
+  --floor: 116px;
+  --edge: clamp(24px, 6.4vw, 112px);
+  --stage: min(50vw, 860px);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #241e20;
+  --ink: #fff1d9;
+  --soft: #d3bdae;
+  --rule: #927162;
+  --surface: #392f2f;
+  --ground: #54413b;
+  --blue: #ffa885;
+  --red: #ffad8b;
+  --sun: #79432d;
+  --mark: #ffb854;
+  /* A light edge for what would vanish in the dark. */
+  --night-rim: #bb9b8a;
+}
+@media (min-width: 720px) and (max-width: 1080px) {
+  :root {
+    --edge: 32px;
+    --stage: 47vw;
+  }
+}
+@media (max-height: 620px) and (min-width: 720px) {
+  :root {
+    --floor: 84px;
+  }
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-bottom: calc(var(--floor) + 24px);
+}
+body {
+  font: 400 17px/1.6 var(--font-sans);
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+}
+a:hover {
+  color: var(--blue);
+  text-decoration-color: currentColor;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+::selection {
+  background: var(--sun);
+  color: var(--ink);
+}
+svg {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ink {
+  fill: none;
+  stroke: #292739;
+  stroke-width: 2.7;
+}
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: 12px;
+  left: -9999px;
+  padding: 0.5em 1em;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--bg);
+}
+.skip-link:focus {
+  left: 12px;
+  color: var(--bg);
+}
+/* Shown by rooms.css. */
+.phone-only {
+  display: none;
+}

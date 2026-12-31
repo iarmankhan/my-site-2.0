@@ -1,0 +1,52 @@
+/* A page arrives line by line. On a phone the next room comes in from the side you swiped to. */
+#view.enter > * {
+  animation: arrive 420ms var(--ease) 55ms both;
+}
+#view.enter > :first-child {
+  animation-delay: 0ms;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 9px;
+  }
+}
+@media (max-width: 719px) {
+  [data-room="shut"] #view.enter > * {
+    animation-name: arrive-sideways;
+  }
+}
+@keyframes arrive-sideways {
+  from {
+    opacity: 0;
+    translate: calc(var(--dir, 1) * 48px) 0;
+  }
+}
+
+/* Between the views of the work: see lib/morph.ts. */
+::view-transition-group(*) {
+  animation-duration: 0.52s;
+  animation-timing-function: cubic-bezier(0.22, 0.75, 0.22, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.24s;
+}
+::view-transition-group(him) {
+  z-index: 3;
+}
+::view-transition-group(ground) {
+  z-index: 4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .piece.leaving {
+    display: none;
+  }
+}

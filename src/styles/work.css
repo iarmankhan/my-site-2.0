@@ -1,0 +1,473 @@
+/* The work: a gallery, a deck and one piece at a time. */
+.art {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  border-radius: 14px;
+  background: var(--surface);
+}
+.art > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.art video {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.art .started {
+  opacity: 1;
+}
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(48 37 31/0.1);
+  pointer-events: none;
+}
+.sum {
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.5;
+  margin-top: 14px;
+}
+
+.tile {
+  display: block;
+  text-decoration: none;
+  position: relative;
+}
+.tile:hover {
+  color: inherit;
+}
+.tile .art {
+  transition: transform 0.35s var(--ease);
+}
+.tile b {
+  display: block;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.35;
+  margin-top: 12px;
+}
+.tile b span {
+  background: linear-gradient(var(--sun), var(--sun)) 0 92%/0 0.32em no-repeat;
+  transition: background-size 0.25s var(--ease);
+}
+:is(.on > .tile, .lesson-tile:is(:hover, :focus-visible)) b span {
+  background-size: 100% 0.32em;
+}
+.tile i {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--soft);
+  float: right;
+  margin-top: 2px;
+}
+.tile small {
+  display: block;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--soft);
+  max-width: 34em;
+}
+
+.switch {
+  display: flex;
+  gap: 4px;
+  margin: 22px 0 0 -10px;
+}
+.switch :is(a, button) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.switch a span {
+  background: linear-gradient(var(--sun), var(--sun)) 0 92%/0 0.34em no-repeat;
+}
+.switch a:is(:hover, [aria-current]) span {
+  background-size: 100% 0.34em;
+}
+.switch a:hover {
+  color: inherit;
+}
+.switch button {
+  color: var(--soft);
+  font-weight: 500;
+}
+.switch button:hover {
+  color: var(--ink);
+}
+
+.visit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 14px;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: none;
+}
+.visit::after {
+  content: "";
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.45em;
+  background: currentColor;
+  mask: var(--arrow) center/contain no-repeat;
+  transition: translate 0.2s var(--ease);
+}
+.visit.away::after {
+  rotate: -45deg;
+}
+.visit:hover::after {
+  translate: 3px 0;
+}
+.visit.away:hover::after {
+  translate: 2px -2px;
+}
+.under {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 28px;
+  margin-top: 16px;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 36px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.facts dt {
+  color: var(--soft);
+}
+.facts dd {
+  font-weight: 500;
+  max-width: 17em;
+}
+.facts code {
+  font-size: 0.92em;
+  margin-left: -0.32em;
+}
+.turn {
+  display: flex;
+  margin: -6px -8px 0 0;
+}
+.turn a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+}
+.turn a:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.turn svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+.turn a + a svg {
+  scale: -1 1;
+}
+
+/* Cards are paper, also at night. */
+.deck {
+  --radius: min(960px, 68vw);
+  touch-action: pan-y;
+  cursor: grab;
+}
+.deck.held {
+  cursor: grabbing;
+}
+.deck.held .card {
+  pointer-events: none;
+}
+.card {
+  position: absolute;
+  left: var(--cx, 50%);
+  top: 0;
+  width: var(--card);
+  margin-left: calc(var(--card) / -2);
+  padding: 10px 10px 0;
+  border-radius: 18px;
+  background: #fffdf7;
+  color: #30251f;
+  text-decoration: none;
+  box-shadow:
+    0 0 0 1px rgb(48 37 31/0.14),
+    0 10px 26px -12px rgb(48 37 31/0.4);
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.card:hover {
+  color: #30251f;
+}
+.dark .card {
+  background: #eadfcb;
+}
+.card b {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font: 400 21px/1.2 var(--font-serif);
+  padding: 11px 4px 13px;
+  white-space: nowrap;
+}
+.card i {
+  font: 500 14px/1.2 var(--font-sans);
+  color: #6e584a;
+}
+.card .art {
+  border-radius: 10px;
+}
+
+@media (min-width: 720px) {
+  .deckline {
+    display: none;
+  }
+  #view[data-view="work"] {
+    --col: 236px;
+    display: grid;
+    grid-template-columns: var(--col) minmax(0, 1fr);
+    gap: 0 clamp(24px, 3.2vw, 56px);
+    width: calc(100vw - var(--edge) - clamp(24px, 2.4vw, 44px));
+    max-width: none;
+    padding-top: clamp(40px, 7vh, 72px);
+    align-items: start;
+  }
+  [data-view="work"] .intro {
+    position: sticky;
+    top: clamp(40px, 7vh, 72px);
+    z-index: 1;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 34px clamp(18px, 1.8vw, 30px);
+    margin-top: 4px;
+  }
+  .tile:hover .art {
+    transform: scale(1.012);
+  }
+  :root:has([data-view="work"]) #settings button {
+    background: var(--bg);
+  }
+  /* He makes room: small, under the words. */
+  [data-view="work"] ~ #stage {
+    right: auto;
+    left: calc(var(--edge) - 20px);
+    width: 256px;
+    height: min(300px, calc(100svh - var(--floor) - 350px));
+  }
+  [data-view="work"] ~ #floor::before {
+    left: calc(var(--edge) + 246px);
+    right: 0;
+  }
+
+  #view[data-mode="look"] {
+    padding-bottom: calc(var(--floor) + 20px);
+  }
+  #view:is([data-mode="look"], [data-mode="lesson"]) h1 {
+    font-size: clamp(30px, 2.7vw, 38px);
+  }
+  .close-up {
+    width: min(
+      100%,
+      calc((100svh - var(--floor) - clamp(40px, 7vh, 72px) - 104px) * 4 / 3)
+    );
+  }
+  .close-up .art {
+    border-radius: 18px;
+  }
+
+  #view[data-mode="deck"] {
+    --cx: calc(50vw + min(170px, 11vw));
+    --card: min(460px, calc((100svh - var(--floor) - 300px) * 1.02));
+    height: 100svh;
+    overflow: clip;
+  }
+  .deck {
+    position: fixed;
+    inset: 0 0 var(--floor);
+    z-index: 0;
+  }
+  .card {
+    top: clamp(20px, 4.5vh, 44px);
+  }
+  [data-mode="deck"] ~ #stage {
+    left: calc(50vw + min(170px, 11vw) - 160px);
+    width: 320px;
+    height: min(340px, calc(100svh - var(--floor) - 320px));
+  }
+  [data-mode="deck"] ~ #floor::before {
+    display: none;
+  }
+}
+@media (min-width: 720px) and (max-width: 1080px) {
+  #view[data-view="work"] {
+    --col: 186px;
+    padding-top: 56px;
+  }
+  [data-view="work"] .intro {
+    top: 56px;
+  }
+  [data-view="work"] ~ #stage {
+    width: 206px;
+  }
+  [data-view="work"] ~ #floor::before {
+    left: calc(var(--edge) + 196px);
+  }
+  .under {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+}
+@media (min-width: 720px) and (max-width: 1180px) {
+  #view[data-mode="deck"] {
+    --cx: 50vw;
+    --card: min(400px, calc((100svh - var(--floor) - 400px) * 1.02));
+    padding-top: 28px;
+  }
+  [data-mode="deck"] .intro {
+    grid-column: 1/-1;
+    top: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-right: 44px;
+  }
+  [data-mode="deck"] .intro .sum {
+    display: none;
+  }
+  [data-mode="deck"] .switch {
+    margin-top: 0;
+  }
+  .card {
+    top: 112px;
+  }
+  [data-mode="deck"] ~ #stage {
+    left: calc(50vw - 160px);
+    width: 320px;
+    height: min(310px, calc(100svh - var(--floor) - 390px));
+  }
+}
+@media (min-width: 720px) and (max-width: 960px) {
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 719px) {
+  #view[data-view="work"] {
+    max-width: 100%;
+  }
+  [data-room="shut"] #view[data-view="work"] > .intro {
+    display: block;
+  }
+  [data-room="shut"] .intro > * {
+    display: none;
+  }
+  [data-room="shut"] .intro > :is(h1, .door-line) {
+    display: block;
+  }
+  [data-room="open"] .sum.hint {
+    display: none;
+  }
+  [data-room="open"] :is([data-mode="grid"], [data-mode="deck"]) .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .switch {
+    margin: 4px -10px 0 0;
+  }
+  .switch button {
+    padding: 0 6px;
+  }
+  .tiles {
+    margin-top: 18px;
+    display: grid;
+    gap: 30px;
+  }
+  :is(.tile, .close-up) .art {
+    border-radius: 12px;
+    margin-inline: -6px;
+  }
+  #view[data-mode="look"] h1 {
+    font-size: 34px;
+  }
+  .close-up {
+    margin-top: 18px;
+  }
+  .under {
+    margin-top: 18px;
+  }
+  .facts {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sum {
+    font-size: 16px;
+  }
+  .deckline {
+    text-align: center;
+    margin: 0 auto;
+    max-width: 19em;
+    min-height: 3em;
+  }
+  #view[data-mode="deck"] {
+    --card: min(76vw, 320px, calc((100svh - 330px) * 1.2));
+    padding-bottom: 12px;
+  }
+  .deck {
+    --radius: 155vw;
+    position: relative;
+    margin: 26px -22px 0;
+    height: calc(var(--card) * 0.75 + 130px);
+    overflow-x: clip;
+  }
+}
+
+/* Lessons use the same layout. Their pictures are frames of the player, so they are dark in both themes. */
+.lesson-tile .art {
+  display: grid;
+  align-items: center;
+  padding: 12px;
+  background: #0b0b0c;
+}
+.lesson-tile img {
+  position: static;
+  height: auto;
+  object-position: top;
+}
+.lesson-body {
+  max-width: 880px;
+}
+.lesson-body .prose {
+  max-width: 600px;
+  margin-top: 32px;
+}
+@media (max-width: 719px) {
+  .lesson-body {
+    margin-top: 20px;
+  }
+}

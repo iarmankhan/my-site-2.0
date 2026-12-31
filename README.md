@@ -4,6 +4,14 @@ Source for [Arman's portfolio](https://arman.wtf): selected engineering work, ex
 
 The site is built with Next.js App Router, React, TypeScript and Tailwind CSS. Writing is authored in MDX and processed by Velite. Project and case-study content lives in `src/data/`; routes are in `src/app/`. It includes generated metadata, Open Graph images, a sitemap and an RSS feed.
 
+## How it fits together
+
+- `src/components/site/` is the frame that stays mounted: the text column, the stage, the floor with the menu, and the phone rooms.
+- `src/character/` draws Tiny Arman as SVG strings. `figure.ts` composes a still picture, which the server and the share images use. `live/` animates it in the browser and `hanging/` is his phone version.
+- `src/character/scenes.ts` holds what he wears, does and feels in each place.
+- `src/lib/places.ts` maps every URL to a place. On phones a menu page starts shut and `?open` opens it.
+- `src/styles/` holds the design tokens and layout, imported in order by `src/app/globals.css`.
+
 ## Run locally
 
 Requires Node.js 22 or later and pnpm.

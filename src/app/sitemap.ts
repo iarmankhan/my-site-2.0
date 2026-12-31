@@ -3,6 +3,7 @@ import { essays } from "#velite";
 import { lessons } from "@/lessons";
 import { absoluteUrl } from "@/lib/seo";
 import { caseStudies } from "@/data/case-studies";
+import { pieces } from "@/data/work";
 
 export const dynamic = "force-static";
 
@@ -47,6 +48,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
+      url: absoluteUrl("/contact"),
+      changeFrequency: "yearly",
+      priority: 0.5,
+    },
+    {
       url: absoluteUrl("/playground/properties-by-hand"),
       lastModified: new Date("2026-12-29"),
       changeFrequency: "yearly",
@@ -60,6 +66,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     changeFrequency: "yearly",
     priority: 0.6,
   }));
+
+  // The story of a case study says more than its picture in the gallery.
+  const pieceRoutes: MetadataRoute.Sitemap = pieces
+    .filter(({ kind }) => kind !== "study")
+    .map(({ slug }) => ({
+      url: absoluteUrl(`/projects/${slug}`),
+      changeFrequency: "yearly",
+      priority: 0.5,
+    }));
 
   const workRoutes: MetadataRoute.Sitemap = caseStudies.map(({ slug }) => ({
     url: absoluteUrl(`/work/${slug}`),
@@ -76,5 +91,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }),
   );
 
-  return [...staticRoutes, ...workRoutes, ...lessonRoutes, ...essayRoutes];
+  return [...staticRoutes, ...workRoutes, ...pieceRoutes, ...lessonRoutes, ...essayRoutes];
 }

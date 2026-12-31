@@ -80,12 +80,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    color: var(--color-foreground-muted);
+    color: var(--soft);
     font-size: 13px;
 
     a {
       color: inherit;
-      text-decoration-color: var(--color-border);
+      text-decoration-color: var(--rule);
     }
 
     a .font-demo-icon {
@@ -97,7 +97,7 @@
     }
 
     a:hover {
-      color: var(--color-accent);
+      color: var(--blue);
     }
 
     label {
@@ -112,11 +112,11 @@
       appearance: none;
       width: 36px;
       height: 20px;
-      border: 1px solid var(--color-foreground-muted);
+      border: 1px solid var(--soft);
       border-radius: 10px;
       background: radial-gradient(
           circle,
-          var(--color-foreground-muted) 6px,
+          var(--soft) 6px,
           transparent 6.5px
         )
         -8px 50% / 100% 100% no-repeat;
@@ -125,11 +125,11 @@
     }
 
     input:checked {
-      border-color: var(--color-accent);
-      background-color: var(--color-accent);
+      border-color: var(--blue);
+      background-color: var(--blue);
       background-image: radial-gradient(
         circle,
-        var(--color-background) 6px,
+        var(--bg) 6px,
         transparent 6.5px
       );
       background-position-x: 8px;
@@ -139,9 +139,9 @@
   .font-demo-stage {
     display: flex;
     align-items: center;
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--rule);
     border-radius: 8px;
-    background: var(--color-background-alt);
+    background: var(--surface);
     transition: background-color 160ms ease;
   }
 
@@ -229,7 +229,7 @@
     width: 16px;
     height: 16px;
     margin-right: 18px;
-    color: var(--color-foreground-muted);
+    color: var(--soft);
     pointer-events: none;
     transition: opacity 160ms ease;
   }
@@ -266,7 +266,7 @@
       gap: 6px;
       min-height: 34px;
       padding: 4px 12px;
-      border: 1px solid var(--color-border);
+      border: 1px solid var(--rule);
       border-radius: 6px;
       font-size: 13px;
       cursor: pointer;
@@ -276,8 +276,8 @@
     }
 
     button:hover {
-      border-color: var(--color-accent);
-      color: var(--color-accent);
+      border-color: var(--blue);
+      color: var(--blue);
     }
   }
 
@@ -286,7 +286,7 @@
     gap: 8px;
     min-height: 1.6em;
     margin: 10px 0 16px;
-    color: var(--color-foreground-muted);
+    color: var(--soft);
     font-size: 14px;
     line-height: 1.6;
   }
@@ -296,12 +296,12 @@
   }
 
   .font-demo-icon-wrong {
-    color: var(--color-warm);
+    color: var(--red);
   }
 
   .font-demo-code pre {
     margin: 0;
-    color: #8b949e;
+    color: var(--soft);
     tab-size: 2;
   }
 
@@ -313,7 +313,10 @@
   }
 
   [data-highlighted-line] {
-    color: #e6edf3;
+    margin: 0 -16px;
+    padding: 0 16px;
+    background: color-mix(in srgb, var(--sun) 40%, transparent);
+    color: var(--ink);
   }
 
   details .font-demo-code pre {
@@ -332,7 +335,7 @@
     gap: 6px;
     width: fit-content;
     margin-bottom: 8px;
-    color: var(--color-foreground-muted);
+    color: var(--soft);
     font-size: 13px;
     cursor: pointer;
   }
@@ -350,7 +353,7 @@
   }
 
   summary:hover {
-    color: var(--color-accent);
+    color: var(--blue);
   }
 
   .font-demo-computed {
@@ -364,13 +367,13 @@
 
     caption {
       padding-bottom: 10px;
-      color: var(--color-foreground-muted);
+      color: var(--soft);
       text-align: left;
     }
 
     th {
       width: 10em;
-      color: var(--color-foreground-muted);
+      color: var(--soft);
       font-family: var(--font-mono);
       font-size: 13px;
       font-weight: 400;
@@ -378,13 +381,13 @@
     }
 
     td {
-      color: color-mix(in srgb, var(--color-foreground) 38%, transparent);
+      color: color-mix(in srgb, var(--ink) 38%, transparent);
       font-size: 20px;
       letter-spacing: 0.1em;
     }
 
     b {
-      color: var(--color-foreground);
+      color: var(--ink);
       font-weight: 600;
     }
   }
@@ -399,10 +402,10 @@
     > * {
       display: grid;
       place-content: center;
-      border: 1px solid var(--color-border);
+      border: 1px solid var(--rule);
       border-radius: 6px;
-      background: var(--color-background);
-      color: var(--color-foreground-muted);
+      background: var(--bg);
+      color: var(--soft);
       font-size: 13px;
       font-variant-numeric: tabular-nums;
     }
@@ -412,14 +415,14 @@
     }
 
     button:hover {
-      border-color: var(--color-accent);
+      border-color: var(--blue);
     }
 
     [aria-pressed="true"],
     [data-on] {
-      border-color: var(--color-foreground);
-      background: var(--color-foreground);
-      color: var(--color-background);
+      border-color: var(--ink);
+      background: var(--ink);
+      color: var(--bg);
     }
   }
 
@@ -443,7 +446,7 @@
     }
 
     figcaption {
-      color: var(--color-foreground-muted);
+      color: var(--soft);
     }
   }
 
