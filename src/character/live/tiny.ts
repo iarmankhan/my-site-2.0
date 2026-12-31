@@ -1,0 +1,756 @@
+import type { JobId } from "@/data/experience";
+import {
+  isWorkView,
+  roomOf,
+  type Library,
+  type Place,
+  type Room,
+} from "@/lib/places";
+import { stances, isSitting, type Stance } from "../arms";
+import { doodle, face, type Mood } from "../art/face";
+import { ink, red } from "../art/draw";
+import {
+  describe,
+  drawClothes,
+  drawFigure,
+  drawHint,
+  drawRoom,
+  firstLook,
+  latestJob,
+  loadFor,
+  moodFor,
+  placements,
+  stanceFor,
+  type Look,
+} from "../figure";
+import {
+  contactStance,
+  isJob,
+  isThing,
+  jobLooks,
+  peekMood,
+  roomOutfit,
+  sceneOf,
+} from "../scenes";
+import {
+  change,
+  listOutfit,
+  partNames,
+  type Outfit,
+  type Part,
+  type WardrobeButton,
+} from "../wardrobe";
+import { LiveArms } from "./arms";
+import { Cargo } from "./cargo";
+import { Fidgets } from "./fidgets";
+import { Gaze } from "./gaze";
+import type { Media } from "./media";
+import { listen } from "./listen";
+import { Rig } from "./rig";
+import { Timers } from "./timers";
+
+/** What changed about him, for whoever draws him elsewhere. */
+export type Change = "look" | "mood" | "job" | "arrival";
+
+interface Options {
+  stage: HTMLElement;
+  picture: SVGSVGElement;
+  /** The column of text next to him. */
+  view: HTMLElement;
+  media: Media;
+  library: Library;
+  place: Place;
+  onChange: (change: Change) => void;
+  /** Read out by screen readers. */
+  announce: (text: string) => void;
+}
+
+const isPart = (name: string): name is Part =>
+  (partNames as string[]).includes(name);
+/**
+ * The figure on the page, brought to life. React decides where he is and says
+ * so with `arrive`; everything he does there is decided here, outside React,
+ * because most of it changes every frame.
+ */
+export class Tiny {
+  readonly stage: HTMLElement;
+  readonly media: Media;
+  readonly rig: Rig;
+  readonly arms: LiveArms;
+  readonly gaze: Gaze;
+  place: Place;
+  mood: Mood;
+  /** Left alone at home he has a chai, then nods off. */
+  idle: "no" | "tea" | "asleep" = "no";
+  job: JobId = latestJob;
+
+  readonly picture: SVGSVGElement;
+  readonly view: HTMLElement;
+  private readonly library: Library;
+  private readonly onChange: (change: Change) => void;
+  private readonly announce: (text: string) => void;
+  private readonly timers = new Timers();
+  private readonly listening = new AbortController();
+  private readonly fidgets: Fidgets;
+  private readonly cargo: Cargo;
+
+  /** What you dressed him in. It lasts until he goes to another room, where he changes for it. */
+  private chosen: Outfit | null = null;
+  /** The room whose link you point at on the home page. He tries on its clothes. */
+  private preview: Room | null = null;
+  /** The item you point at. */
+  private active = "";
+  /** A short reaction on top of his mood, and the doodle that goes with it. */
+  private flash: Mood | "" = "";
+  private flashMark: Mood | "" = "";
+  /** A short pose on top of the room's. */
+  private strike: Stance | "" = "";
+  /** He has stopped waving. */
+  private relaxed = false;
+  /** You read an essay to the end. */
+  private finished = false;
+  private tapped = false;
+  private first = true;
+  private sitting?: boolean;
+  private drawnStance?: Stance;
+  private mark = "";
+  private pokes = 0;
+  private leaf = 0;
+  /** Where he last stood, so that he can walk from there. */
+  private spot?: DOMRect;
+  private walk?: Animation;
+
+  constructor(options: Options) {
+    this.stage = options.stage;
+    this.picture = options.picture;
+    this.view = options.view;
+    this.media = options.media;
+    this.library = options.library;
+    this.place = options.place;
+    this.onChange = options.onChange;
+    this.announce = options.announce;
+
+    const look = firstLook(this.place, this.library);
+    this.mood = look.mood;
+    this.picture.innerHTML = `<title id="description">${describe(look)}</title>${drawFigure(look)}`;
+    const animated = () => !this.first && !this.media.still.matches;
+    this.rig = new Rig(this.picture, animated);
+    for (const [layer, art] of Object.entries({
+      ...drawRoom(look),
+      ...drawClothes(look),
+      hint: drawHint(look.place, "", false),
+    }))
+      this.rig.assume(layer as Parameters<Rig["assume"]>[0], art);
+    this.arms = new LiveArms(
+      this.rig,
+      stances[look.stance],
+      () => ({ top: this.worn.top, place: this.place }),
+      animated,
+    );
+    this.gaze = new Gaze(this, this.timers);
+    this.cargo = new Cargo(this, look.load);
+    this.fidgets = new Fidgets(this, this.timers);
+    listen(this, this.listening.signal);
+  }
+
+  destroy() {
+    this.listening.abort();
+    this.timers.clearAll();
+    this.fidgets.stop();
+    this.arms.stop();
+  }
+
+  /* What he looks like now. */
+
+  get room() {
+    return roomOf(this.place);
+  }
+  get worn(): Outfit {
+    if (this.chosen) return this.chosen;
+    if (this.preview) return roomOutfit(this.preview);
+    if (this.place.page === "experience") return jobLooks[this.job].wear;
+    return sceneOf(this.place).own;
+  }
+  get stance(): Stance {
+    if (this.strike) return this.strike;
+    if (this.place.page === "home") {
+      if (this.idle !== "no") return "chai";
+      return this.relaxed && !this.media.still.matches ? "stand" : "wave";
+    }
+    return (
+      (this.place.page === "contact" && contactStance[this.active]) ||
+      stanceFor(this.place, this.job)
+    );
+  }
+  /** The doodle beside his head. */
+  get doodle() {
+    return this.mark;
+  }
+  get load() {
+    return this.cargo.load;
+  }
+  /** Nothing else has his attention, so he may fidget. */
+  get free() {
+    const hidden =
+      document.hidden ||
+      (this.media.narrow.matches &&
+        document.documentElement.dataset.room === "open");
+    return (
+      !hidden &&
+      !this.flash &&
+      !this.strike &&
+      !this.preview &&
+      this.idle !== "asleep" &&
+      this.place.page !== "essay"
+    );
+  }
+  look(): Look {
+    return {
+      place: this.place,
+      library: this.library,
+      job: this.job,
+      worn: this.worn,
+      stance: this.stance,
+      mood: this.mood,
+      load: this.cargo.load,
+      flipped: this.cargo.flipped,
+    };
+  }
+  changed(change: Change) {
+    this.onChange(change);
+  }
+
+  /* Mood. One resting face for where he is, sometimes a short reaction on top of it. */
+
+  private get restingMood(): Mood {
+    if (this.idle === "asleep") return "sleepy";
+    if (this.idle === "tea") return "calm";
+    if (this.preview) return peekMood[this.preview];
+    if (this.place.page === "essay" && this.finished) return "smile";
+    const item =
+      this.active || (this.place.page === "story" ? this.place.study : "");
+    return moodFor(this.place, this.job, item);
+  }
+
+  wear(next: Mood) {
+    this.showMark(next);
+    this.rig.part("dip").classList.toggle("doze", next === "sleepy");
+    if (next === this.mood) return;
+    this.mood = next;
+    const host = this.rig.part("tilt").querySelector<SVGGElement>(".face")!;
+    const eyes = () => host.querySelector(".eyes");
+    const swap = () => {
+      host.innerHTML = face(this.mood);
+      this.gaze.refresh();
+    };
+    if (this.first || this.media.still.matches) swap();
+    else {
+      // Faces change behind a blink, so the drawing never jumps from one to the next.
+      const open = { transform: "scaleY(1)" };
+      const closed = { transform: "scaleY(.06)" };
+      eyes()?.animate([open, closed], { duration: 75, fill: "forwards" });
+      this.timers.set(
+        "blink",
+        () => {
+          swap();
+          eyes()?.animate([closed, open], 110);
+        },
+        75,
+      );
+    }
+    this.rig.move("tilt", placements(this.look()).tilt);
+    this.describe();
+    this.changed("mood");
+  }
+
+  private showMark(mood: Mood) {
+    const lasting =
+      this.idle === "asleep" ||
+      (this.place.page === "contact" && this.active !== "");
+    const mark = doodle(this.flash ? this.flashMark : lasting ? mood : "");
+    if (mark === this.mark) return;
+    this.mark = mark;
+    this.rig.part("mark").innerHTML =
+      mark && `<g class="pop"><g class="drift">${mark}</g></g>`;
+    this.picture.classList.toggle("marked", mark !== "");
+  }
+
+  private describe() {
+    this.picture.querySelector("#description")!.textContent = describe({
+      mood: this.mood,
+      worn: this.worn,
+    });
+  }
+
+  /** Back to his resting face. Running down a list should not flick through faces, so that waits a moment. */
+  settle(wait = 0) {
+    this.timers.clear("settle");
+    if (this.flash) return;
+    const rest = () => {
+      if (!this.flash) this.wear(this.restingMood);
+    };
+    if (wait && !this.first) this.timers.set("settle", rest, wait);
+    else rest();
+  }
+
+  react(mood: Mood, ms = 1100, mark: Mood | "" = mood) {
+    this.timers.clear("settle");
+    this.flashMark = mark;
+    this.flash = mood;
+    this.wear(mood);
+    this.timers.set(
+      "flash",
+      () => {
+        this.flash = "";
+        this.settle();
+      },
+      ms,
+    );
+  }
+
+  private pose(stance: Stance, ms: number) {
+    this.strike = stance;
+    this.paint({ quiet: true });
+    this.timers.set(
+      "strike",
+      () => {
+        this.strike = "";
+        this.paint({ quiet: true });
+      },
+      ms,
+    );
+  }
+
+  /* Going places. */
+
+  arrive(place: Place) {
+    const before = this.place;
+    const moved = JSON.stringify(place) !== JSON.stringify(before);
+    if (moved && isWorkView(before) && isWorkView(place))
+      return this.turnTo(place, before);
+
+    this.timers.clear("flash", "strike", "settle", "point", "peek", "relax");
+    this.flash = this.strike = "";
+    this.idle = "no";
+    this.finished = this.relaxed = false;
+    if (roomOf(place) !== roomOf(before)) this.chosen = null;
+    this.place = place;
+    this.preview = null;
+    this.active = "";
+    this.setJob(latestJob);
+    this.stroll();
+
+    this.gaze.rest();
+    this.paint();
+    this.paintRoom();
+    const from = before.page === "story" ? before.study : undefined;
+    const load = loadFor(place, from);
+    if (load !== this.cargo.load) this.cargo.carry(load);
+    else if (load === "books") this.cargo.redraw();
+    if (place.page === "gallery") this.highlight(load);
+    if (isWorkView(place)) this.active = load;
+    if (place.page === "experience") this.active = this.job;
+    this.settle();
+    this.hint();
+    this.stir();
+    this.greet(before);
+
+    if (this.first)
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          this.stage.dataset.moving = "";
+        }),
+      );
+    this.first = false;
+    this.changed("arrival");
+  }
+
+  /** Between the gallery, the deck and one piece up close he stays put and only swaps what he carries. */
+  private turnTo(place: Place, before: Place) {
+    this.timers.clear("strike");
+    this.strike = "";
+    this.place = place;
+    this.active = "";
+    this.spot = this.stage.getBoundingClientRect();
+    const piece =
+      place.page === "look"
+        ? place.piece
+        : before.page === "look"
+          ? before.piece
+          : this.cargo.load;
+    this.point(piece || "spit-it-out");
+    this.paint({ quiet: true });
+    this.changed("arrival");
+  }
+
+  private greet(before: Place) {
+    const { page } = this.place;
+    const still = this.media.still.matches;
+    if (page === "home" || page === "contact")
+      this.fidgets.restless(650, "wag");
+    else this.fidgets.restless();
+    if (page === "home" && !still)
+      this.timers.set(
+        "relax",
+        () => {
+          this.relaxed = true;
+          if (!this.strike && this.idle === "no") this.paint({ quiet: true });
+        },
+        5200,
+      );
+    if (
+      page === "contact" &&
+      (this.first || before.page !== "contact") &&
+      !still
+    ) {
+      this.react("laugh", 1300, "");
+      this.pose("raised", 1000);
+    }
+  }
+
+  /** He walks to his new spot instead of jumping there. */
+  private stroll() {
+    this.walk?.cancel();
+    const before = this.spot;
+    const now = this.stage.getBoundingClientRect();
+    this.spot = now;
+    if (
+      !before?.width ||
+      !now.height ||
+      this.media.still.matches ||
+      this.media.narrow.matches
+    )
+      return;
+    const scale = before.height / now.height;
+    if (Math.abs(before.left - now.left) < 4 && Math.abs(scale - 1) < 0.02)
+      return;
+    const dx = before.left + before.width / 2 - now.left - now.width / 2;
+    const transformOrigin = "50% 100%";
+    this.walk = this.stage.animate(
+      [
+        {
+          transformOrigin,
+          transform: `translateX(${dx}px) scale(${scale})`,
+        },
+        { transformOrigin, transform: "none" },
+      ],
+      { duration: 620, easing: "cubic-bezier(.3,.8,.25,1)" },
+    );
+  }
+
+  resized() {
+    this.spot = this.stage.getBoundingClientRect();
+  }
+
+  /* Drawing. */
+
+  /** `quiet` means no hop, for when only his arms have something to say. */
+  private paint({ quiet = false } = {}) {
+    const look = this.look();
+    const clothes = drawClothes(look);
+    const { rig } = this;
+    const { stance } = look;
+    const sitting = isSitting(stance);
+    const focused = (document.activeElement as HTMLElement | null)?.dataset
+      ?.act;
+    const spot = placements(look);
+    rig.move("doll", spot.doll);
+    rig.move("tilt", spot.tilt);
+    rig.move("perch", spot.perch);
+    this.keepTime(Boolean(sceneOf(this.place).beat));
+
+    // Sitting down changes his whole outline, so that swaps at the top of the hop. Arms alone just move there.
+    const cut = this.sitting !== undefined && this.sitting !== sitting;
+    const dress = () => {
+      const turned = this.drawnStance !== stance;
+      this.sitting = sitting;
+      this.drawnStance = stance;
+      rig.swap("trousers", clothes.trousers, cut);
+      rig.swap("jacket", clothes.jacket);
+      rig.swap("accessory", clothes.accessory, cut);
+      rig.swap("lap", clothes.lap, cut);
+      rig.swap("laptop", clothes.laptop, cut);
+      rig.swap("over", clothes.over, true);
+      if (cut || turned) void this.arms.move(stances[stance], cut ? 0 : 480);
+      else this.arms.redraw();
+    };
+    this.timers.clear("dress");
+    const jumping = !quiet && this.place.page !== "experience" && this.hop();
+    if (cut && jumping) this.timers.set("dress", dress, 130);
+    else dress();
+    rig.swap("hat", clothes.hat);
+    rig.swap("phones", clothes.phones);
+    if (focused)
+      this.picture
+        .querySelector<SVGElement>(`[data-act="${focused}"][tabindex]`)
+        ?.focus({ preventScroll: true });
+    rig.move("grow", spot.grow);
+    this.gaze.refresh();
+    this.changed("look");
+    this.settle();
+    this.describe();
+  }
+
+  private paintRoom() {
+    const look = this.look();
+    const { env, measure } = drawRoom(look);
+    this.rig.swap("env", env);
+    this.rig.swap("measure", measure);
+    this.rig.move("measure", placements(look).measure);
+  }
+
+  private hint() {
+    this.rig.swap("hint", drawHint(this.place, this.active, this.tapped));
+  }
+
+  /** He nods to the music at work, and comes to rest from wherever his head is when it stops. */
+  private keepTime(beat: boolean) {
+    const rhythm = this.rig.part("rhythm");
+    if (!beat && rhythm.classList.contains("beat") && !this.media.still.matches)
+      rhythm.animate(
+        [
+          { transform: getComputedStyle(rhythm).transform },
+          { transform: "none" },
+        ],
+        { duration: 280, easing: "ease-out" },
+      );
+    rhythm.classList.toggle("beat", beat);
+  }
+
+  private hop() {
+    const body = this.rig.part("hop");
+    if (
+      this.first ||
+      this.media.still.matches ||
+      body.getAnimations().length > 0
+    )
+      return false;
+    body.animate(
+      [
+        { transform: "none", easing: "ease-out" },
+        {
+          transform: "translateY(-8px) rotate(2deg)",
+          offset: 0.35,
+          easing: "ease-in",
+        },
+        {
+          transform: "translateY(1px) scale(1.02,.985)",
+          offset: 0.72,
+          easing: "ease-out",
+        },
+        { transform: "none" },
+      ],
+      380,
+    );
+    return true;
+  }
+
+  /* What you can do to him. */
+
+  dress(button: WardrobeButton) {
+    const shuffled = button === "shuffle";
+    this.chosen = change(this.worn, button);
+    this.paint();
+    this.react(
+      shuffled ? "surprised" : "laugh",
+      800,
+      shuffled ? "surprised" : "",
+    );
+    this.announce(listOutfit(this.worn));
+  }
+
+  /** How many times in a row, so that being poked too often makes him dizzy. */
+  poke() {
+    this.timers.set("poke", () => (this.pokes = 0), 1600);
+    const moods = ["laugh", "silly", "dizzy"] as const;
+    const mood = moods[Math.min(this.pokes++, 2)];
+    this.react(mood, this.pokes > 2 ? 1700 : 1100);
+    return this.pokes;
+  }
+
+  private wave() {
+    this.react("wink", 1200);
+    const { hand } = this.arms;
+    if (this.media.still.matches || this.strike || hand === "chai") return;
+    const raised = /^(open|peace|thumb)$/.test(hand);
+    void this.fidgets.play(raised ? "wag" : "wave");
+  }
+
+  private toss() {
+    if (!this.cargo.load) return;
+    this.tapped = true;
+    this.rig.swap("hint", "");
+    this.cargo.toss();
+  }
+
+  nightfall(dark: boolean) {
+    this.react(dark ? "sleepy" : "surprised", 1300);
+  }
+
+  /** You copied my address. */
+  celebrate() {
+    this.point("email");
+    if (!this.cargo.flipped) this.toss();
+    this.react("laugh", 1500, "love");
+    this.pose("raised", 1300);
+  }
+
+  /* What the page tells him. */
+
+  point(id: string) {
+    const page = this.place.page;
+    if (
+      id === this.active &&
+      (this.cargo.load || page === "writing" || page === "experience")
+    )
+      return;
+    this.active = id;
+    this.highlight(id);
+    if (page === "writing") {
+      this.cargo.pullBook(id);
+      this.settle(120);
+    } else if (page === "experience") {
+      if (isJob(id)) this.showJob(id);
+    } else {
+      this.cargo.carry(isThing(id) ? id : "");
+      if (page === "contact") {
+        this.timers.clear("strike");
+        this.strike = "";
+        this.hint();
+        this.paint();
+      }
+      this.settle(120);
+    }
+  }
+
+  /** Point once you have settled on something. Without an id it only forgets the last plan. */
+  pointSoon(id?: string) {
+    this.timers.clear("point");
+    if (id) this.timers.set("point", () => this.point(id), 90);
+  }
+
+  /** You stopped pointing. On the contact page he goes back to saying hi. */
+  letGo() {
+    this.timers.clear("point");
+    if (this.place.page === "contact" && this.active)
+      this.timers.set("point", () => this.point(""), 900);
+  }
+
+  private highlight(id: string) {
+    // React marks the chosen job itself.
+    if (this.place.page === "experience") return;
+    for (const item of this.view.querySelectorAll<HTMLElement>("[data-item]"))
+      item.classList.toggle("on", item.dataset.item === id);
+  }
+
+  private setJob(id: JobId) {
+    if (id === this.job) return;
+    this.job = id;
+    this.changed("job");
+  }
+
+  private showJob(id: JobId) {
+    this.setJob(id);
+    this.chosen = null;
+    this.paint();
+    for (const mark of this.rig
+      .part("env")
+      .querySelectorAll<SVGGElement>(".piece:not(.leaving) [data-job]")) {
+      const on = mark.dataset.job === id;
+      mark.classList.toggle("on", on);
+      const tick = mark.querySelector("path");
+      tick?.setAttribute("stroke", on ? red : ink);
+      tick?.setAttribute("stroke-width", on ? "4" : "2.6");
+    }
+    this.rig.move("measure", placements(this.look()).measure);
+  }
+
+  /** Pointing at a link to a room makes him change for it. */
+  peek(room: Room | null) {
+    this.timers.clear("peek");
+    if (this.chosen || this.place.page !== "home" || this.preview === room)
+      return;
+    this.timers.set(
+      "peek",
+      () => {
+        if (this.chosen || this.place.page !== "home") return;
+        this.preview = room;
+        this.paint();
+      },
+      room ? 85 : 125,
+    );
+  }
+
+  /** You did something. Left alone at home he gets a chai, then nods off. Elsewhere he just nods off; never while you read. */
+  stir() {
+    this.timers.clear("idle");
+    const { page } = this.place;
+    const home = page === "home";
+    if (this.idle !== "no") {
+      const slept = this.idle === "asleep";
+      this.idle = "no";
+      if (home) this.paint({ quiet: true });
+      if (slept) this.react("surprised", 800);
+      else this.settle();
+    }
+    if (
+      this.media.still.matches ||
+      page === "essay" ||
+      page === "story" ||
+      page === "lesson"
+    )
+      return;
+    const rest = (idle: "tea" | "asleep") => {
+      if (document.hidden) return;
+      this.idle = idle;
+      if (idle === "tea") this.relaxed = true;
+      if (home) this.paint({ quiet: true });
+      this.settle();
+    };
+    this.timers.set(
+      "idle",
+      () => {
+        if (!home) return rest("asleep");
+        rest("tea");
+        this.timers.set("idle", () => rest("asleep"), 48000);
+      },
+      home ? 26000 : 32000,
+    );
+  }
+
+  press(dataset: DOMStringMap) {
+    if (dataset.act === "wave") this.wave();
+    else if (dataset.act === "toss") this.toss();
+    else if (dataset.act === "poke") this.poke();
+    else if (dataset.job) this.point(dataset.job);
+    else if (dataset.part && isPart(dataset.part)) this.dress(dataset.part);
+  }
+
+  motionChanged() {
+    if (this.media.still.matches) {
+      this.timers.clear("fidget");
+      void this.arms.move(stances[this.stance], 0);
+      for (const animation of this.picture.getAnimations({ subtree: true }))
+        if (Number.isFinite(animation.effect?.getComputedTiming().endTime))
+          animation.finish();
+    } else this.fidgets.restless();
+    this.gaze.rest();
+  }
+
+  /** He turns a page as you get further, and is glad when you finish. */
+  readTo(progress: number, distance: number) {
+    const leaf = Math.floor(progress * 6);
+    if (leaf !== this.leaf && !this.media.still.matches)
+      this.rig
+        .find("leaf")
+        ?.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(-1)" }], {
+          duration: 380,
+          direction: leaf > this.leaf ? "normal" : "reverse",
+          easing: "ease-in-out",
+        });
+    this.leaf = leaf;
+    if (this.finished || progress <= 0.985 || distance <= 200) return;
+    this.finished = true;
+    this.react("laugh", 1500, "love");
+  }
+}

@@ -1,54 +1,64 @@
+export type CaseStudyId = "production-ai" | "backend-platform";
+
 export interface CaseStudy {
-  slug: string;
-  title: string;
-  summary: string;
-  problem: string;
-  contribution: string[];
-  decisions: string[];
-  outcome: string;
-  limits: string;
+  slug: CaseStudyId;
+  name: string;
+  line: string;
+  story: { heading: string; paragraphs: string[] }[];
 }
 
 export const caseStudies: CaseStudy[] = [
   {
-    slug: "backend-platform",
-    title: "Building a shared backend foundation",
-    summary:
-      "I proposed and built a NestJS foundation for new backend development at Somethings.",
-    problem:
-      "The team needed a maintainable place for new backend work without requiring an all-at-once migration of the existing APIs.",
-    contribution: [
-      "Proposed the migration and, after team approval, personally built the new backend foundation.",
-      "Implemented logging, tracing, dynamic environment generation, decorator-based policy checks and automatic audit logging.",
-      "Built granular role-based access control and CLIs that generate policies for the team.",
+    slug: "production-ai",
+    name: "AI inside the staff tools",
+    line: "Staff at Somethings can ask questions about platform data in plain language, and get suggested replies that match the tone.",
+    story: [
+      {
+        heading: "The problem",
+        paragraphs: [
+          "Somethings is a teen mental health product. Staff needed a faster way to find things on the platform, and help preparing their replies, without leaving the product they already work in.",
+        ],
+      },
+      {
+        heading: "What I decided",
+        paragraphs: [
+          "I put the AI into the workflow staff already had, so it could use the context that was already there.",
+          "That became two features. In one, you ask about platform data in plain language and it finds the answer. I built it with LangGraph, LangChain and Vertex AI. The other suggests personalized replies that match the tone, and I built the system that collects the context for it.",
+        ],
+      },
+      {
+        heading: "How it turned out",
+        paragraphs: ["Both shipped in the product."],
+      },
     ],
-    decisions: [
-      "Moved all new backend development to the new repository while maintaining existing routes.",
-      "Kept the migration incremental so existing and new APIs could run alongside each other.",
-    ],
-    outcome:
-      "The entire engineering team now works with the new architecture, and all new backend features are built there. Existing APIs continue to migrate in stages.",
-    limits:
-      "I am keeping internal code, test results and operational details private.",
   },
   {
-    slug: "production-ai",
-    title: "Production AI inside Somethings' staff workflows",
-    summary:
-      "I shipped natural-language data queries and personalized reply suggestions inside a teen mental health product.",
-    problem:
-      "Staff needed faster ways to find relevant platform information and prepare responses within an existing product workflow.",
-    contribution: [
-      "Built a staff-facing natural-language query system for platform data using LangGraph, LangChain and Vertex AI.",
-      "Developed personalized, tone-matched reply suggestions and the context collection system behind them.",
+    slug: "backend-platform",
+    name: "A shared backend foundation",
+    line: "I proposed and built the NestJS base that all new backend features at Somethings are built on.",
+    story: [
+      {
+        heading: "The problem",
+        paragraphs: [
+          "New backend work needed a place that would be easy to maintain. We already had APIs running, and I didn’t want us to have to move all of them at once to get there.",
+        ],
+      },
+      {
+        heading: "What I decided",
+        paragraphs: [
+          "I proposed a new repository, the team agreed, and I built it. All new backend work goes there. The old routes keep running next to it and move over in stages.",
+          "It has the logging, tracing, environment setup and audit logs built in. Access is based on roles and checked with a decorator on the code it protects. I also made CLIs that generate the policies, so the team doesn’t write them by hand.",
+        ],
+      },
+      {
+        heading: "How it turned out",
+        paragraphs: [
+          "The whole engineering team works in it now, and every new backend feature is built there. The existing APIs are still moving over.",
+        ],
+      },
     ],
-    decisions: [
-      "Integrated the AI work into staff workflows rather than presenting it as a separate demonstration.",
-      "Used the existing product context to make suggestions more relevant to each interaction.",
-    ],
-    outcome:
-      "Both workflows shipped in the product. I am not publishing AI-specific usage or quality figures.",
-    limits:
-      "I am keeping prompts, data access, failure handling and evaluation details private.",
   },
 ];
+
+export const getCaseStudy = (slug: string) =>
+  caseStudies.find((study) => study.slug === slug);
