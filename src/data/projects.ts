@@ -57,6 +57,13 @@ export const openSource: Project[] = [
     url: "https://letmefinish.arman.wtf",
   },
   {
+    name: "Spit It Out",
+    description:
+      "A typing test where the words are teeth in a giant mouth, and you have one breath to spit them out. Nothing you type leaves the page.",
+    tech: ["TypeScript", "WebGL", "Cloudflare Workers"],
+    url: "https://spititout.arman.wtf",
+  },
+  {
     name: "git-tidy",
     description:
       "An interactive CLI for cleaning up stale and merged git branches — dry-run by default, with a non-interactive mode for CI and agents.",
