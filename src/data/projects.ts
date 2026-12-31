@@ -50,6 +50,13 @@ export const openSource: Project[] = [
     url: "https://qr.arman.wtf",
   },
   {
+    name: "Let me finish",
+    description:
+      "A form with a clerk who stamps your email address as invalid before you have finished typing it. Nothing you type leaves the page.",
+    tech: ["TypeScript", "Canvas", "Cloudflare Workers"],
+    url: "https://letmefinish.arman.wtf",
+  },
+  {
     name: "git-tidy",
     description:
       "An interactive CLI for cleaning up stale and merged git branches — dry-run by default, with a non-interactive mode for CI and agents.",
