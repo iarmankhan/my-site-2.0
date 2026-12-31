@@ -8,6 +8,7 @@ const alternateHosts = ["armankhan.dev", "www.armankhan.dev", "www.arman.wtf"];
 
 // Self-contained HTML pages in public/, served at clean URLs.
 const playground = "/playground/properties-by-hand";
+const tinyMe = "/tiny";
 
 const contentSecurityPolicy = (fontSrc: string) =>
   [
@@ -34,6 +35,7 @@ const nextConfig: NextConfig = {
 
   async rewrites() {
     return [
+      { source: tinyMe, destination: `${tinyMe}/index.html` },
       { source: playground, destination: `${playground}/index.html` },
       {
         source: `${playground}/:demo(frost|ruler|pump)`,
@@ -74,6 +76,16 @@ const nextConfig: NextConfig = {
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+      // Later entries win. The tiny avatar page embeds its fonts as data: URLs.
+      {
+        source: `${tinyMe}/:path*`,
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy("'self' data:"),
           },
         ],
       },
