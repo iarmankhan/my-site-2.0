@@ -95,7 +95,7 @@ export class Hanging {
 
   constructor(
     private readonly tiny: Tiny,
-    host: HTMLElement,
+    private readonly host: HTMLElement,
     private readonly media: Media,
   ) {
     const find = (name: LayerName) =>
@@ -110,7 +110,7 @@ export class Hanging {
 
   destroy() {
     this.listening.abort();
-    cancelAnimationFrame(this.frame);
+    this.pause();
   }
 
   private get still() {
@@ -121,6 +121,10 @@ export class Hanging {
   }
   private get live() {
     return this.media.narrow.matches && this.open;
+  }
+  /** On a lesson the curtain scrolls off with the page. */
+  private get away() {
+    return this.host.getBoundingClientRect().bottom <= 0;
   }
   private get middle() {
     return this.width - 80;
@@ -290,7 +294,9 @@ export class Hanging {
     const moved = window.scrollY - this.lastScroll;
     this.lastScroll = window.scrollY;
     this.hoist.to = this.lastScroll > 24 ? HOIST : 0;
+    if (this.away) return this.pause();
     if (this.still) return this.settle();
+    if (!this.frame) this.run();
     // Hold on!
     if (Math.abs(moved) > 150 && this.clock - this.arrivedAt > 1)
       this.tiny.react("surprised", 700);
@@ -302,9 +308,14 @@ export class Hanging {
 
   /* Motion. */
 
-  private run() {
+  private pause() {
     cancelAnimationFrame(this.frame);
-    if (!this.live || document.hidden) return;
+    this.frame = 0;
+  }
+
+  private run() {
+    this.pause();
+    if (!this.live || document.hidden || this.away) return;
     this.width = window.innerWidth;
     if (this.still) return this.settle();
     this.lastFrame = performance.now();

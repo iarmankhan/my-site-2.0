@@ -102,10 +102,7 @@ export function PhoneDoors() {
     return () => listening.abort();
   }, [room, go]);
 
-  const out =
-    place.page === "deck"
-      ? roomPaths.work
-      : pathUp(place, collection, { narrow: true, open: true });
+  const out = pathUp(place, collection, { narrow: true, open: true });
   return (
     <>
       <div className="swipe phone-only" aria-hidden="true">

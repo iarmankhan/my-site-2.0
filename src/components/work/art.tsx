@@ -47,7 +47,8 @@ export function Art({ piece, play, eager }: Props) {
         draggable={false}
         loading={eager ? undefined : "lazy"}
       />
-      <Clip slug={piece.slug} moving={moving} hidden={still} />
+      {/* A player keeps its film, so the next piece needs a new one. */}
+      <Clip key={piece.slug} slug={piece.slug} moving={moving} hidden={still} />
     </span>
   ) : (
     <span

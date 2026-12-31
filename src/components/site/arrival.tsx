@@ -23,15 +23,26 @@ const isChildOf = (child: Place, parent: Place) =>
   (parent.page === "writing" && child.page === "essay") ||
   (parent.page === "lessons" && child.page === "lesson");
 
-/** Puts the keyboard where the eyes are: on what you came back from, or else on the title. */
-function focusAfter(before: Place, place: Place) {
+const onScreen = (element: HTMLElement) => {
+  const { top, bottom } = element.getBoundingClientRect();
+  return bottom > 0 && top < window.innerHeight;
+};
+
+/**
+ * Puts the keyboard where the eyes are: on what you came back from, if the list
+ * is where you left it and still shows it, or else on the title.
+ */
+function focusAfter(before: Place, place: Place, restored: boolean) {
   const back =
-    before.page === "look" && isChildOf(before, place)
+    restored && before.page === "look" && isChildOf(before, place)
       ? document.querySelector<HTMLElement>(
           `.card[data-item="${before.piece}"], [data-item="${before.piece}"] .tile`,
         )
       : null;
-  const target = back ?? document.querySelector<HTMLElement>("#view h1");
+  const target =
+    back && onScreen(back)
+      ? back
+      : document.querySelector<HTMLElement>("#view h1");
   target?.focus({ preventScroll: true });
 }
 
@@ -46,6 +57,7 @@ export function Arrival() {
   const go = useGo();
   const open = useSearchParams().has(OPEN_PARAM) || !isRoomDoor(place);
   const last = useRef<{ place: Place; key: string; url: string } | null>(null);
+  /** How far down you were in every place you have been. */
   const scrolls = useRef(new Map<string, number>());
   /** Going back or forward, until the page has caught up. */
   const travelling = useRef(false);
@@ -79,6 +91,7 @@ export function Arrival() {
     const before = last.current;
     last.current = { place, key, url: address() };
     root.dataset.room = open ? "open" : "shut";
+    let restored = false;
     if (before) {
       const way =
         rooms.indexOf(roomOf(place)) - rooms.indexOf(roomOf(before.place));
@@ -87,11 +100,13 @@ export function Arrival() {
         travelling.current || isChildOf(before.place, place)
           ? scrolls.current.get(key)
           : undefined;
+      restored = returns !== undefined;
       if (!window.location.hash) window.scrollTo(0, returns ?? 0);
     }
+    scrolls.current.set(key, window.scrollY);
     travelling.current = false;
     companion.arrive(place);
-    if (before) focusAfter(before.place, place);
+    if (before) focusAfter(before.place, place, restored);
   }, [place, open, key, morphing]);
 
   useEffect(() => {

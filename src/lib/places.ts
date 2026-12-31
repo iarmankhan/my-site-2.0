@@ -131,6 +131,8 @@ export function pathUp(
     case "look":
       return collectionPath(collection, narrow);
     case "deck":
+      // A view of the room itself, so on a phone the way out shuts the door.
+      return roomPaths.work;
     case "story":
     case "lessons":
       return list("work");
