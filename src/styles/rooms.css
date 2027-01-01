@@ -14,7 +14,11 @@
     --head: 158px;
     /* What stays of it once the curtain has scrolled away: the way back. */
     --bar: 48px;
-    --top: env(safe-area-inset-top, 0px);
+    /*
+     * The notch, at most as tall as they come. In-app browsers such as X's add
+     * room for a bar of their own, which would stay blank above the way back.
+     */
+    --top: min(env(safe-area-inset-top, 0px), 62px);
   }
   .aside {
     display: none;
