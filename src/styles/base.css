@@ -15,7 +15,7 @@
   /* Links and marks are rust. The name is from the drawing, where blue is a cloth. */
   --blue: #a3351e;
   --red: #9f321b;
-  /* The marker behind the current item. */
+  /* Selected text. */
   --sun: #ffd478;
   --mark: #f29338;
   /* His clothes and everything else drawn keep their colors at night. */
@@ -73,14 +73,10 @@ body {
 }
 a {
   color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--rule);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.22em;
+  text-decoration: none;
 }
 a:hover {
   color: var(--blue);
-  text-decoration-color: currentColor;
 }
 button {
   cursor: pointer;

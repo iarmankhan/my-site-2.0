@@ -40,7 +40,6 @@
 
 .tile {
   display: block;
-  text-decoration: none;
   position: relative;
 }
 .tile:hover {
@@ -55,13 +54,6 @@
   font-size: 18px;
   line-height: 1.35;
   margin-top: 12px;
-}
-.tile b span {
-  background: linear-gradient(var(--sun), var(--sun)) 0 92%/0 0.32em no-repeat;
-  transition: background-size 0.25s var(--ease);
-}
-:is(.on > .tile, .lesson-tile:is(:hover, :focus-visible)) b span {
-  background-size: 100% 0.32em;
 }
 .tile i {
   font-style: normal;
@@ -91,14 +83,7 @@
   padding: 0 10px;
   font-size: 15px;
   font-weight: 600;
-  text-decoration: none;
   white-space: nowrap;
-}
-.switch a span {
-  background: linear-gradient(var(--sun), var(--sun)) 0 92%/0 0.34em no-repeat;
-}
-.switch a:is(:hover, [aria-current]) span {
-  background-size: 100% 0.34em;
 }
 .switch a:hover {
   color: inherit;
@@ -118,7 +103,6 @@
   margin-top: 14px;
   font-weight: 600;
   color: var(--blue);
-  text-decoration: none;
 }
 .visit::after {
   content: "";
@@ -210,7 +194,6 @@
   border-radius: 18px;
   background: #fffdf7;
   color: #30251f;
-  text-decoration: none;
   box-shadow:
     0 0 0 1px rgb(48 37 31/0.14),
     0 10px 26px -12px rgb(48 37 31/0.4);

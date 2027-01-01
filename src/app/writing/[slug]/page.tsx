@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getEssayBySlug, getEssays } from "@/lib/content";
-import { BackArrow } from "@/components/site/arrow";
+import { EssayNav } from "@/components/essay/essay-nav";
+import { NoteHead } from "@/components/essay/note-head";
 import { MDXContent } from "@/components/mdx-content";
+import { Mark } from "@/components/site/mark";
 import { JsonLd } from "@/components/json-ld";
 import { formatDay } from "@/lib/dates";
 import { absoluteUrl, alternates, siteConfig } from "@/lib/seo";
@@ -82,30 +84,41 @@ export default async function EssayPage({ params }: Props) {
 
   return (
     <>
-      <Link className="back" href="/writing">
-        <BackArrow />
-        All writing
-      </Link>
-      <h1 tabIndex={-1} className="long">
-        {essay.title}
-      </h1>
-      <p className="meta">
-        <time dateTime={essay.date}>
-          {formatDay(essay.date, {
-            month: "long",
-            day: "numeric",
-            year: "numeric",
-          })}
-        </time>
-      </p>
-      <article className="prose">
-        <MDXContent code={essay.body} />
-      </article>
-      {next !== essay && (
-        <p className="onward">
-          <Link href={next.permalink}>Next: {next.title}</Link>
+      <EssayNav
+        key={essay.slug}
+        sections={essay.toc.map(({ url, title }) => ({ url, title }))}
+      />
+      <NoteHead />
+      <div className="text">
+        <h1 tabIndex={-1} className="long">
+          {essay.title}
+        </h1>
+        <p className="meta">
+          <time dateTime={essay.date}>
+            {formatDay(essay.date, {
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            })}
+          </time>
+          <span>{essay.metadata.readingTime} min read</span>
+          {essay.series && <span>{essay.series}</span>}
         </p>
-      )}
+        <article className="prose">
+          <MDXContent code={essay.body} />
+        </article>
+        {next !== essay && (
+          <div className="next">
+            <p>Read next</p>
+            <Link className="entry" href={next.permalink}>
+              <b>
+                <Mark>{next.title}</Mark>
+              </b>
+              <small>{next.description}</small>
+            </Link>
+          </div>
+        )}
+      </div>
       <JsonLd data={blogPosting} />
     </>
   );

@@ -9,6 +9,7 @@ import {
   type Room,
 } from "@/lib/places";
 import { DoorLink } from "./door";
+import { Mark } from "./mark";
 import { useWhereabouts } from "./place";
 import { Wardrobe } from "./wardrobe";
 
@@ -50,7 +51,7 @@ export function Floor({ room }: { room: Room | null }) {
               name !== room ? undefined : isRoomDoor(place) ? "page" : "true"
             }
           >
-            <span>
+            <Mark when="current" seed={`menu ${name}`}>
               {name === "home" ? (
                 <>
                   <i className="full">{labels.home}</i>
@@ -59,7 +60,7 @@ export function Floor({ room }: { room: Room | null }) {
               ) : (
                 labels[name]
               )}
-            </span>
+            </Mark>
           </Link>
         ))}
       </nav>

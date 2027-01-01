@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Mark } from "@/components/site/mark";
 import { pieces, type Piece } from "@/data/work";
 import { roomLines } from "@/data/copy";
 import { Art } from "./art";
@@ -49,7 +50,7 @@ export function Gallery({
                 <Art piece={piece} play={play} eager={i < 2} />
                 <b>
                   {label && <i>{label}</i>}
-                  <span>{piece.name}</span>
+                  <Mark when="current">{piece.name}</Mark>
                 </b>
                 <small>{piece.line}</small>
               </Link>

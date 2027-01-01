@@ -1,4 +1,5 @@
 import { CopyEmail } from "@/components/copy-email";
+import { Mark } from "@/components/site/mark";
 import { contacts } from "@/data/contact";
 import { roomLines } from "@/data/copy";
 import { pageMetadata } from "@/lib/seo";
@@ -25,7 +26,7 @@ export default function ContactPage() {
               {...(id === "email" ? {} : { target: "_blank", rel: "noopener" })}
             >
               <b>
-                <span>{name}</span>
+                <Mark when="current">{name}</Mark>
               </b>
               <small id={`contact-${id}`}>{text}</small>
             </a>

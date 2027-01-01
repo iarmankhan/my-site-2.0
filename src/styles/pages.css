@@ -83,7 +83,6 @@ h1.long + .lede {
   min-height: 44px;
   color: var(--blue);
   font-weight: 600;
-  text-decoration: none;
 }
 .go a::after {
   content: "";
@@ -102,11 +101,7 @@ h1.long + .lede {
   font-size: 15px;
 }
 .new a {
-  color: var(--ink);
   font-weight: 500;
-}
-.new a:hover {
-  color: var(--blue);
 }
 
 /* Lists. The item he means is marked. */
@@ -116,7 +111,6 @@ h1.long + .lede {
   grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr);
   gap: 4px 24px;
   padding: 12px 0;
-  text-decoration: none;
 }
 .entry,
 .job,
@@ -136,25 +130,29 @@ h1.long + .lede {
   font-size: 15px;
   line-height: 1.5;
 }
-:is(.entry b, .job button) span {
-  background: linear-gradient(var(--sun), var(--sun)) 0 92% / 0 0.32em no-repeat;
-}
-:is(.entry.on b, .job.on button) span {
-  background-size: 100% 0.32em;
-}
 .essays {
   margin-top: 24px;
 }
 .essays .entry {
-  grid-template-columns: 3.6em minmax(0, 1fr);
+  display: block;
+  padding: 15px 0;
+}
+.essays :is(time, b, small) {
+  display: block;
 }
 .essays time {
-  padding-top: 2px;
+  margin-bottom: 3px;
   color: var(--soft);
-  font-size: 15px;
+  font-size: 14px;
+}
+.essays b {
+  font-size: 20px;
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: -0.015em;
 }
 .essays small {
-  grid-column: 2;
+  margin-top: 4px;
 }
 .jobs {
   margin-top: 22px;
@@ -218,7 +216,6 @@ h1.long + .lede {
   margin: -12px 0 14px;
   font-size: 15px;
   font-weight: 600;
-  text-decoration: none;
 }
 .back svg {
   width: 26px;
@@ -237,9 +234,6 @@ h1.long + .lede {
   margin-top: 44px;
   font-weight: 600;
 }
-.onward a {
-  color: var(--blue);
-}
 
 /* Essays and stories */
 .prose {
@@ -255,10 +249,6 @@ h1.long + .lede {
 }
 .prose :is(h2, h3) + * {
   margin-top: 0.4em;
-}
-/* The whole heading links to itself. */
-.prose :is(h2, h3) > a {
-  text-decoration: none;
 }
 .prose :is(ul, ol) {
   padding-left: 1.1em;
@@ -280,10 +270,6 @@ h1.long + .lede {
   font-size: 19px;
   font-weight: 500;
   line-height: 1.5;
-}
-.prose .note {
-  color: var(--soft);
-  font-size: 15px;
 }
 code {
   padding: 0.12em 0.32em;
@@ -311,40 +297,11 @@ pre code {
 .dark [data-rehype-pretty-code-figure] code [style] {
   color: var(--shiki-dark);
 }
-.code-block {
-  position: relative;
-}
-.code-block pre {
-  padding-right: 52px;
-}
-.code-copy {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  display: grid;
-  width: 40px;
-  height: 40px;
-  place-items: center;
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--soft);
-}
-.code-copy:hover {
-  color: var(--ink);
-}
-.code-copy svg {
-  width: 16px;
-  height: 16px;
-}
 @media (max-width: 1080px) {
   .entry,
-  .essays .entry,
   .job,
   .ways .entry {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .essays small {
-    grid-column: 1;
   }
   .ways .entry {
     font-size: 17px;

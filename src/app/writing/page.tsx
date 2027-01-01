@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Mark } from "@/components/site/mark";
 import { roomLines } from "@/data/copy";
 import { getAllWriting } from "@/lib/content";
 import { formatDay } from "@/lib/dates";
@@ -24,10 +25,14 @@ export default function WritingPage() {
           );
           return type === "essay" ? (
             <li key={data.slug}>
-              <Link className="entry" data-item={data.slug} href={data.permalink}>
+              <Link
+                className="entry"
+                data-item={data.slug}
+                href={data.permalink}
+              >
                 {date}
                 <b>
-                  <span>{data.title}</span>
+                  <Mark>{data.title}</Mark>
                 </b>
                 <small>{data.description}</small>
               </Link>

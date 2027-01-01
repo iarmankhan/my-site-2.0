@@ -19,6 +19,7 @@ const essays = defineCollection({
       featured: s.boolean().default(false),
       draft: s.boolean().default(false),
       metadata: s.metadata(),
+      toc: s.toc(),
       body: s.mdx(),
     })
     .transform((data) => ({

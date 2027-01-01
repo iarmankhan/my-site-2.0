@@ -83,21 +83,12 @@
     color: var(--soft);
     font-size: 13px;
 
-    a {
-      color: inherit;
-      text-decoration-color: var(--rule);
-    }
-
     a .font-demo-icon {
       margin: 0 4px;
     }
 
     label .font-demo-icon {
       margin-right: 6px;
-    }
-
-    a:hover {
-      color: var(--blue);
     }
 
     label {

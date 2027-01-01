@@ -40,18 +40,11 @@
   min-height: 44px;
   padding: 0 8px;
   font-weight: 600;
-  text-decoration: none;
   font-size: clamp(15px, 1.2vw, 17px);
   white-space: nowrap;
 }
 #floor nav a:hover {
   color: inherit;
-}
-#floor nav a span {
-  background: linear-gradient(var(--sun), var(--sun)) 0 92%/0 0.34em no-repeat;
-}
-#floor nav a:is(:hover, [aria-current]) span {
-  background-size: 100% 0.34em;
 }
 #floor nav i {
   font-style: normal;

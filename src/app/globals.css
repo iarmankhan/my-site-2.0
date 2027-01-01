@@ -1,10 +1,12 @@
 @import "tailwindcss";
 /* In order: each file may lean on the ones before it. */
 @import "../styles/base.css";
+@import "../styles/marker.css";
 @import "../styles/pages.css";
 @import "../styles/stage.css";
 @import "../styles/floor.css";
 @import "../styles/rooms.css";
 @import "../styles/work.css";
+@import "../styles/essay.css";
 @import "../styles/covers.css";
 @import "../styles/motion.css";

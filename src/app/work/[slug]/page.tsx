@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import { BackArrow } from "@/components/site/arrow";
+import { Mark } from "@/components/site/mark";
 import { caseStudies, getCaseStudy } from "@/data/case-studies";
 import { pageMetadata } from "@/lib/seo";
 
@@ -53,7 +54,9 @@ export default async function StoryPage({ params }: Props) {
         ))}
       </div>
       <p className="onward">
-        <Link href={`/work/${next.slug}`}>Next: {next.name}</Link>
+        <Link href={`/work/${next.slug}`}>
+          <Mark>Next: {next.name}</Mark>
+        </Link>
       </p>
     </>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Mark } from "@/components/site/mark";
 import { collectionPath, type Collection } from "@/lib/places";
 import { useNarrow, useReducedMotion } from "@/lib/use-media";
 
@@ -24,7 +25,9 @@ export function ViewSwitch({ current, paused, onPause }: Props) {
           scroll={false}
           aria-current={view === current ? "true" : undefined}
         >
-          <span>{names[view]}</span>
+          <Mark when="current" seed={`switch ${view}`}>
+            {names[view]}
+          </Mark>
         </Link>
       ))}
       <button

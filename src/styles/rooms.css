@@ -59,7 +59,7 @@
   .job {
     padding: 14px 0;
   }
-  .essays small {
+  .essays li + li small {
     display: none;
   }
   .essays b {
@@ -101,7 +101,7 @@
     width: 22px;
     background: var(--mark);
   }
-  #floor nav span {
+  #floor nav .mark {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -117,7 +117,6 @@
     background: var(--ink);
     color: var(--bg);
     font-weight: 600;
-    text-decoration: none;
   }
   #open:hover {
     color: var(--bg);
@@ -292,7 +291,6 @@
     align-items: center;
     gap: 8px;
     font-weight: 600;
-    text-decoration: none;
   }
   [data-room="open"] #shut {
     display: inline-flex;
@@ -336,8 +334,8 @@
   :root:not([data-room]) #floor nav a::before {
     display: none;
   }
-  :root:not([data-room]) #floor nav span {
-    position: static;
+  :root:not([data-room]) #floor nav .mark {
+    position: relative;
     width: auto;
     height: auto;
     clip-path: none;

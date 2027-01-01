@@ -7,6 +7,7 @@ import {
   type ChangeEvent,
   type ComponentProps,
 } from "react";
+import { Mark } from "@/components/site/mark";
 import {
   fontDemos,
   type FontDemoName,
@@ -25,9 +26,7 @@ function webSpaces(text: string) {
   const apple =
     /apple/i.test(navigator.vendor) &&
     /Mac|iPhone|iPad/.test(navigator.userAgent);
-  return apple
-    ? text.replaceAll(" ", "\uE000")
-    : text;
+  return apple ? text.replaceAll(" ", "\uE000") : text;
 }
 
 const L_SHAPE = [..."#..#..###"];
@@ -152,12 +151,7 @@ function PixelGrid({
   onChange: (text: string) => void;
 }) {
   function toggle(index: number) {
-    const pixels = [
-      ...text
-        .replace(/[^#.]/g, "")
-        .slice(0, 9)
-        .padEnd(9, "."),
-    ];
+    const pixels = [...text.replace(/[^#.]/g, "").slice(0, 9).padEnd(9, ".")];
     pixels[index] = pixels[index] === "#" ? "." : "#";
     onChange(`${pixels.join("")}=`);
   }
@@ -298,8 +292,10 @@ export function FontDemo({ name }: { name: FontDemoName }) {
       <div className="font-demo-head">
         <span>
           <a href={`/fonts/font-demos/${demo.file}`} download>
-            {demo.file}
-            <Icon name="download" />
+            <Mark>
+              {demo.file}
+              <Icon name="download" />
+            </Mark>
           </a>{" "}
           {demo.size}
         </span>
@@ -333,11 +329,7 @@ export function FontDemo({ name }: { name: FontDemoName }) {
           <Icon name="edit" />
         </div>
       </div>
-      <div
-        className="font-demo-tries"
-        role="group"
-        aria-label="Things to try"
-      >
+      <div className="font-demo-tries" role="group" aria-label="Things to try">
         {demo.tries.map((attempt) => (
           <button
             key={attempt.label}

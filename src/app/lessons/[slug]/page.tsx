@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
 import { BackArrow } from "@/components/site/arrow";
+import { Mark } from "@/components/site/mark";
 import { LessonPlayer } from "@/components/lesson/lesson-player";
 import { getLesson, lessons } from "@/lessons";
 import { absoluteUrl, alternates, siteConfig } from "@/lib/seo";
@@ -96,7 +97,7 @@ export default async function LessonPage({ params }: Props) {
         {next !== entry && (
           <p className="onward">
             <Link href={`/lessons/${next.slug}`}>
-              Next: {next.concept.title}
+              <Mark>Next: {next.concept.title}</Mark>
             </Link>
           </p>
         )}

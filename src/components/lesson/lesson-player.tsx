@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { Mark } from "@/components/site/mark";
 import { JetBrainsAndInter } from "./fonts";
 import { Support as SupportRow } from "./support";
 import { Bench, type BenchState } from "./bench";
@@ -296,7 +297,7 @@ export function LessonPlayer({ slug, title, file, code, poster, support, handle 
           <div className="lesson-files">
             {files.map((name) => (
               <button key={name} type="button" aria-pressed={name === here} disabled={!trying} onClick={() => bench.current?.openFile(name)}>
-                {name}
+                <Mark when="current">{name}</Mark>
               </button>
             ))}
           </div>

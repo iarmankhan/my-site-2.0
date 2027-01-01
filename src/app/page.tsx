@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
+import { Mark } from "@/components/site/mark";
 import { roomLines } from "@/data/copy";
 import { getEssays } from "@/lib/content";
 import { alternates, siteConfig } from "@/lib/seo";
@@ -44,7 +45,7 @@ export default function Home() {
       <p className="title">
         Founding principal engineer at{" "}
         <a href="https://www.somethings.com/" target="_blank" rel="noopener">
-          Somethings
+          <Mark>Somethings</Mark>
         </a>
       </p>
       <p className="lede">
@@ -62,7 +63,7 @@ export default function Home() {
       <p className="new">
         Latest writing:{" "}
         <Link href={latest.permalink} data-to="writing">
-          {latest.title}
+          <Mark>{latest.title}</Mark>
         </Link>
       </p>
       <JsonLd data={personJsonLd} />

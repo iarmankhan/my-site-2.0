@@ -1,6 +1,7 @@
 "use client";
 
 import { companion, useCompanion } from "@/character/companion";
+import { Mark } from "@/components/site/mark";
 import { experience } from "@/data/experience";
 
 const useJob = () => useCompanion().job ?? experience[0].id;
@@ -33,7 +34,7 @@ export function Jobs() {
           <span>{dates}</span>
           <div>
             <button type="button" aria-pressed={id === current}>
-              <span>{company}</span>
+              <Mark when="current">{company}</Mark>
             </button>
             <p className="role">{role}</p>
             <p>
@@ -42,7 +43,7 @@ export function Jobs() {
                 <>
                   {" "}
                   <a href={url} target="_blank" rel="noopener">
-                    {new URL(url).hostname.replace("www.", "")}
+                    <Mark>{new URL(url).hostname.replace("www.", "")}</Mark>
                   </a>
                 </>
               )}

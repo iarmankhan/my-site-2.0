@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BackArrow } from "@/components/site/arrow";
+import { Mark } from "@/components/site/mark";
 import { lessons } from "@/lessons";
 import { pageMetadata } from "@/lib/seo";
 
@@ -43,7 +44,7 @@ export default function LessonsPage() {
                 />
               </span>
               <b>
-                <span>{concept.title}</span>
+                <Mark when="current">{concept.title}</Mark>
               </b>
               <small>{concept.lesson.summary}</small>
             </Link>
