@@ -1,5 +1,4 @@
 import { companion } from "@/character/companion";
-import { sound } from "@/lib/sound/sound";
 import { zen } from "@/lib/zen";
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -39,7 +38,6 @@ function findPlace(text: HTMLElement) {
 export function turnZen(on: boolean) {
   const text = document.querySelector<HTMLElement>("#view .text");
   if (on === zen.isOn() || !text) return;
-  sound.play({ name: "cord" });
   for (const glide of text.getAnimations()) glide.cancel();
   const reading = window.scrollY > TOP;
   const whereIs = findPlace(text);

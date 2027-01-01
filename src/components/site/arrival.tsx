@@ -14,6 +14,7 @@ import {
   rooms,
   type Place,
 } from "@/lib/places";
+import { sound } from "@/lib/sound/sound";
 import { zen } from "@/lib/zen";
 import { useGo } from "./door";
 import { useWhereabouts } from "./place";
@@ -117,7 +118,9 @@ export function Arrival() {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       // Out of zen mode first. Only the next one leaves the essay.
       if (place.page === "essay" && zen.isOn()) {
-        if (!event.isComposing && !isTyping(event.target)) turnZen(false);
+        if (event.isComposing || isTyping(event.target)) return;
+        sound.play({ name: "cord" });
+        turnZen(false);
         return;
       }
       if (

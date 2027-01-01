@@ -286,7 +286,8 @@
   /* Both knobs hang from the curtain, and the light ends just above the way back. */
   [data-room="open"] #settings {
     --hem: calc(var(--top) + 40px);
-    z-index: 3;
+    /* Over the way back, when you pull a knob down that far. */
+    z-index: 4;
     inset: 0 auto auto 10px;
     color: var(--on-cloth);
   }

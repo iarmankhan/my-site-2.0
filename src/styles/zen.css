@@ -76,9 +76,6 @@
 [data-zen] .hung.zen .knob {
   background: #a9cfae;
 }
-.hung.zen:active .knob {
-  scale: 0.84;
-}
 #settings:has(~ .enter) .hung.zen .cord {
   animation: let-down 560ms var(--ease) both;
 }
@@ -182,7 +179,6 @@
     --cord: calc(var(--top) + 22px);
   }
   [data-zen][data-room="open"] #settings:has(~ [data-view="essay"]) {
-    z-index: 4;
     inset: 0 54px auto auto;
     color: var(--soft);
     & .speaker {

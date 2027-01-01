@@ -140,6 +140,8 @@ export class PullCord {
   }
 
   private isAt(x: number, y: number) {
+    // Zen mode puts the sound away.
+    if (getComputedStyle(this.button).visibility === "hidden") return false;
     const box = this.button.getBoundingClientRect();
     return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
   }

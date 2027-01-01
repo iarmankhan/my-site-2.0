@@ -98,7 +98,7 @@
   color: var(--red);
 }
 
-/* The sound and the light: two knobs on cords from the top edge. An essay has a third, see zen.css. The light is one you pull, see lib/pull-cord.ts. */
+/* The sound and the light: two knobs to pull on cords from the top edge, see lib/pull-cord.ts. An essay has a third, see zen.css. */
 #settings {
   position: fixed;
   top: 0;
@@ -118,19 +118,17 @@
   width: 44px;
   height: calc(var(--cord) + 22px);
   pointer-events: auto;
-}
-.hung.speaker {
-  --cord: 46px;
-  transition: visibility 280ms;
-}
-.hung.light {
   cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.hung.light[data-held] {
+.hung.speaker {
+  --cord: 46px;
+  transition: visibility 280ms;
+}
+.hung[data-held] {
   cursor: grabbing;
 }
 .hung:focus-visible {
@@ -183,7 +181,7 @@
   width: 18px;
   height: 18px;
 }
-:is(.light[data-clicked], .speaker:active) .knob {
+.hung[data-clicked] .knob {
   scale: 0.84;
 }
 @media (hover: hover) {
