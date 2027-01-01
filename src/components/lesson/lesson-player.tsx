@@ -1,6 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ChangeEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { CopyButton } from "@/components/copy-button";
+import { Mark } from "@/components/site/mark";
+import { useCopy } from "@/lib/use-copy";
 import { JetBrainsAndInter } from "./fonts";
 import { Support as SupportRow } from "./support";
 import { Bench, type BenchState } from "./bench";
@@ -62,7 +65,7 @@ export function LessonPlayer({ slug, title, file, code, poster, support, handle 
   const [shownFile, setShownFile] = useState(file);
   const [state, setState] = useState<BenchState | null>(null);
   const [supported, setSupported] = useState(true);
-  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
+  const { result: copied, copy: copyText } = useCopy();
 
   const seek = useCallback((to: number) => {
     if (!film.current) return;
@@ -191,15 +194,9 @@ export function LessonPlayer({ slug, title, file, code, poster, support, handle 
     void made.start();
   }
 
-  async function copy() {
+  function copy() {
     const text = mode === "try" && state ? state.files[state.file] : (concept?.files?.[shownFile] ?? code);
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied("yes");
-    } catch {
-      setCopied("no");
-    }
-    window.setTimeout(() => setCopied(null), 1600);
+    void copyText(text, lines.current!.querySelector("textarea, .lesson-lines, .lesson-plain"));
   }
 
   function drag(event: ReactPointerEvent<HTMLDivElement>) {
@@ -296,14 +293,12 @@ export function LessonPlayer({ slug, title, file, code, poster, support, handle 
           <div className="lesson-files">
             {files.map((name) => (
               <button key={name} type="button" aria-pressed={name === here} disabled={!trying} onClick={() => bench.current?.openFile(name)}>
-                {name}
+                <Mark when="current">{name}</Mark>
               </button>
             ))}
           </div>
           <div className="lesson-actions">
-            <button type="button" onClick={copy}>
-              <span aria-live="polite">{copied === "yes" ? "Copied" : copied === "no" ? "Blocked" : "Copy"}</span>
-            </button>
+            <CopyButton result={copied} onClick={copy} />
           </div>
         </div>
         <div className="lesson-scroll">

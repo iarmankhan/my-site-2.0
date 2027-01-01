@@ -7,41 +7,22 @@ export type WritingItem =
   | { type: "essay"; data: Essay }
   | { type: "note"; data: Note };
 
-export function getRecentWriting(count: number): WritingItem[] {
-  const published = essays.filter((e) => !e.draft);
+const newestFirst = (a: { date: string }, b: { date: string }) =>
+  new Date(b.date).getTime() - new Date(a.date).getTime();
 
-  const items: WritingItem[] = [
-    ...published.map((e) => ({ type: "essay" as const, data: e })),
-    ...notes.map((n) => ({ type: "note" as const, data: n })),
-  ];
-
-  return items
-    .sort(
-      (a, b) =>
-        new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-    )
-    .slice(0, count);
+/** Published essays, newest first. */
+export function getEssays(): Essay[] {
+  return essays.filter((essay) => !essay.draft).sort(newestFirst);
 }
 
 export function getAllWriting(): WritingItem[] {
-  const published = essays.filter((e) => !e.draft);
-
   const items: WritingItem[] = [
-    ...published.map((e) => ({ type: "essay" as const, data: e })),
-    ...notes.map((n) => ({ type: "note" as const, data: n })),
+    ...getEssays().map((data) => ({ type: "essay" as const, data })),
+    ...notes.map((data) => ({ type: "note" as const, data })),
   ];
-
-  return items.sort(
-    (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime(),
-  );
+  return items.sort((a, b) => newestFirst(a.data, b.data));
 }
 
 export function getEssayBySlug(slug: string): Essay | undefined {
-  return essays.find((e) => e.slug === slug && !e.draft);
-}
-
-export function getEssaysBySeries(series: string): Essay[] {
-  return essays
-    .filter((e) => !e.draft && e.series === series)
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+  return getEssays().find((essay) => essay.slug === slug);
 }

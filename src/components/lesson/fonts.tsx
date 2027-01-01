@@ -1,6 +1,6 @@
 /**
  * The two typefaces of the films. Preloaded here rather than in the layout, so that only a lesson page fetches them;
- * lesson.css declares them.
+ * lesson.css declares Inter and base.css JetBrains, which code in a text uses too.
  */
 export function JetBrainsAndInter() {
   return (

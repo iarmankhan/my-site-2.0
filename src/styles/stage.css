@@ -1,0 +1,266 @@
+/* Where he stands. */
+#stage {
+  position: fixed;
+  right: 0;
+  bottom: var(--floor);
+  width: var(--stage);
+  height: calc(100svh - var(--floor));
+  pointer-events: none;
+}
+#picture {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+#picture :is([data-part], [data-act], [data-job]) {
+  cursor: pointer;
+  pointer-events: auto;
+}
+#picture [data-act]:focus {
+  outline: none;
+}
+#picture [data-act]:focus-visible .ring {
+  stroke: var(--blue);
+}
+.ring {
+  stroke: none;
+  stroke-width: 2.5;
+  fill: transparent;
+}
+
+/* Handwriting in the drawing. The lessons have a .say of their own. */
+:is(#picture, #hang) text {
+  font-family: var(--hand);
+  stroke: none;
+}
+#picture :is(.say, .year) {
+  pointer-events: none;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  fill: var(--blue);
+}
+#picture .year {
+  font-size: 16px;
+  fill: var(--soft);
+}
+#picture .on .year {
+  fill: var(--red);
+}
+#picture .hello,
+#hang .tag {
+  font-size: 27px;
+  font-weight: 700;
+  fill: #292739;
+}
+#hang .tag {
+  font-size: 23px;
+}
+
+:root:has([data-mode="torch"]) {
+  --night-rim: #bb9b8a;
+}
+
+/* Sleeves: a wide dark line under a narrower one in the cloth. */
+.edge {
+  stroke: #292739;
+  stroke-width: calc((var(--w, 18) + 4.8) * 1px);
+}
+:is(.dark, :root:has([data-mode="torch"])) .edge.rim {
+  stroke: var(--night-rim);
+  stroke-width: calc((var(--w, 18) + 3) * 1px);
+}
+.over path {
+  stroke-linecap: butt;
+}
+
+/* His joints. The engine sets most of the transforms; these are what they turn about. */
+[data-rig="grow"],
+[data-rig="hop"] {
+  transform-origin: 220px 368px;
+}
+[data-rig="sway"] {
+  transform-origin: 220px 366px;
+}
+[data-rig="nod"] {
+  transform-origin: 220px 205px;
+}
+[data-rig="tilt"] {
+  transform-origin: 220px 173px;
+}
+[data-rig="leaf"] {
+  transform-origin: 220px 256px;
+}
+
+/* What never stops moving. */
+@keyframes lift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  48% {
+    transform: translateY(-2.6px);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(2px) rotate(2deg);
+  }
+}
+@keyframes twinkle {
+  50% {
+    transform: scale(0.72) rotate(-13deg);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-8px) rotate(7deg);
+  }
+}
+@keyframes blink {
+  0%,
+  95.5%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+@keyframes doze {
+  50% {
+    transform: translateY(5px) rotate(2.5deg);
+  }
+}
+.breathe {
+  animation: lift 3.7s ease-in-out infinite;
+}
+.eyes {
+  transform-origin: 220px 142px;
+  animation: blink 5.3s linear infinite;
+}
+.beat {
+  transform-origin: 220px 215px;
+  animation: bob 1.35s ease-in-out infinite;
+}
+.doze {
+  transform-origin: 220px 215px;
+  animation: doze 4.2s ease-in-out infinite;
+}
+.glint,
+.drift {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 2.3s ease-in-out infinite;
+}
+.drift {
+  animation: float 3s ease-in-out infinite;
+}
+.pop {
+  transform-box: fill-box;
+  transform-origin: 70% 90%;
+  animation: pop 0.38s var(--ease);
+}
+[data-rig="hint"] {
+  transition: opacity 0.2s;
+}
+.marked [data-rig="hint"] {
+  opacity: 0;
+}
+
+/* Going somewhere: the ground stays fixed while the head settles and the clothes follow. */
+[data-moving] :is([data-rig="doll"], [data-rig="perch"], [data-rig="tilt"]) {
+  transition: transform var(--move);
+}
+[data-moving] :is([data-rig="grow"], [data-rig="measure"]) {
+  transition: transform 600ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+[data-rig="trousers"] {
+  --lift: 4px;
+}
+[data-rig="jacket"] {
+  --lift: -4px;
+  --wait: 35ms;
+}
+[data-rig="accessory"] {
+  --lift: 6px;
+  --wait: 85ms;
+}
+:is([data-rig="hat"], [data-rig="phones"]) {
+  --lift: -9px;
+  --wait: 75ms;
+}
+[data-rig="lap"] {
+  --lift: 9px;
+  --wait: 30ms;
+}
+:is([data-rig="env"], [data-rig="hint"]) {
+  --lift: 6px;
+  --wait: 60ms;
+}
+.piece {
+  transition:
+    opacity 175ms ease-out var(--wait, 0ms),
+    transform 380ms var(--ease) var(--wait, 0ms);
+}
+@starting-style {
+  [data-moving] .piece:not(.cut) {
+    opacity: 0;
+    transform: translateY(var(--lift, 0px));
+  }
+}
+.piece.leaving {
+  opacity: 0;
+  transform: translateY(calc(-0.45 * var(--lift, 0px)));
+  transition:
+    opacity 145ms ease-in 90ms,
+    transform 260ms var(--ease);
+}
+.piece.leaving,
+.piece.leaving * {
+  pointer-events: none !important;
+}
+
+/* At night, and in the dark room of the work, his dark clothes and hair get a light rim and the ground darkens. */
+:is(.dark, :root:has([data-mode="torch"]))
+  [data-rig="hat"]
+  [fill="url(#tiny-locks)"]:not([stroke="none"]),
+:is(.dark, :root:has([data-mode="torch"]))
+  #picture
+  :is([fill="url(#tiny-cotton)"], [fill="#2e4a46"], [fill="#575a71"]) {
+  stroke: var(--night-rim);
+  stroke-width: 1.45;
+}
+:is(.dark, :root:has([data-mode="torch"]))
+  :is([data-rig="phones"], #wardrobe)
+  [fill="#292739"] {
+  stroke: var(--night-rim);
+}
+:is(.dark, :root:has([data-mode="torch"])) #picture [stroke="#7b5a45"],
+:is(.dark, :root:has([data-mode="torch"]))
+  :is([data-rig="env"], [data-rig="cargo"])
+  [stroke="#292739"] {
+  stroke: var(--night-rim);
+}
+:is(.dark, :root:has([data-mode="torch"])) #picture [fill="#e4edd8"] {
+  fill: #314c43;
+}
+:is(.dark, :root:has([data-mode="torch"])) #picture [fill="#d4edf4"] {
+  fill: #2c495b;
+}

@@ -1,0 +1,350 @@
+/* The column of text. */
+#view {
+  width: calc(100vw - var(--edge) - var(--stage) - 24px);
+  max-width: 600px;
+  min-height: 100svh;
+  margin-left: var(--edge);
+  padding: var(--title) 0 calc(var(--floor) + 72px);
+  outline: 0;
+}
+#view h1 {
+  font: 700 var(--text-page) / 1.08 var(--font-title);
+  letter-spacing: -0.012em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+#view h1:focus-visible,
+#view:focus-visible {
+  outline: 0;
+}
+#view h1.long {
+  font-size: var(--text-long);
+  line-height: 1.14;
+}
+.lede {
+  max-width: 24em;
+  margin-top: 32px;
+  font-size: var(--text-list);
+  line-height: 1.55;
+}
+h1.long + .lede {
+  margin-top: 16px;
+}
+.aside {
+  max-width: 32em;
+  margin-top: 16px;
+  color: var(--soft);
+}
+.meta {
+  margin-top: 16px;
+  color: var(--soft);
+  font-size: var(--text-small);
+}
+
+/* Home */
+#view[data-view="home"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 640px;
+  padding-top: 32px;
+}
+#view[data-view="home"] h1 {
+  margin-left: -0.03em;
+  font-size: clamp(92px, min(11.7vw, 18svh), 185px);
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.022em;
+}
+#view[data-view="home"] h1 span {
+  display: block;
+}
+.title {
+  margin-top: 32px;
+  font: 600 var(--text-list) / 1.35 var(--font-sans);
+}
+#view[data-view="home"] .lede {
+  margin-top: 16px;
+  color: var(--soft);
+  font-size: var(--text-body);
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 24px;
+}
+.new {
+  margin-top: 48px;
+  color: var(--soft);
+  font-size: var(--text-small);
+}
+.new a {
+  font-weight: 600;
+}
+
+@media (min-width: 1600px) {
+  .title {
+    font-size: var(--text-heading);
+  }
+}
+
+/* Lists. The item he means is marked. */
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr);
+  gap: 4px 24px;
+  padding: 12px 0;
+}
+.entry,
+.job,
+.prose {
+  overflow-wrap: anywhere;
+}
+.entry:hover {
+  color: var(--ink);
+}
+.entry b {
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.entry small {
+  color: var(--soft);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+.essays {
+  margin-top: 24px;
+}
+.essays .entry {
+  display: block;
+  padding: 16px 0;
+}
+.essays :is(time, b, small) {
+  display: block;
+}
+.essays time {
+  margin-bottom: 4px;
+  color: var(--soft);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+.essays b {
+  font: 600 var(--text-list) / 1.5 var(--font-title);
+  letter-spacing: -0.002em;
+}
+.essays small {
+  margin-top: 4px;
+}
+.jobs {
+  margin-top: 24px;
+}
+.job {
+  display: grid;
+  grid-template-columns: 6.6em minmax(0, 1fr);
+  gap: 0 24px;
+  padding: 12px 0;
+}
+.job > span {
+  padding-top: 1px;
+  color: var(--soft);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+.job button {
+  position: relative;
+  font-weight: 600;
+  text-align: left;
+}
+/* 44px for the finger, on the same line as the years. */
+.job button::after {
+  content: "";
+  position: absolute;
+  inset: -9px -12px;
+}
+.job p {
+  color: var(--soft);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+.job .role {
+  color: var(--ink);
+}
+.ways {
+  margin-top: 24px;
+}
+.ways li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: last baseline;
+  gap: 0 12px;
+}
+.ways .entry {
+  grid-template-columns: 4.6em auto;
+  font-size: var(--text-list);
+}
+.ways small {
+  color: var(--ink);
+  font-size: inherit;
+}
+
+/* What to read after this. */
+.next {
+  margin-top: 72px;
+}
+.next > p {
+  color: var(--soft);
+  font-size: var(--text-small);
+}
+.next a {
+  display: block;
+  padding: 8px 0;
+}
+.next b {
+  display: block;
+  text-wrap: balance;
+  color: var(--blue);
+  font: 600 var(--text-list) / 1.4 var(--font-title);
+  letter-spacing: -0.002em;
+}
+/* After the last word, wherever the title breaks. */
+.next .step-arrow {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  margin-left: 8px;
+  vertical-align: -2px;
+  background: currentColor;
+  mask: var(--arrow) center / contain no-repeat;
+  transition: translate var(--quick);
+}
+.next a:hover .step-arrow {
+  translate: 4px 0;
+}
+.next small {
+  display: block;
+  max-width: 36em;
+  margin-top: 4px;
+  color: var(--soft);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+/* Essays and stories */
+.prose {
+  margin-top: 32px;
+}
+.prose > * + * {
+  margin-top: 1.15em;
+}
+.prose :is(h2, h3) {
+  scroll-margin-top: 24px;
+  text-wrap: balance;
+}
+.prose h2 {
+  margin-top: 48px;
+  font: 700 var(--text-heading) / 1.2 var(--font-title);
+  letter-spacing: -0.012em;
+}
+.prose h3 {
+  margin-top: 32px;
+  font: 600 var(--text-list) / 1.35 var(--font-title);
+  letter-spacing: -0.002em;
+}
+.prose h2 + * {
+  margin-top: 16px;
+}
+.prose h3 + * {
+  margin-top: 8px;
+}
+.prose :is(ul, ol) {
+  padding-left: 1.1em;
+}
+.prose ul {
+  list-style: disc;
+}
+.prose ol {
+  list-style: decimal;
+}
+.prose li + li {
+  margin-top: 8px;
+}
+.prose li::marker {
+  color: var(--rule);
+}
+.prose blockquote {
+  margin-bottom: 24px;
+  font-size: var(--text-list);
+  line-height: 1.5;
+}
+code {
+  font: 0.88em/1.5 var(--font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+}
+.prose :is(p, li, blockquote, .bubble) code {
+  color: var(--soft);
+  font-weight: 600;
+}
+/* Every box of code is an outline. */
+.prose pre {
+  padding: 12px 16px;
+  overflow-x: auto;
+  border: var(--border);
+  border-radius: var(--round-box);
+  font-size: var(--text-code);
+  line-height: 1.6;
+}
+pre code {
+  font-size: inherit;
+}
+/* The highlighter gives every word a color for day and one for night. */
+[data-rehype-pretty-code-figure] code [style] {
+  color: var(--shiki-light);
+}
+.dark [data-rehype-pretty-code-figure] code [style] {
+  color: var(--shiki-dark);
+}
+@media (max-width: 1080px) {
+  .entry,
+  .job,
+  .ways .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ways .entry {
+    font-size: var(--text-body);
+  }
+}
+/* A phone on its side. His name takes one line, so that the buttons stay above the floor. */
+@media (min-width: 720px) and (max-height: 500px) {
+  :root:has([data-view="home"]) {
+    --fade: 12px;
+  }
+  #view[data-view="home"] {
+    padding-block: 16px calc(var(--floor) + 12px);
+  }
+  #view[data-view="home"] h1 {
+    font-size: min(10.2vw, 92px);
+    white-space: nowrap;
+  }
+  #view[data-view="home"] h1 span {
+    display: inline;
+  }
+  .title {
+    margin-top: 16px;
+  }
+  #view[data-view="home"] .lede {
+    max-width: none;
+    margin-top: 8px;
+    font-size: var(--text-small);
+  }
+  .go {
+    margin-top: 12px;
+  }
+  .new {
+    margin-top: 12px;
+  }
+}

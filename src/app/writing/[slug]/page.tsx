@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
-import { format } from "date-fns";
-import { essays } from "#velite";
-import { getEssayBySlug } from "@/lib/content";
+import { getEssayBySlug, getEssays } from "@/lib/content";
+import { EssayNav } from "@/components/essay/essay-nav";
+import { NoteHead } from "@/components/essay/note-head";
 import { MDXContent } from "@/components/mdx-content";
+import { ReadNext } from "@/components/read-next";
 import { JsonLd } from "@/components/json-ld";
-import { absoluteUrl, siteConfig } from "@/lib/seo";
+import { formatDay } from "@/lib/dates";
+import { absoluteUrl, alternates, siteConfig } from "@/lib/seo";
 import type { Metadata } from "next";
 
 interface Props {
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: alternates(url),
     openGraph: {
       type: "article",
       title: essay.title,
@@ -40,8 +41,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+export const dynamicParams = false;
+
 export function generateStaticParams() {
-  return essays.filter((e) => !e.draft).map((e) => ({ slug: e.slug }));
+  return getEssays().map(({ slug }) => ({ slug }));
 }
 
 export default async function EssayPage({ params }: Props) {
@@ -75,47 +78,43 @@ export default async function EssayPage({ params }: Props) {
     },
   };
 
+  const all = getEssays();
+  const next = all[(all.indexOf(essay) + 1) % all.length];
+
   return (
-    <article className="interior-page article-page">
-      <JsonLd data={blogPosting} />
-      <div>
-        <Link href="/writing" className="article-back">
-          ← Writing
-        </Link>
-      </div>
-
-      <header>
-        <h1 className="page-title">{essay.title}</h1>
-        <div className="article-meta flex items-center gap-2">
-          <time className="tabular-nums">
-            {format(new Date(essay.date), "MMM d, yyyy")}
+    <>
+      <EssayNav
+        key={essay.slug}
+        sections={essay.toc.map(({ url, title }) => ({ url, title }))}
+      />
+      <NoteHead />
+      <div className="text">
+        <h1 tabIndex={-1} className="long">
+          {essay.title}
+        </h1>
+        <p className="meta">
+          <time dateTime={essay.date}>
+            {formatDay(essay.date, {
+              month: "long",
+              day: "numeric",
+              year: "numeric",
+            })}
           </time>
-          {essay.metadata.readingTime && (
-            <>
-              <span
-                aria-hidden
-                className="size-1 rounded-full bg-(--color-foreground-muted)/50"
-              />
-              <span>{Math.ceil(essay.metadata.readingTime)} min read</span>
-            </>
-          )}
-        </div>
-      </header>
-
-      <div className="prose article-body">
-        <MDXContent code={essay.body} />
-      </div>
-      <footer className="article-endnote">
-        <p>
-          Something useful, or something I got wrong?{" "}
-          <a
-            href={`mailto:${siteConfig.author.email}?subject=${encodeURIComponent(`About: ${essay.title}`)}`}
-            className="text-link"
-          >
-            Tell me ↗
-          </a>
+          <span>{essay.metadata.readingTime} min read</span>
+          {essay.series && <span>{essay.series}</span>}
         </p>
-      </footer>
-    </article>
+        <article className="prose">
+          <MDXContent code={essay.body} />
+        </article>
+        {next !== essay && (
+          <ReadNext
+            href={next.permalink}
+            title={next.title}
+            line={next.description}
+          />
+        )}
+      </div>
+      <JsonLd data={blogPosting} />
+    </>
   );
 }

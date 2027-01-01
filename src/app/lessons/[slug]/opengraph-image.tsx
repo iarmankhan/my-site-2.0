@@ -14,10 +14,11 @@ interface Props {
 }
 
 export default async function Image({ params }: Props) {
-  const entry = getLesson((await params).slug);
+  const { slug } = await params;
+  const entry = getLesson(slug);
   return renderOgImage({
-    eyebrow: "Lesson",
     title: entry?.concept.title ?? "Lessons",
     subtitle: entry?.concept.lesson.summary,
+    place: { page: "lesson", slug },
   });
 }

@@ -1,0 +1,369 @@
+/*
+ * The Work page by day: the same wall as in torch.css, but the drawings are
+ * chalk on a blueprint that is taped to the page. Everything here is for the
+ * light theme only. Under :where() it weighs nothing, so the layouts for small
+ * screens in torch.css still win.
+ */
+:where(:root:not(.dark)) {
+  .room {
+    --wall: #2c568f;
+    --pencil: #eaf3ff;
+    --name: #eaf3ff;
+    --ray: #ffdb70;
+    --glow: radial-gradient(circle, #fffdf6 35%, #fff4d6 80%, #ffe7ae);
+    --paper: #fffdf7;
+    /* The blue margin that the light never crosses, so it always ends on blue and not on the page. */
+    --margin: 10px;
+    --fold: 30px;
+    --lift: 18px;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: #f5f9ff;
+    /* It hangs on the page, so it stops above the floor. */
+    margin-bottom: var(--lift);
+  }
+  .room::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 6px 3px -5px;
+    background: rgb(48 37 31/0.36);
+    filter: blur(6px);
+    clip-path: polygon(
+      -20px -20px,
+      calc(100% + 20px) -20px,
+      calc(100% + 20px) calc(100% - var(--fold) - 4px),
+      calc(100% - var(--fold) - 4px) calc(100% + 20px),
+      -20px calc(100% + 20px)
+    );
+  }
+
+  .paper {
+    display: block;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* The sheet, cut by hand, with two creases from when it was folded. */
+  .paper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        90deg,
+        transparent calc(33.3% - 9px),
+        rgb(12 32 66/0.2) 33.3%,
+        rgb(255 255 255/0.13) calc(33.3% + 1px),
+        transparent calc(33.3% + 12px),
+        transparent calc(66.6% - 12px),
+        rgb(255 255 255/0.1) calc(66.6% - 1px),
+        rgb(12 32 66/0.2) 66.6%,
+        transparent calc(66.6% + 9px)
+      ),
+      var(--wall);
+    clip-path: polygon(
+      0 2px,
+      34% 0,
+      71% 3px,
+      100% 1px,
+      calc(100% - 2px) 48%,
+      100% calc(100% - var(--fold)),
+      calc(100% - var(--fold)) 100%,
+      58% calc(100% - 2px),
+      22% 100%,
+      1px calc(100% - 3px),
+      2px 52%
+    );
+  }
+  /* The line around a drawing. */
+  .paper::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--margin) - 1.5px);
+    border: 1.5px solid rgb(234 243 255/0.6);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% calc(100% - var(--fold)),
+      calc(100% - var(--fold)) 100%,
+      0 100%
+    );
+  }
+  .paper svg {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc(var(--fold) + 1px);
+    height: calc(var(--fold) + 1px);
+  }
+  .paper i {
+    position: absolute;
+    z-index: 1;
+    top: -10px;
+    left: 26px;
+    width: 64px;
+    height: 21px;
+    rotate: -4deg;
+    background: linear-gradient(90deg, #ecd391, #f5e1ad 22% 76%, #ecd391);
+    opacity: 0.94;
+    clip-path: polygon(
+      0 0,
+      3% 20%,
+      0 40%,
+      3% 60%,
+      0 80%,
+      3% 100%,
+      97% 100%,
+      100% 80%,
+      97% 60%,
+      100% 40%,
+      97% 20%,
+      100% 0
+    );
+  }
+  .paper i + i {
+    left: auto;
+    right: 28px;
+    rotate: 3deg;
+  }
+
+  /* Cut off at that line, corner included: the walls, the beam and the light. */
+  .sheet {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: polygon(
+      var(--margin) var(--margin),
+      calc(100% - var(--margin)) var(--margin),
+      calc(100% - var(--margin)) calc(100% - var(--margin) - var(--fold)),
+      calc(100% - var(--margin) - var(--fold)) calc(100% - var(--margin)),
+      var(--margin) calc(100% - var(--margin))
+    );
+  }
+  /* One square larger on every side, because it moves by up to a square. */
+  .squares {
+    display: block;
+    position: absolute;
+    z-index: -2;
+    inset: -60px;
+    background:
+      linear-gradient(rgb(255 255 255/0.13) 1px, transparent 1px) -1px -1px /
+        60px 60px,
+      linear-gradient(
+          90deg,
+          rgb(255 255 255/0.13) 1px,
+          transparent 1px
+        ) -1px -1px /
+        60px 60px,
+      linear-gradient(rgb(255 255 255/0.055) 1px, transparent 1px) -1px -1px /
+        12px 12px,
+      linear-gradient(
+          90deg,
+          rgb(255 255 255/0.055) 1px,
+          transparent 1px
+        ) -1px -1px /
+        12px 12px;
+    will-change: transform;
+  }
+  .sketch img {
+    filter: brightness(0) invert(1);
+    opacity: 0.82;
+  }
+  .sketch::after {
+    opacity: 0.85;
+  }
+  /* The grid leaves room for a name, and the beam passes behind it. */
+  .frame b {
+    width: fit-content;
+    margin-inline: auto;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--wall);
+  }
+  .lens .frame b {
+    background: none;
+  }
+  .room:has(a:focus-visible) [data-lit] .sketch {
+    outline-width: 3px;
+  }
+  .beam {
+    z-index: -1;
+    background: linear-gradient(
+      90deg,
+      rgb(255 240 200/0.9),
+      rgb(255 240 200/0.26)
+    );
+  }
+  .lens {
+    box-shadow: 0 0 26px 5px rgb(255 236 184/0.4);
+  }
+  /* The pin of the next picture would be in the middle of the lit name. */
+  .lens li:not([data-lit]) .frame::before {
+    display: none;
+  }
+  .lens::after {
+    background: none;
+    box-shadow: inset 0 0 0 2.5px #ffd478;
+  }
+
+  /* The box in the corner of a drawing that says what it is. */
+  .caption {
+    bottom: calc(var(--margin) + 12px);
+    width: min(31em, 58cqw - var(--him));
+    max-width: none;
+    padding: 11px 14px 41px;
+    border: 1.5px solid rgb(234 243 255/0.8);
+    background: var(--wall);
+  }
+  .caption::before {
+    display: none;
+  }
+  .caption small {
+    position: absolute;
+    inset: auto 0 0;
+    margin: 0;
+    padding: 8px 14px;
+    border-top: 1.5px solid rgb(234 243 255/0.5);
+  }
+  .caption p {
+    color: #e6effc;
+  }
+}
+
+@media (min-width: 720px) and (max-width: 1080px) {
+  :where(:root:not(.dark)) {
+    .caption {
+      bottom: calc(var(--margin) + 6px);
+    }
+    .caption b {
+      font-size: var(--text-list);
+    }
+    .caption p {
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+  }
+}
+/* Higher than wide. */
+@container room (max-aspect-ratio: 1/1) {
+  :where(:root:not(.dark)) {
+    .caption {
+      bottom: calc(var(--margin) + 8px);
+      width: 58cqw;
+      padding-bottom: 12px;
+    }
+    /* No room for a line of its own. */
+    .caption small {
+      position: static;
+      margin-left: 8px;
+      padding: 0;
+      border: 0;
+    }
+  }
+}
+@media (max-width: 719px) {
+  :where(:root:not(.dark)) {
+    .room {
+      --margin: 8px;
+      --fold: 26px;
+      --lift: 20px;
+    }
+    .paper i {
+      left: 18px;
+      width: 50px;
+      height: 18px;
+    }
+    .paper i + i {
+      right: 20px;
+    }
+    .caption {
+      left: calc(var(--him) + 2px);
+      right: 18px;
+      bottom: 20px;
+      width: auto;
+      padding: 9px 11px 37px;
+    }
+    .caption small {
+      position: absolute;
+      margin: 0;
+      padding: 8px 11px;
+      border-top: 1.5px solid rgb(234 243 255/0.5);
+    }
+  }
+}
+/* Where the name is under the picture already, the box has only the words. */
+@container room (min-width: 420px) and (max-height: 399px) {
+  :where(:root:not(.dark)) .caption {
+    width: calc(100cqw - var(--him) - 62px);
+    padding: 8px 12px 9px;
+  }
+}
+@container room (max-width: 559px) and (max-height: 540px) {
+  :where(:root:not(.dark)) {
+    .caption {
+      right: 14px;
+      bottom: 11px;
+      padding: 7px 9px 8px;
+    }
+    .caption p {
+      margin: 0;
+      font-size: var(--text-code);
+      line-height: 1.28;
+    }
+  }
+}
+
+/* A chalk line around what he wears that is as dark or as blue as the sheet. */
+:root:not(.dark):has([data-mode="torch"]) {
+  --night-rim: #e3eefc;
+  --blue-rim: #e3eefc;
+  --blue-line: 2;
+  --blue-edge: 3.6;
+  #picture {
+    [data-rig="jacket"] [fill="var(--cobalt)"] {
+      stroke: var(--blue-rim);
+      stroke-width: var(--blue-line);
+    }
+    .edge.blue {
+      stroke: var(--blue-rim);
+      stroke-width: calc((var(--w, 18) + var(--blue-edge)) * 1px);
+    }
+    /* The ground is on the page. */
+    [data-rig="env"] [stroke="#292739"] {
+      stroke: #292739;
+    }
+  }
+}
+/* On a phone he is on the page too, unless the door is open. */
+@media (max-width: 719px) {
+  :root:not(.dark, [data-room="open"]):has([data-mode="torch"]) {
+    --night-rim: #bb9b8a;
+    --blue-rim: #292739;
+    --blue-line: 2.7;
+    --blue-edge: 4.8;
+  }
+}
+
+/* Without the script the finished pictures hang on the sheet, and the drawings only hold the links. */
+:root:not(.dark, [data-room]) {
+  .lens {
+    background: none;
+    box-shadow: none;
+  }
+  .lens .frame b {
+    color: var(--name);
+  }
+  .lens .frame::before {
+    background: var(--pencil);
+  }
+  .expanse :is(b, .sketch) {
+    opacity: 0;
+  }
+  .lens [data-lit] {
+    z-index: auto;
+  }
+}

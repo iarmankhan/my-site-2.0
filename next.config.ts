@@ -16,7 +16,8 @@ const contentSecurityPolicy = (fontSrc: string) =>
     "script-src 'self' 'unsafe-eval' 'unsafe-inline' va.vercel-scripts.com cdn.vercel-insights.com vercel.live",
     "style-src 'self' 'unsafe-inline'",
     "img-src * blob: data:",
-    "media-src 'none'",
+    // The clips on the Work page are fetched first and played from memory.
+    "media-src 'self' blob:",
     "connect-src *",
     `font-src ${fontSrc}`,
   ].join("; ");
@@ -25,12 +26,20 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   async redirects() {
-    return alternateHosts.map((host) => ({
-      source: "/:path*",
-      has: [{ type: "host", value: host }],
-      destination: `${canonicalOrigin}/:path*`,
-      permanent: true,
-    }));
+    return [
+      ...alternateHosts.map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: `${canonicalOrigin}/:path*`,
+        permanent: true,
+      })),
+      // The deck of cards used to live here. `open` is for phones, which would show its door.
+      {
+        source: "/projects/deck",
+        destination: "/projects?open",
+        permanent: true,
+      },
+    ];
   },
 
   async rewrites() {

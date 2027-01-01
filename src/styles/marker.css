@@ -1,0 +1,145 @@
+/*
+ * The marker: behind every link in a text, and behind the item you are at. The
+ * strokes are drawn by lib/marker, one for each line. There are no underlines.
+ *
+ * Strokes overlap, but never get darker than the wet ink. So that is the color
+ * that decides whether you can read the words: 7 to 1 or more, on all of them.
+ */
+:root {
+  --marker: #ffdb70;
+  --marker-wet: #ffcf57;
+  /* Under the pointer, and on the item he means. */
+  --marker-hot: #ffc08a;
+  --marker-hot-wet: #ffb478;
+  /* The same, as it looks on paper, for the swipe without the script. */
+  --marker-flat: #ffe08a;
+}
+:root.dark {
+  --marker: #683d27;
+  --marker-wet: #724228;
+  --marker-hot: #7c3524;
+  --marker-hot-wet: #833722;
+  --marker-flat: #5d382a;
+}
+
+.mark {
+  position: relative;
+}
+/* Inside a text it keeps clear of the words next to it. */
+.mark[data-when="always"] {
+  margin-inline: 2px;
+}
+/* The ink lies under the words next to it too, so the block around them holds the layers. */
+:is(
+  p,
+  .prose li,
+  .entry,
+  .tile b,
+  .job,
+  .switch a,
+  #floor nav a,
+  .where,
+  .rail a,
+  .sections a,
+  .font-demo-head,
+  .lesson-files button
+) {
+  isolation: isolate;
+}
+.mark-ink {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 0;
+  color: var(--marker);
+  pointer-events: none;
+}
+.stroke {
+  position: absolute;
+  max-width: none;
+  fill: currentColor;
+  stroke: currentColor;
+  transition:
+    fill var(--quick),
+    stroke var(--quick),
+    clip-path var(--turn) calc(var(--line) * 110ms);
+}
+.stroke .pool {
+  fill: var(--marker-wet);
+  stroke: none;
+  transition: fill var(--quick);
+}
+a:has(> .mark),
+a:has(> .mark):hover {
+  color: var(--ink);
+}
+
+/* The pen comes down on the item you are at. */
+.mark[data-when="current"] .stroke {
+  clip-path: inset(0 100% 0 0);
+}
+:is([aria-current], .on, button[aria-pressed="true"])
+  .mark[data-when="current"]
+  .stroke {
+  clip-path: inset(0);
+}
+/* The newest essay is marked until you or he point at another one. */
+.essays:not(:has(.entry:is(:hover, :focus-visible, .on)))
+  > :first-child
+  .stroke {
+  clip-path: inset(0);
+}
+/* It fills up as you read. The front leans like the nib. */
+.mark[data-when="read"] .mark-ink > .stroke {
+  clip-path: polygon(
+    0 0,
+    calc(var(--read, 0%) + 4px) 0,
+    calc(var(--read, 0%) - 4px) 100%,
+    0 100%
+  );
+  transition: none;
+}
+.mark-unread {
+  --marker-wet: var(--surface);
+  color: var(--surface);
+}
+
+.entry.on .mark-ink {
+  --marker-wet: var(--marker-hot-wet);
+  color: var(--marker-hot);
+}
+:is(a, button):focus-visible .mark[data-when="current"] .stroke {
+  clip-path: inset(0);
+}
+@media (hover: hover) {
+  :is(a, button):hover .mark[data-when="current"] .stroke {
+    clip-path: inset(0);
+  }
+  a:hover .mark[data-when="always"] .mark-ink {
+    --marker-wet: var(--marker-hot-wet);
+    color: var(--marker-hot);
+  }
+}
+a:active .mark[data-when="always"] .mark-ink {
+  --marker-wet: var(--marker-hot-wet);
+  color: var(--marker-hot);
+}
+
+/* Before the strokes are drawn, or when they never are. Links in plain HTML always look like this. */
+.mark[data-when="always"]:not([data-inked]) > .mark-text,
+:is([aria-current], .on, button[aria-pressed="true"])
+  .mark[data-when="current"]:not([data-inked])
+  > .mark-text,
+.essays > :first-child .mark:not([data-inked]) > .mark-text,
+.prose :is(p, li) a:not(:has(> .mark)) {
+  border-radius: 0.2em 0.45em 0.15em 0.5em / 0.5em 0.2em 0.6em 0.3em;
+  background: var(--marker-flat);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* These colors are not the reader's, so their own link color takes over. */
+@media (forced-colors: active) {
+  .mark-ink {
+    display: none;
+  }
+}

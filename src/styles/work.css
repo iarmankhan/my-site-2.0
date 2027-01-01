@@ -1,0 +1,352 @@
+/* The work: a gallery and one piece at a time. The dark wall is in torch.css. */
+.art {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  border-radius: var(--round-box);
+  background: var(--surface);
+}
+.art > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+/* For a piece without a picture. */
+.art .blank {
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+  font: 800 72px/1 var(--font-title);
+}
+.art video {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--turn);
+}
+.art .started {
+  opacity: 1;
+}
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(48 37 31/0.1);
+  pointer-events: none;
+}
+.sum {
+  color: var(--soft);
+  font-size: var(--text-small);
+  line-height: 1.5;
+  margin-top: 16px;
+}
+.said .step {
+  margin-top: 8px;
+}
+
+.tile {
+  display: block;
+  position: relative;
+}
+.tile:hover {
+  color: inherit;
+}
+.tile .art {
+  transition: transform var(--turn);
+}
+.tile b {
+  display: block;
+  text-wrap: balance;
+  font: 700 21px/1.25 var(--font-title);
+  letter-spacing: -0.005em;
+  margin-top: 12px;
+}
+.tile i {
+  font: 400 var(--text-small) / 1.35 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--soft);
+  float: right;
+  margin-top: 4px;
+}
+.tile small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--text-small);
+  line-height: 1.5;
+  color: var(--soft);
+  max-width: 34em;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 16px 0 0 -8px;
+}
+.switch a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.switch a:hover {
+  color: inherit;
+}
+
+.under {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 16px;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+.facts dt {
+  color: var(--soft);
+}
+.facts dd {
+  max-width: 17em;
+}
+.facts code {
+  font-size: var(--text-code);
+}
+.turn {
+  display: flex;
+  margin: -6px -8px 0 0;
+}
+.turn a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.turn a:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.turn a + a svg {
+  scale: -1 1;
+}
+
+@media (min-width: 720px) {
+  #view[data-view="work"],
+  #view[data-view="work"] ~ :is(#stage, #floor) {
+    --col: 264px;
+  }
+  #view[data-view="work"] {
+    display: grid;
+    grid-template-columns: var(--col) minmax(0, 1fr);
+    gap: 0 clamp(24px, 3.2vw, 56px);
+    width: calc(100vw - var(--edge) - var(--cords));
+    max-width: none;
+    align-items: start;
+  }
+  [data-view="work"] .intro {
+    position: sticky;
+    top: var(--title);
+    z-index: 1;
+  }
+  /* The pictures start level with the way back. */
+  :is(.tiles, .close-up, .lesson-body) {
+    margin-top: calc(8px - var(--back));
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px 24px;
+  }
+  .tile:hover .art {
+    transform: scale(1.012);
+  }
+  /* He makes room: small, under the words. */
+  [data-view="work"] ~ #stage {
+    right: auto;
+    left: calc(var(--edge) - 20px);
+    width: 256px;
+    height: min(300px, calc(100svh - var(--floor) - 370px));
+  }
+  [data-view="work"] ~ #floor::before {
+    left: calc(var(--edge) + var(--col) + 10px);
+    right: 0;
+  }
+
+  #view[data-mode="look"] {
+    padding-bottom: calc(var(--floor) + 24px);
+  }
+  /* All of it fits above the floor, so nothing fades. */
+  :root:has([data-mode="look"]) {
+    --fade: 12px;
+  }
+  .close-up {
+    width: min(
+      100%,
+      calc((100svh - var(--floor) - var(--title) + var(--back) - 130px) * 4 / 3)
+    );
+  }
+  .close-up .art {
+    border-radius: var(--round-card);
+  }
+}
+@media (min-width: 720px) and (max-width: 1080px) {
+  #view[data-view="work"],
+  #view[data-view="work"] ~ :is(#stage, #floor) {
+    --col: 186px;
+  }
+  #view:is([data-mode="look"], [data-mode="lesson"]) h1 {
+    font-size: var(--text-heading);
+  }
+  /* "Lessons" is as wide as the column. */
+  #view[data-mode="grid"]:has(.back) h1 {
+    font-size: var(--text-long);
+  }
+  [data-view="work"] ~ #stage {
+    width: 206px;
+  }
+  .under {
+    flex-direction: column-reverse;
+    gap: 8px;
+  }
+}
+/* A phone on its side. In the gallery he stands under the title, and up close behind the picture. */
+@media (min-width: 720px) and (max-height: 500px) {
+  :root:has([data-mode="grid"]):not(:has(.back)) {
+    --title: 28px;
+  }
+  .tiles {
+    margin-top: calc(16px - var(--title));
+  }
+  [data-mode="grid"] .intro .sum {
+    display: none;
+  }
+  [data-mode="grid"] .switch {
+    margin-top: 6px;
+  }
+  [data-mode="grid"] ~ #stage {
+    height: calc(100svh - var(--floor) - var(--title) - 108px);
+  }
+  [data-mode="look"] ~ #stage {
+    left: auto;
+    right: 12px;
+    height: calc(100svh - var(--floor) - 72px);
+  }
+  [data-mode="look"] ~ #floor::before {
+    right: calc(var(--col) + 32px);
+  }
+  /* The words can be longer than the screen is high, so they scroll with the rest. */
+  :is([data-mode="look"], [data-mode="lesson"]) .intro {
+    position: static;
+  }
+  [data-mode="look"] .sum {
+    margin-top: 8px;
+  }
+  /* Next to a lesson the only room left is under the cords. */
+  [data-mode="lesson"] ~ #stage {
+    left: auto;
+    right: 0;
+    width: var(--cords);
+    height: 120px;
+  }
+}
+@media (min-width: 720px) and (max-width: 960px) {
+  .tiles {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 719px) {
+  #view[data-view="work"] {
+    max-width: 100%;
+  }
+  [data-room="shut"] #view[data-view="work"] > .intro {
+    display: block;
+  }
+  [data-room="shut"] .intro > * {
+    display: none;
+  }
+  [data-room="shut"] .intro > :is(h1, .door-line) {
+    display: block;
+  }
+  [data-room="open"] .sum.hint {
+    display: none;
+  }
+  [data-room="open"] :is([data-mode="grid"], [data-mode="torch"]) .intro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .switch {
+    gap: 0;
+    margin: 4px -9px 0 0;
+  }
+  .switch a {
+    padding: 0 7px;
+  }
+  .tiles {
+    margin-top: 16px;
+    display: grid;
+    gap: 32px;
+  }
+  :is(.tile, .close-up) .art {
+    margin-inline: -6px;
+  }
+  .close-up {
+    margin-top: 16px;
+  }
+  .facts {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sum {
+    font-size: var(--text-body);
+  }
+}
+
+@media (max-width: 359px) {
+  .switch a {
+    padding: 0 4px;
+  }
+}
+/* On its side there is no height to spare for the way back either. */
+@media (max-width: 719px) and (max-height: 480px) {
+  [data-mode="lesson"] ~ #shut {
+    position: relative;
+  }
+}
+
+/* Lessons use the same layout. Their pictures are frames of the player, so they are dark in both themes. */
+.lesson-tile .art {
+  display: grid;
+  align-items: center;
+  padding: 8px;
+  background: #0b0b0c;
+}
+.lesson-tile img {
+  position: static;
+  height: auto;
+  object-position: top;
+}
+.lesson-body {
+  /* The player has an --edge of its own. */
+  --gutter: var(--edge);
+}
+.lesson-body :is(.prose, .next) {
+  max-width: 600px;
+}
+@media (max-width: 719px) {
+  .lesson-body {
+    margin-top: 16px;
+  }
+}

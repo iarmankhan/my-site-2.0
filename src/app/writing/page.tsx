@@ -1,73 +1,58 @@
 import Link from "next/link";
-import { format } from "date-fns";
+import { Mark } from "@/components/site/mark";
+import { roomLines } from "@/data/copy";
 import { getAllWriting } from "@/lib/content";
-import type { Metadata } from "next";
+import { formatDay } from "@/lib/dates";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Writing",
-  description: "Essays and notes on building software and other things.",
-  alternates: { canonical: "/writing" },
-  openGraph: {
-    type: "website",
-    url: "/writing",
-    title: "Writing",
-    description: "Essays and notes on building software and other things.",
-  },
-};
+  description: roomLines.writing,
+  path: "/writing",
+});
 
 export default function WritingPage() {
-  const items = getAllWriting();
-
   return (
-    <div className="interior-page">
-      <header className="interior-header">
-        <h1 className="page-title">
-          Writing{" "}
-          <span className="writing-spark" aria-hidden="true">
-            ✳
-          </span>
-        </h1>
-        <p className="page-intro">
-          Notes on building software, the decisions behind it, and ideas still
-          in progress.
-        </p>
-      </header>
-      <div className="entry-list writing-list">
-        {items.map((item) => (
-          <article key={item.data.slug} className="writing-entry">
-            <time
-              className="writing-date tabular-nums"
-              dateTime={item.data.date}
-            >
-              {format(new Date(item.data.date), "MMM d, yyyy")}
+    <>
+      <h1 tabIndex={-1}>Writing</h1>
+      <p className="door-line phone-only">{roomLines.writing}</p>
+      <ul className="essays">
+        {getAllWriting().map(({ type, data }) => {
+          const date = (
+            <time dateTime={data.date}>
+              {formatDay(data.date, {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
             </time>
-            {item.type === "essay" ? (
+          );
+          return type === "essay" ? (
+            <li key={data.slug}>
               <Link
-                href={`/writing/${item.data.slug}`}
-                className="writing-entry-content"
+                className="entry"
+                data-item={data.slug}
+                href={data.permalink}
               >
-                <h2 className="entry-title">
-                  {item.data.title}{"\u00a0"}<span className="entry-arrow">↗</span>
-                </h2>
-                <p className="writing-entry-summary">{item.data.description}</p>
+                {date}
+                <b>
+                  <Mark when="current">{data.title}</Mark>
+                </b>
+                <small>{data.description}</small>
               </Link>
-            ) : (
-              <div className="writing-entry-content">
-                <h2 className="entry-title">{item.data.title}</h2>
-                {"content" in item.data && (
-                  <div
-                    className="entry-description prose"
-                    dangerouslySetInnerHTML={{ __html: item.data.content }}
-                  />
-                )}
-              </div>
-            )}
-          </article>
-        ))}
-        {items.length === 0 && (
-          <p className="empty-writing">Nothing here yet.</p>
-        )}
-      </div>
-    </div>
+            </li>
+          ) : (
+            <li key={data.slug} id={data.slug} className="entry">
+              {date}
+              <b>{data.title}</b>
+              <div
+                className="prose"
+                dangerouslySetInnerHTML={{ __html: data.content }}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

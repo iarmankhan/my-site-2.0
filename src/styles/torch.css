@@ -1,0 +1,528 @@
+/*
+ * The work in the dark: pencil drawings on a wall, and the light of his torch.
+ * The layout is for both themes and the colors are for the dark one. By day
+ * the wall is a blueprint, see blueprint.css. torch-motion.ts moves the light.
+ */
+.room {
+  --wall: #120e10;
+  --pencil: #b7a08f;
+  --name: #cdb9a7;
+  --ray: #ffe3a0;
+  --glow: radial-gradient(circle, #f6dfae 30%, #e2b872 72%, #b98645);
+  --paper: #f3e8d4;
+  position: relative;
+  container: room / size;
+  overflow: hidden;
+  isolation: isolate;
+  border: var(--pen) solid #6b5449;
+  border-radius: var(--round-card);
+  background: radial-gradient(120% 100% at 50% 0, #1d1719, var(--wall) 75%);
+  color: #fff1d9;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  /* Nothing scrolls here on a large screen, so a finger may take the torch anywhere. */
+  touch-action: pinch-zoom;
+  cursor: grab;
+}
+.room[data-grabbed] {
+  cursor: grabbing;
+  .frame {
+    cursor: inherit;
+  }
+}
+/* The sheet of the blueprint, and what is on it. */
+.paper {
+  display: none;
+}
+.sheet {
+  display: contents;
+}
+
+/* Lines on the sheet that move with the wall, only by day. */
+.squares {
+  display: none;
+}
+/* The wall goes on past its edges, and makes room for him and for the words. */
+.expanse,
+:root:not([data-room]) .lens {
+  --side: 7cqw;
+  --end: 9cqh;
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--side) calc(100% - var(--side)),
+      transparent
+    ),
+    linear-gradient(
+      transparent,
+      #000 var(--end) calc(100% - var(--end)),
+      transparent
+    ),
+    radial-gradient(
+      calc(var(--him) * 1.15) calc(var(--him) * 1.5) at calc(var(--him) * 0.48)
+        100%,
+      transparent 62%,
+      #000
+    ),
+    radial-gradient(
+      calc(var(--him) + 40em) calc(var(--him) * 0.98) at var(--him) 100%,
+      transparent 58%,
+      #000
+    );
+  mask-composite: intersect;
+}
+.expanse {
+  position: absolute;
+  inset: 0;
+}
+
+/*
+ * Two walls lie exactly on each other. This is the spot of the first picture, and
+ * the rest hang around it: see wall.ts. As wide as a picture, for the script to read.
+ */
+.wall {
+  --f: min(20cqw, 33cqh);
+  position: absolute;
+  left: 41cqw;
+  top: 31cqh;
+  width: var(--f);
+  will-change: transform;
+}
+.wall li {
+  position: absolute;
+  left: calc((var(--x) - 0.5) * var(--f));
+  top: calc((var(--y) - 0.375) * var(--f));
+  width: var(--f);
+  height: calc(var(--f) * 0.75);
+}
+.frame {
+  display: block;
+  position: relative;
+  height: 100%;
+  rotate: calc(var(--lean) * 1deg);
+  transition: scale var(--turn);
+  touch-action: inherit;
+}
+[data-lit] {
+  z-index: 1;
+}
+[data-lit] .frame {
+  scale: var(--grow, 1.16);
+}
+.frame:hover {
+  color: inherit;
+}
+.frame .art {
+  height: 100%;
+  aspect-ratio: auto;
+  border-radius: var(--round-small);
+}
+/* The nail. */
+.frame::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pencil);
+}
+.frame b {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: -6px;
+  right: -6px;
+  color: var(--name);
+  font: 600 clamp(12px, 1.4cqw, 18px) / 1.2 var(--font-title);
+  text-align: center;
+  text-wrap: balance;
+}
+.sketch {
+  background: none;
+}
+.sketch img {
+  opacity: 0.5;
+}
+.sketch .blank {
+  color: var(--pencil);
+}
+.sketch::after {
+  box-shadow: inset 0 0 0 1.5px var(--pencil);
+  opacity: 0.75;
+}
+.room:has(a:focus-visible) [data-lit] .sketch {
+  outline: 2px solid var(--ray);
+  outline-offset: 4px;
+}
+
+/* The light. Its soft rim is the wall, painted over its edge. */
+.lens {
+  --r: min(18.6cqw, 30.8cqh);
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--glow);
+  pointer-events: none;
+  will-change: transform;
+}
+.lens::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: -1px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    transparent calc(100% - 14px),
+    color-mix(in srgb, var(--wall) 45%, transparent) calc(100% - 5px),
+    var(--wall)
+  );
+}
+.lens .frame::before {
+  background: #292739;
+}
+.lens .frame .art {
+  box-shadow:
+    0 0 0 5px var(--paper),
+    0 0 0 6.6px #292739,
+    0 12px 18px 2px rgb(48 37 31/0.35);
+}
+.lens .blank {
+  background: var(--paper);
+  color: #30251f;
+}
+.lens .frame b {
+  top: calc(100% + 11px);
+  color: #30251f;
+}
+.room:has(a:focus-visible) .lens [data-lit] .art {
+  outline: 3px solid #a3351e;
+  outline-offset: 8px;
+}
+.beam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: calc(min(18.6cqw, 30.8cqh) * 2);
+  transform-origin: 0 50%;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ray) 90%, transparent),
+    color-mix(in srgb, var(--ray) 24%, transparent)
+  );
+  clip-path: polygon(0 46.5%, 100% 1.5%, 100% 98.5%, 0 53.5%);
+  pointer-events: none;
+  will-change: transform;
+}
+.room:not([data-on]) :is(.beam, .lens) {
+  visibility: hidden;
+}
+.room[data-on] :is(.beam, .lens) {
+  animation: switch-on 260ms linear;
+}
+@keyframes switch-on {
+  0%,
+  34% {
+    opacity: 0.55;
+  }
+  20%,
+  50% {
+    opacity: 0.1;
+  }
+}
+
+/* What it is on, next to him. */
+.caption {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--him) + 14px);
+  bottom: 6cqh;
+  width: fit-content;
+  max-width: min(36cqw, 30em);
+}
+/* The beam passes behind the words. In the dark this is not there. */
+.caption::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -2px -6px;
+  border-radius: var(--round-box);
+  background: color-mix(in srgb, var(--wall) 84%, transparent);
+  box-shadow: 0 0 10px 8px color-mix(in srgb, var(--wall) 84%, transparent);
+}
+.caption small {
+  margin-left: 8px;
+  color: var(--name);
+  font: 400 var(--text-code) / 1 var(--font-sans);
+  white-space: nowrap;
+}
+.caption b {
+  display: block;
+  font: 700 var(--text-heading) / 1.15 var(--font-title);
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.caption p {
+  margin-top: 6px;
+  color: #dcc9b8;
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+/* Higher than wide, as on a tablet. */
+@container room (max-aspect-ratio: 1/1) {
+  .wall {
+    --f: min(32cqw, 24cqh);
+  }
+  .lens {
+    --r: min(29.8cqw, 22.4cqh);
+  }
+  .beam {
+    height: calc(min(29.8cqw, 22.4cqh) * 2);
+  }
+  .caption {
+    bottom: 3.5cqh;
+    max-width: 52cqw;
+  }
+}
+
+@media (min-width: 720px) {
+  #view[data-mode="torch"] {
+    --bar: 104px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: calc(100vw - var(--edge) - var(--cords));
+    max-width: none;
+    height: 100svh;
+    min-height: 0;
+    padding: 0 0 var(--floor);
+    overflow: clip;
+  }
+  [data-mode="torch"] .intro {
+    position: static;
+    flex: none;
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    height: var(--bar);
+    padding-top: 24px;
+  }
+  [data-mode="torch"] .intro .sum {
+    margin: 0;
+  }
+  [data-mode="torch"] .switch {
+    margin: 0 -8px 0 auto;
+    align-self: flex-start;
+    padding-top: 14px;
+  }
+  /* It stands on the floor. */
+  .room {
+    flex: 1;
+    min-height: 0;
+    border-bottom: 0;
+    border-radius: var(--round-card) var(--round-card) 0 0;
+    --him: calc((100svh - var(--floor) - var(--bar)) * 0.4);
+  }
+  [data-mode="torch"] ~ #stage {
+    --tall: calc((100svh - var(--floor) - 104px) * 0.445);
+    left: calc(var(--edge) + 8px);
+    right: auto;
+    height: var(--tall);
+    width: calc(var(--tall) * 0.8333);
+  }
+  [data-mode="torch"] ~ #floor::before {
+    display: none;
+  }
+}
+@media (min-width: 720px) and (max-width: 1080px) {
+  [data-mode="torch"] .intro .sum {
+    display: none;
+  }
+}
+@media (min-width: 720px) and (max-aspect-ratio: 1/1) {
+  .room {
+    --him: calc((100svh - var(--floor) - var(--bar)) * 0.23);
+  }
+  [data-mode="torch"] ~ #stage {
+    --tall: calc((100svh - var(--floor) - 104px) * 0.25);
+  }
+}
+
+/*
+ * A strip: one row of large pictures, one at a time in the middle. It needs the script,
+ * so without that even a phone gets the whole wall.
+ */
+@container room (max-width: 559px) or (max-height: 399px) {
+  [data-room] .expanse {
+    --side: 9cqw;
+    --end: 0px;
+  }
+  [data-room] .wall {
+    --strip: 1;
+    --grow: 1;
+    --f: min(62cqw, 46cqh);
+    left: 50cqw;
+    top: max(5cqh + var(--f) * 0.48, 34cqh);
+  }
+  [data-room] .wall li:not([data-row="0"]) {
+    display: none;
+  }
+  [data-room] .frame b {
+    font-size: var(--text-small);
+  }
+  [data-room] .lens {
+    --r: min(41cqw, 30cqh);
+  }
+  [data-room] .beam {
+    height: calc(min(41cqw, 30cqh) * 2);
+  }
+  /* The drawing says it already. */
+  [data-room] .caption b {
+    font-size: var(--text-list);
+  }
+}
+/* He and the light stand side by side. */
+@container room (min-width: 420px) and (max-height: 399px) {
+  [data-room] .wall {
+    left: 66cqw;
+  }
+  [data-room] .caption {
+    bottom: 12px;
+    max-width: calc(96cqw - var(--him));
+  }
+  [data-room] .caption b {
+    display: none;
+  }
+}
+/* A small phone: the name is under the picture already. */
+@container room (max-width: 559px) and (max-height: 540px) {
+  [data-room] .caption b {
+    display: none;
+  }
+}
+/* A phone on its side: the title stands beside the room instead of over it. */
+@media (min-width: 720px) and (max-height: 540px) {
+  #view[data-mode="torch"] {
+    flex-direction: row;
+    gap: 16px;
+    padding-top: 16px;
+  }
+  [data-mode="torch"] .intro {
+    display: block;
+    width: 148px;
+    height: auto;
+    padding-top: 8px;
+  }
+  #view[data-mode="torch"] h1 {
+    font-size: var(--text-long);
+  }
+  [data-mode="torch"] .switch {
+    flex-wrap: wrap;
+    margin: 0 0 0 -8px;
+    padding-top: 4px;
+  }
+  .room {
+    --him: calc((100svh - var(--floor) - 16px) * 0.43);
+  }
+  [data-mode="torch"] ~ #stage {
+    --tall: calc((100svh - var(--floor) - 16px) * 0.49);
+    left: calc(var(--edge) + 172px);
+  }
+}
+
+@media (max-width: 719px) {
+  :root:has([data-mode="torch"]) {
+    --page: max(100svh, 620px);
+  }
+  /* He is down here, so the curtain hangs empty. */
+  [data-mode="torch"]
+    ~ #hang
+    :is(
+      [data-hang="him"],
+      [data-hang="torso"],
+      [data-hang="arms"],
+      [data-hang="grip"],
+      [data-hang="string"],
+      [data-hang="fx"]
+    ) {
+    display: none;
+  }
+  .room {
+    --him: 144px;
+    touch-action: pan-y pinch-zoom;
+  }
+  [data-room="open"] {
+    &:has([data-mode="torch"]) {
+      --head: 104px;
+    }
+    #view[data-mode="torch"] {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      height: var(--page);
+      margin: 0 12px;
+      padding: calc(var(--head) + var(--top) + 14px) 0
+        calc(12px + env(safe-area-inset-bottom));
+    }
+    [data-mode="torch"] .intro {
+      flex: none;
+      padding: 0 10px 8px;
+    }
+    #view[data-mode="torch"] h1 {
+      font-size: var(--text-long);
+    }
+    .room {
+      flex: 1;
+      min-height: 0;
+    }
+    [data-mode="torch"] ~ #stage {
+      --tall: 210px;
+      display: block;
+      position: absolute;
+      z-index: 0;
+      top: calc(var(--page) - var(--tall) - 24px - env(safe-area-inset-bottom));
+      bottom: auto;
+      left: 4px;
+      right: auto;
+      width: 175px;
+      height: var(--tall);
+    }
+  }
+  .caption {
+    right: 16px;
+    bottom: 24px;
+    width: auto;
+    max-width: none;
+  }
+  /* Without the script */
+  :root:not([data-room]) .room {
+    height: 560px;
+    margin-top: 24px;
+  }
+}
+
+/* Without the script the lights are on. */
+:root:not([data-room]) {
+  .lens {
+    width: 100%;
+    height: 100%;
+    visibility: visible;
+    border-radius: 0;
+  }
+  .lens::after,
+  :is(.beam, .caption) {
+    display: none;
+  }
+  [data-lit] .frame {
+    scale: 1;
+  }
+}

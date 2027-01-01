@@ -1,0 +1,161 @@
+@theme inline {
+  --font-sans: var(--font-hanken-grotesk), system-ui, sans-serif;
+  --font-title: var(--font-gabarito), system-ui, sans-serif;
+  --font-mono: JetBrains, ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+/* Code in a text, and in the lessons. */
+@font-face {
+  font-family: JetBrains;
+  src: url(/reel/fonts/jetbrains-mono.woff2) format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+/* Paper by day. */
+:root {
+  color-scheme: light;
+  --bg: #fff9ed;
+  --ink: #30251f;
+  --soft: #6e584a;
+  --rule: #ad8c76;
+  --surface: #f6ead7;
+  --ground: #ebd9c2;
+  /* Links and marks are rust. The name is from the drawing, where blue is a cloth. */
+  --blue: #a3351e;
+  --red: #9f321b;
+  /* Selected text. */
+  --sun: #ffd478;
+  --mark: #f29338;
+  /* His clothes and everything else drawn keep their colors at night. */
+  --scarlet: #ed5b39;
+  --denim: #748da9;
+  --sweater: #518467;
+  --cobalt: #4368ad;
+  --gold: #ffc04a;
+  --hand: var(--font-shantell-sans), cursive;
+  /* Text. Only his name is bigger. Code and the wardrobe's labels are the smallest. */
+  --text-page: 56px;
+  --text-long: 40px;
+  --text-heading: 28px;
+  --text-list: 20px;
+  --text-body: 17px;
+  --text-small: 15px;
+  --text-code: 13px;
+  /* Corners, each 8px of padding inside the one before it where they nest. */
+  --round-card: 20px;
+  --round-box: 12px;
+  --round-small: 8px;
+  /* The pen for what is drawn, and the edge of a box. */
+  --pen: 2px;
+  --border: 1.5px solid var(--rule);
+  --ease: cubic-bezier(0.22, 0.75, 0.22, 1);
+  --quick: 160ms var(--ease);
+  --turn: 280ms var(--ease);
+  --move: 480ms var(--ease);
+  --arrow: url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 10 Q10 9 18 10 M11 3 L18 10 11 17'/%3E%3C/svg%3E");
+  /* The frame: the floor along the bottom, the margin on the left, and his half on the right. */
+  --floor: 116px;
+  --edge: clamp(24px, 6.4vw, 112px);
+  --stage: min(50vw, 860px);
+  /* Every title starts here. The way back is the line above it. */
+  --title: 99px;
+  --back: 52px;
+  /* What hangs from the top right corner, next to pages that fill the width. */
+  --cords: 96px;
+  /* How far above the floor the text fades out. */
+  --fade: 56px;
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #241e20;
+  --ink: #fff1d9;
+  --soft: #d3bdae;
+  --rule: #927162;
+  --surface: #392f2f;
+  --ground: #54413b;
+  --blue: #ffa885;
+  --red: #ffad8b;
+  --sun: #79432d;
+  --mark: #ffb854;
+  /* A light edge for what would vanish in the dark. */
+  --night-rim: #bb9b8a;
+}
+/* Only at home the floor has a wardrobe to hold. */
+@media (min-width: 720px) {
+  :root:not(:has([data-view="home"])) {
+    --floor: 72px;
+  }
+}
+@media (min-width: 720px) and (max-width: 1080px) {
+  :root {
+    --edge: 32px;
+    --stage: 47vw;
+  }
+}
+@media (max-height: 620px) and (min-width: 720px) {
+  :root {
+    --title: 60px;
+  }
+  :root:has([data-view="home"]) {
+    --floor: 84px;
+  }
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-bottom: calc(var(--floor) + 24px);
+}
+body {
+  font: 400 var(--text-body) / 1.6 var(--font-sans);
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  color: var(--blue);
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: var(--round-small);
+}
+::selection {
+  background: var(--sun);
+  color: var(--ink);
+}
+svg {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ink {
+  fill: none;
+  stroke: #292739;
+  stroke-width: 2.7;
+}
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: 12px;
+  left: -9999px;
+  padding: 8px 16px;
+  border-radius: var(--round-small);
+  background: var(--ink);
+  color: var(--bg);
+}
+.skip-link:focus {
+  left: 12px;
+  color: var(--bg);
+}
+/* Shown by rooms.css. */
+.phone-only {
+  display: none;
+}

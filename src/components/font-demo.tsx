@@ -7,6 +7,7 @@ import {
   type ChangeEvent,
   type ComponentProps,
 } from "react";
+import { Mark } from "@/components/site/mark";
 import {
   fontDemos,
   type FontDemoName,
@@ -25,9 +26,7 @@ function webSpaces(text: string) {
   const apple =
     /apple/i.test(navigator.vendor) &&
     /Mac|iPhone|iPad/.test(navigator.userAgent);
-  return apple
-    ? text.replaceAll(" ", "\uE000")
-    : text;
+  return apple ? text.replaceAll(" ", "\uE000") : text;
 }
 
 const L_SHAPE = [..."#..#..###"];
@@ -97,7 +96,12 @@ function RuleLines({
 }) {
   return (
     <div className="font-demo-code" data-rehype-pretty-code-figure="">
-      <pre tabIndex={0} role="region" aria-label={`Rules in ${file}`}>
+      <pre
+        className="more-right"
+        tabIndex={0}
+        role="region"
+        aria-label={`Rules in ${file}`}
+      >
         <code>
           {lines.map((line, index) => (
             <span
@@ -152,12 +156,7 @@ function PixelGrid({
   onChange: (text: string) => void;
 }) {
   function toggle(index: number) {
-    const pixels = [
-      ...text
-        .replace(/[^#.]/g, "")
-        .slice(0, 9)
-        .padEnd(9, "."),
-    ];
+    const pixels = [...text.replace(/[^#.]/g, "").slice(0, 9).padEnd(9, ".")];
     pixels[index] = pixels[index] === "#" ? "." : "#";
     onChange(`${pixels.join("")}=`);
   }
@@ -298,8 +297,10 @@ export function FontDemo({ name }: { name: FontDemoName }) {
       <div className="font-demo-head">
         <span>
           <a href={`/fonts/font-demos/${demo.file}`} download>
-            {demo.file}
-            <Icon name="download" />
+            <Mark>
+              {demo.file}
+              <Icon name="download" />
+            </Mark>
           </a>{" "}
           {demo.size}
         </span>
@@ -333,15 +334,12 @@ export function FontDemo({ name }: { name: FontDemoName }) {
           <Icon name="edit" />
         </div>
       </div>
-      <div
-        className="font-demo-tries"
-        role="group"
-        aria-label="Things to try"
-      >
+      <div className="font-demo-tries" role="group" aria-label="Things to try">
         {demo.tries.map((attempt) => (
           <button
             key={attempt.label}
             type="button"
+            className="small-button"
             onClick={() => type(attempt.text, attempt)}
           >
             {attempt.label}
@@ -349,7 +347,11 @@ export function FontDemo({ name }: { name: FontDemoName }) {
         ))}
         {/* The neuron's first button already types its sample. */}
         {name !== "neuron" && (
-          <button type="button" onClick={() => type(demo.sample, demo)}>
+          <button
+            type="button"
+            className="small-button"
+            onClick={() => type(demo.sample, demo)}
+          >
             <Icon name="reset" />
             Start over
           </button>

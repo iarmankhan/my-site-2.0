@@ -19,6 +19,7 @@ const essays = defineCollection({
       featured: s.boolean().default(false),
       draft: s.boolean().default(false),
       metadata: s.metadata(),
+      toc: s.toc(),
       body: s.mdx(),
     })
     .transform((data) => ({
@@ -57,7 +58,16 @@ export default defineConfig({
     remarkPlugins: [remarkGfm],
     rehypePlugins: [
       rehypeSlug,
-      [rehypePrettyCode, { theme: "github-dark-default" }],
+      [
+        rehypePrettyCode,
+        {
+          theme: {
+            light: "github-light-high-contrast",
+            dark: "github-dark-high-contrast",
+          },
+          keepBackground: false,
+        },
+      ],
       [rehypeAutolinkHeadings, { behavior: "wrap" }],
     ],
   },

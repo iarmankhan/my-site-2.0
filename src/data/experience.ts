@@ -1,48 +1,62 @@
+export type JobId =
+  | "somethings"
+  | "toplegal"
+  | "propelius"
+  | "zypac"
+  | "unofox";
+
 export interface Experience {
-  company: string
-  role: string
-  dates: string
-  description: string
-  url?: string
+  id: JobId;
+  company: string;
+  role: string;
+  dates: string;
+  description: string;
+  url?: string;
 }
 
+/** Newest first. */
 export const experience: Experience[] = [
   {
+    id: "somethings",
     company: "Somethings",
-    role: "Principal Engineer",
-    dates: "May 2024 — Present",
+    role: "Founding Principal Engineer",
+    dates: "May 2024 to now",
     description:
-      "Founding engineer for a teen mental health product. Built the React Native app, backend and staff dashboards from inception, then worked across platform architecture and production AI as the product grew.",
+      "I built the React Native app, the backend and the staff dashboards from the beginning. Since then I’ve worked on the platform underneath them and the AI features.",
     url: "https://www.somethings.com/",
   },
   {
+    id: "toplegal",
     company: "TopLegal",
     role: "Full Stack Engineer & Engineering Lead",
-    dates: "May 2023 — May 2024",
+    dates: "May 2023 to May 2024",
     description:
-      "Architected distributed contract analysis system with microservices. Built knowledge graph with Neo4j, led team of 6 engineers.",
+      "I built a system that analyzes contracts, a Neo4j graph of legal entities, and an editor where people could work on a document together. I also led a team of six.",
     url: "https://top.legal/",
   },
   {
+    id: "propelius",
     company: "Propelius Technologies",
-    role: "Full Stack Engineer → Technical Lead",
-    dates: "Dec 2020 — Apr 2023",
+    role: "Full Stack Engineer, then Technical Lead",
+    dates: "Dec 2020 to Apr 2023",
     description:
-      "Promoted to Technical Lead in Dec 2021. Built a CRM from scratch with Next.js, designed e-commerce dashboards.",
+      "I built a CRM from scratch in Next.js and dashboards for online shops. I became technical lead in December 2021.",
     url: "https://propelius.tech/",
   },
   {
+    id: "zypac",
     company: "Zypac Infotech",
     role: "Full Stack Engineer",
-    dates: "May 2019 — Nov 2020",
+    dates: "May 2019 to Nov 2020",
     description:
-      "Built full-stack web apps using LAMP and MERN stacks. Created custom WordPress and WooCommerce plugins.",
+      "I built full-stack web apps, plus custom WordPress and WooCommerce plugins.",
   },
   {
+    id: "unofox",
     company: "Unofox Pvt. Ltd.",
     role: "Backend Engineer",
-    dates: "Aug 2018 — Jan 2019",
+    dates: "Aug 2018 to Jan 2019",
     description:
-      "Built REST APIs for financial apps and frontend for B2B marketplaces.",
+      "I built REST APIs for finance apps and the frontend for B2B marketplaces.",
   },
-]
+];

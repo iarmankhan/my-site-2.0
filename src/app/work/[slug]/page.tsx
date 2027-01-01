@@ -1,72 +1,59 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { caseStudies } from "@/data/case-studies";
+import { Fragment } from "react";
+import { AllWork } from "@/components/work/all-work";
+import { ReadNext } from "@/components/read-next";
+import { caseStudies, getCaseStudy } from "@/data/case-studies";
+import { pageMetadata } from "@/lib/seo";
+
+interface Props {
+  params: Promise<{ slug: string }>;
+}
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return caseStudies.map(({ slug }) => ({ slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
-  const { slug } = await params;
-  const study = caseStudies.find((item) => item.slug === slug);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const study = getCaseStudy((await params).slug);
   if (!study) return {};
-  return {
-    title: study.title,
-    description: study.summary,
-    alternates: { canonical: `/work/${slug}` },
-  };
+  return pageMetadata({
+    title: study.name,
+    description: study.line,
+    path: `/work/${study.slug}`,
+  });
 }
 
-export default async function WorkPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params;
-  const study = caseStudies.find((item) => item.slug === slug);
+export default async function StoryPage({ params }: Props) {
+  const study = getCaseStudy((await params).slug);
   if (!study) notFound();
+  const next =
+    caseStudies[(caseStudies.indexOf(study) + 1) % caseStudies.length];
 
   return (
-    <article className="interior-page article-page">
-      <Link href="/projects" className="article-back">
-        ← Work
-      </Link>
-      <header className="article-header">
-        <h1 className="page-title">{study.title}</h1>
-        <p className="page-intro">{study.summary}</p>
-      </header>
-      <div className="article-body">
-        <section>
-          <h2>The problem</h2>
-          <p>{study.problem}</p>
-        </section>
-        <section>
-          <h2>What I built</h2>
-          <ul>
-            {study.contribution.map((item) => (
-              <li key={item}>{item}</li>
+    <>
+      <AllWork />
+      <h1 tabIndex={-1} className="long">
+        {study.name}
+      </h1>
+      <p className="lede">{study.line}</p>
+      <div className="prose">
+        {study.story.map(({ heading, paragraphs }) => (
+          <Fragment key={heading}>
+            <h2>{heading}</h2>
+            {paragraphs.map((text) => (
+              <p key={text}>{text}</p>
             ))}
-          </ul>
-        </section>
-        <section>
-          <h2>Architecture decisions</h2>
-          <ul>
-            {study.decisions.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h2>Outcome</h2>
-          <p>{study.outcome}</p>
-          <p className="mt-4 text-sm">{study.limits}</p>
-        </section>
+          </Fragment>
+        ))}
       </div>
-    </article>
+      <ReadNext
+        href={`/work/${next.slug}`}
+        title={next.name}
+        line={next.line}
+      />
+    </>
   );
 }

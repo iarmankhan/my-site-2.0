@@ -1,0 +1,352 @@
+/* An essay: the words, what he says about them, and where you are. */
+#view[data-view="essay"] .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+}
+#view[data-view="essay"] .prose a:has(> .mark) {
+  font-weight: 600;
+}
+
+/* Long lines of code wrap with a hanging indent, so no statement is cut off. */
+.code-block,
+.plan {
+  border: var(--border);
+  border-radius: var(--round-box);
+}
+.code-block {
+  padding: 12px 16px;
+}
+.code-copy {
+  float: right;
+  margin: -4px -8px 8px 12px;
+}
+.prose .code-block pre {
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  white-space: normal;
+}
+/* The highlighter lays the lines out as a grid, which would not go around the button. */
+.code-block pre > code {
+  display: block !important;
+}
+.code-block [data-line] {
+  display: block;
+  padding-left: 3ch;
+  text-indent: -3ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A query plan leads with the scan, its condition and the time. */
+.plan {
+  padding: 16px 16px 4px;
+}
+.code-block + .plan {
+  margin-top: 12px;
+}
+.plan .scan {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 20px;
+}
+.plan b {
+  min-width: 0;
+  font-weight: 600;
+}
+.plan .scan span {
+  font: 600 var(--text-list) / 1.4 var(--font-title);
+  letter-spacing: -0.002em;
+  white-space: nowrap;
+}
+.plan dl {
+  margin-top: 8px;
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+.plan dl div + div {
+  margin-top: 4px;
+}
+.plan :is(dt, dd) {
+  display: inline;
+}
+.plan dt {
+  margin-right: 0.3em;
+  color: var(--soft);
+}
+.plan dd {
+  font-family: var(--font-mono);
+  font-size: var(--text-code);
+}
+.plan summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+:is(.plan, .sections) summary::-webkit-details-marker {
+  display: none;
+}
+.plan summary::before {
+  content: "+";
+  width: 1em;
+  font-size: var(--text-list);
+  line-height: 1;
+}
+.plan [open] > summary::before {
+  content: "−";
+}
+.plan summary:hover {
+  color: var(--ink);
+}
+.prose .plan pre {
+  padding: 0 0 12px;
+  border: 0;
+  border-radius: 0;
+  overflow-wrap: normal;
+}
+
+/* He says the notes. */
+.note {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+.note svg {
+  flex: none;
+  width: 62px;
+  height: 59px;
+}
+.bubble {
+  padding: 12px 16px;
+  border: var(--pen) solid var(--ink);
+  border-radius: 16px 16px 16px 4px;
+}
+.dark #note-head [fill="url(#tiny-locks)"]:not([stroke="none"]) {
+  stroke: var(--night-rim);
+  stroke-width: 1.45;
+}
+
+/* Where you are: a bar that stays at the top of the text. */
+.side {
+  display: contents;
+}
+.where {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  min-height: 56px;
+  margin: calc(-4px - var(--back)) -8px 0;
+  padding: 0 8px;
+  background: var(--bg);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.where .back {
+  flex: none;
+  margin: 0;
+}
+.sections {
+  min-width: 0;
+}
+.sections summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+}
+.sections summary .mark {
+  min-width: 0;
+}
+.sections summary .mark-text {
+  display: block;
+  padding: 3px 11px 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sections summary .mark:not([data-inked]) > .mark-text {
+  background: var(--surface);
+}
+.sections ol {
+  position: absolute;
+  top: 54px;
+  right: 0;
+  width: min(100%, 360px);
+  max-height: calc(100svh - var(--floor) - 70px);
+  padding: 8px 16px;
+  overflow-y: auto;
+  border: var(--pen) solid var(--ink);
+  border-radius: var(--round-box);
+}
+.sections li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px 0;
+  line-height: 1.4;
+}
+.rail {
+  display: none;
+}
+:root:has([data-view="essay"]) {
+  scroll-padding-top: 70px;
+}
+
+/* With room to spare the sections stand on the left and the notes on the right. */
+@media (min-width: 1180px) {
+  #view[data-view="essay"] {
+    --note: 230px;
+    display: grid;
+    grid-template-columns: 190px minmax(0, 590px);
+    gap: 0 40px;
+    align-content: start;
+    width: max-content;
+    max-width: none;
+  }
+  #view[data-view="essay"] .text {
+    grid-column: 2;
+  }
+  .side {
+    display: block;
+  }
+  /* The way back stays too, on top of the list. */
+  .where {
+    top: 24px;
+    min-height: 0;
+    margin: calc(-1 * var(--back)) 0 8px;
+    padding: 0;
+  }
+  .where .sections {
+    display: none;
+  }
+  .rail {
+    display: block;
+    position: sticky;
+    top: 76px;
+    max-height: calc(100svh - var(--floor) - 88px);
+    margin: 0 -8px 0 -12px;
+    padding: 4px 8px 4px 12px;
+    overflow-y: auto;
+    scrollbar-width: none;
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+  .rail a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-inline: -8px;
+    padding: 8px;
+    color: var(--soft);
+    line-height: 1.5;
+  }
+  .rail a:is(:hover, :focus-visible, [aria-current]) {
+    color: var(--ink);
+  }
+  .rail :focus-visible {
+    outline-offset: -1px;
+  }
+  .note {
+    float: right;
+    clear: right;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0;
+    width: var(--note);
+    margin-right: calc(-28px - var(--note));
+  }
+  .prose .note {
+    margin-top: 0;
+  }
+  .note svg {
+    width: 78px;
+    height: 74px;
+    margin: 6px 0 0 2px;
+  }
+  :root:has([data-view="essay"]) {
+    scroll-padding-top: 28px;
+  }
+
+  /* He gets what is left. */
+  [data-view="essay"] ~ :is(#stage, #floor) {
+    --stage: min(560px, calc(100vw - var(--edge) - 1094px));
+  }
+  [data-view="essay"] ~ #floor::before {
+    right: auto;
+    width: calc(var(--edge) + 1094px);
+  }
+}
+/* Nothing is left. */
+@media (min-width: 1180px) and (max-width: 1379px) {
+  [data-view="essay"] ~ #stage {
+    display: none;
+  }
+}
+
+/* On a phone the section you are in joins the way back. */
+@media (max-width: 719px) {
+  [data-room="open"] [data-view="essay"] ~ #shut {
+    display: none;
+  }
+  [data-room="open"] #view[data-view="essay"] {
+    padding-top: calc(var(--top) + 58px);
+  }
+  [data-room="open"] .where {
+    min-height: calc(52px + var(--top));
+    margin: 0 calc(-1 * var(--edge)) 66px;
+    padding: var(--top) var(--edge) 0;
+    background: none;
+    pointer-events: none;
+  }
+  .where > * {
+    pointer-events: auto;
+  }
+  [data-room="open"] #view .where .back {
+    display: inline-flex;
+    font-size: var(--text-body);
+  }
+  .where .sections {
+    visibility: hidden;
+  }
+  .where .sections ol {
+    right: var(--edge);
+    width: calc(100% - 2 * var(--edge));
+    max-height: calc(100svh - 80px);
+  }
+  .where[data-past] {
+    background: var(--bg);
+    pointer-events: auto;
+  }
+  .where[data-past] .sections {
+    visibility: visible;
+  }
+  .where[data-past] .back span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .code-block,
+  .plan {
+    margin-inline: -10px;
+  }
+  :root[data-room="open"]:has([data-view="essay"]) {
+    scroll-padding-top: calc(66px + var(--top));
+  }
+}

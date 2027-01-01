@@ -1,0 +1,250 @@
+/* Drawn covers. At rest each one is already the finished picture. */
+.cover [class^="c-"] {
+  transform-box: fill-box;
+}
+.cover .ink {
+  stroke-width: 2.7;
+}
+.art:not(.live) .cover * {
+  animation-play-state: paused !important;
+}
+.c-dot {
+  animation: c-dot 5.6s infinite;
+}
+.c-line {
+  stroke-dasharray: 1;
+  animation: c-line 5.6s infinite;
+}
+.c-answer {
+  transform-origin: 85% 100%;
+  animation: c-answer 5.6s infinite;
+}
+.c-star {
+  transform-origin: center;
+  animation: c-star 5.6s infinite;
+}
+@keyframes c-dot {
+  0%,
+  30%,
+  100% {
+    translate: 0 0;
+  }
+  8% {
+    translate: 0 -9px;
+  }
+  16% {
+    translate: 0 0;
+  }
+  24% {
+    translate: 0 -9px;
+  }
+}
+@keyframes c-answer {
+  0%,
+  30% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  36% {
+    opacity: 1;
+    scale: 1.05;
+  }
+  39%,
+  95% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+@keyframes c-line {
+  0%,
+  38% {
+    stroke-dashoffset: 1;
+  }
+  52%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes c-star {
+  0%,
+  52% {
+    scale: 0;
+    rotate: -60deg;
+  }
+  60% {
+    scale: 1.2;
+    rotate: 0deg;
+  }
+  64%,
+  95% {
+    scale: 1;
+  }
+  100% {
+    scale: 0;
+  }
+}
+.c-move {
+  animation: c-move 6s infinite;
+  transform-origin: 50% 100%;
+}
+.c-set {
+  transform-origin: 50% 100%;
+  animation: c-set 6s infinite;
+}
+@keyframes c-move {
+  0%,
+  10% {
+    translate: -222px 122px;
+    rotate: -5deg;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  16% {
+    translate: -222px 122px;
+    scale: 1.08 0.9;
+    rotate: -5deg;
+  }
+  32% {
+    translate: -105px -34px;
+    rotate: -12deg;
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  45% {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1.08 0.9;
+  }
+  50%,
+  92% {
+    translate: 0 0;
+    scale: 1;
+    opacity: 1;
+  }
+  97% {
+    opacity: 0;
+    translate: 0 0;
+  }
+  98% {
+    opacity: 0;
+    translate: -222px 122px;
+    rotate: -5deg;
+  }
+  100% {
+    translate: -222px 122px;
+    rotate: -5deg;
+    opacity: 1;
+  }
+}
+@keyframes c-set {
+  0%,
+  44%,
+  54%,
+  100% {
+    scale: 1;
+  }
+  47% {
+    scale: 1.03 0.94;
+  }
+}
+.c-twig {
+  animation: c-twig 6.4s infinite;
+  transform-origin: var(--o);
+}
+.c-leaf {
+  animation: c-leaf 6.4s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@keyframes c-twig {
+  0%,
+  16% {
+    translate: 0 0;
+    rotate: 0deg;
+    opacity: 1;
+  }
+  20% {
+    rotate: var(--r);
+  }
+  24% {
+    rotate: calc(var(--r) * -1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  42%,
+  66% {
+    translate: var(--x) var(--y);
+    rotate: calc(var(--r) * 7);
+    opacity: 1;
+  }
+  72% {
+    translate: var(--x) var(--y);
+    rotate: calc(var(--r) * 7);
+    opacity: 0;
+  }
+  73% {
+    translate: 0 0;
+    rotate: 0deg;
+    opacity: 0;
+    scale: 0.3;
+  }
+  86%,
+  100% {
+    translate: 0 0;
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes c-leaf {
+  0%,
+  40%,
+  70%,
+  100% {
+    rotate: 0deg;
+  }
+  50% {
+    rotate: -7deg;
+  }
+  60% {
+    rotate: 5deg;
+  }
+}
+.c-bug {
+  transform-origin: center;
+  animation: c-bug 1.6s ease-in-out infinite;
+}
+.c-tape {
+  animation: c-tape 6s infinite;
+}
+@keyframes c-bug {
+  0%,
+  100% {
+    translate: -5px 0;
+    rotate: -5deg;
+  }
+  50% {
+    translate: 5px -2px;
+    rotate: 5deg;
+  }
+}
+@keyframes c-tape {
+  0% {
+    translate: -132px 0;
+  }
+  18%,
+  26% {
+    translate: -88px 0;
+  }
+  44%,
+  52% {
+    translate: -44px 0;
+  }
+  70%,
+  94% {
+    translate: 0 0;
+  }
+  100% {
+    translate: -132px 0;
+  }
+}
