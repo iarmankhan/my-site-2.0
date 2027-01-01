@@ -43,8 +43,8 @@ export function parsePlace(pathname: string, library: Library): Place {
     case "":
       return { page: "home" };
     case "projects": {
-      if (!slug) return { page: "gallery" };
-      if (slug === "deck") return { page: "deck" };
+      if (!slug) return { page: "deck" };
+      if (slug === "gallery") return { page: "gallery" };
       const piece = getPiece(slug);
       return piece ? { page: "look", piece: piece.slug } : missing;
     }
@@ -101,13 +101,13 @@ export const isWorkView = (place: Place) =>
 
 /** One of the five menu pages itself, not something inside it. */
 export const isRoomDoor = (place: Place) =>
-  place.page === "gallery" || (rooms as readonly string[]).includes(place.page);
+  place.page === "deck" || (rooms as readonly string[]).includes(place.page);
 
 /** Phones show a menu page as one word and him until it is opened with ?open. */
 export const OPEN_PARAM = "open";
 export const openPath = (room: Room) => `${roomPaths[room]}?${OPEN_PARAM}`;
 
-/** The view of all the work you last used, for the way back from one piece. */
+/** The view of all the work you last used, for the way back from something in it. */
 export type Collection = "gallery" | "deck";
 /** Whether this is a phone, and whether its room is open. */
 interface Doors {
@@ -116,7 +116,7 @@ interface Doors {
 }
 
 export function collectionPath(collection: Collection, narrow: boolean) {
-  if (collection === "deck") return "/projects/deck";
+  if (collection === "gallery") return "/projects/gallery";
   return narrow ? openPath("work") : roomPaths.work;
 }
 
@@ -129,18 +129,17 @@ export function pathUp(
   const list = (room: Room) => (narrow ? openPath(room) : roomPaths[room]);
   switch (place.page) {
     case "look":
-      return collectionPath(collection, narrow);
-    case "deck":
-      // A view of the room itself, so on a phone the way out shuts the door.
-      return roomPaths.work;
     case "story":
     case "lessons":
-      return list("work");
+      return collectionPath(collection, narrow);
+    case "gallery":
+      // A view of the room itself, so on a phone the way out shuts the door.
+      return roomPaths.work;
     case "lesson":
       return "/lessons";
     case "essay":
       return list("writing");
-    case "gallery":
+    case "deck":
     case "writing":
     case "experience":
     case "contact":

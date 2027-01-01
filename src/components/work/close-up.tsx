@@ -4,10 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { BackArrow } from "@/components/site/arrow";
-import { useWhereabouts } from "@/components/site/place";
 import { pieceAt, pieces, type Piece, type PieceId } from "@/data/work";
-import { collectionPath } from "@/lib/places";
-import { useNarrow } from "@/lib/use-media";
+import { AllWork } from "./all-work";
 import { Art } from "./art";
 
 function Visit({ piece }: { piece: Piece }) {
@@ -39,8 +37,6 @@ function Visit({ piece }: { piece: Piece }) {
 
 /** One piece, as big as the page allows. */
 export function CloseUp({ slug, play }: { slug: PieceId; play: boolean }) {
-  const { collection } = useWhereabouts();
-  const narrow = useNarrow();
   const router = useRouter();
   const at = pieceAt(slug);
   const piece = pieces[at];
@@ -67,14 +63,7 @@ export function CloseUp({ slug, play }: { slug: PieceId; play: boolean }) {
   return (
     <>
       <div className="intro">
-        <Link
-          className="back"
-          href={collectionPath(collection, narrow)}
-          scroll={false}
-        >
-          <BackArrow />
-          All work
-        </Link>
+        <AllWork />
         <div className="said">
           <h1 tabIndex={-1} className="long">
             {piece.name}

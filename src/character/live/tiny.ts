@@ -1,4 +1,5 @@
 import type { JobId } from "@/data/experience";
+import type { PieceId } from "@/data/work";
 import {
   isWorkView,
   roomOf,
@@ -323,7 +324,8 @@ export class Tiny {
 
   /* Going places. */
 
-  arrive(place: Place) {
+  /** `topCard` is the front card of the deck, in case that is where he goes. */
+  arrive(place: Place, topCard: PieceId) {
     const before = this.place;
     const moved = JSON.stringify(place) !== JSON.stringify(before);
     if (moved && isWorkView(before) && isWorkView(place))
@@ -343,7 +345,8 @@ export class Tiny {
     this.gaze.rest();
     this.paint();
     this.paintRoom();
-    const from = before.page === "story" ? before.study : undefined;
+    const deckCard = place.page === "deck" ? topCard : undefined;
+    const from = before.page === "story" ? before.study : deckCard;
     const load = loadFor(place, from);
     if (load !== this.cargo.load) this.cargo.carry(load);
     else if (load === "books") this.cargo.redraw();

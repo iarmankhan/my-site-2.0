@@ -74,7 +74,7 @@ export function Shell({
   );
   const [shown, setShown] = useState(next);
   const [entrance, setEntrance] = useState<"none" | "page">("none");
-  const [collection, setCollection] = useState<Collection>("gallery");
+  const [collection, setCollection] = useState<Collection>("deck");
 
   // Everything but the three views of the work changes together with the page.
   const morphs = shown !== next && isWorkView(shown) && isWorkView(next);

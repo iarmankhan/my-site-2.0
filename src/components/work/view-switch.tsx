@@ -18,7 +18,7 @@ export function ViewSwitch({ current, paused, onPause }: Props) {
   const still = useReducedMotion();
   return (
     <p className="switch">
-      {(["gallery", "deck"] as const).map((view) => (
+      {(["deck", "gallery"] as const).map((view) => (
         <Link
           key={view}
           href={collectionPath(view, narrow)}
@@ -32,7 +32,11 @@ export function ViewSwitch({ current, paused, onPause }: Props) {
       ))}
       <button
         type="button"
-        aria-label="Pause the clips"
+        aria-label={
+          current === "deck"
+            ? "Pause the clips and the deck"
+            : "Pause the clips"
+        }
         aria-pressed={paused}
         hidden={still}
         onClick={() => onPause(!paused)}

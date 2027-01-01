@@ -12,7 +12,7 @@ import { ViewSwitch } from "./view-switch";
 let lastPaused = false;
 
 /**
- * One list of pieces, seen three ways: the gallery, the deck, or one piece up
+ * One list of pieces, seen three ways: the deck, the gallery, or one piece up
  * close. The routes under /projects share this, so the pieces can travel from
  * one view to the next.
  */

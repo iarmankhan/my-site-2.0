@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
-import { BackArrow } from "@/components/site/arrow";
+import { AllWork } from "@/components/work/all-work";
 import { Mark } from "@/components/site/mark";
 import { caseStudies, getCaseStudy } from "@/data/case-studies";
 import { pageMetadata } from "@/lib/seo";
@@ -35,10 +35,7 @@ export default async function StoryPage({ params }: Props) {
 
   return (
     <>
-      <Link className="back" href="/projects">
-        <BackArrow />
-        All work
-      </Link>
+      <AllWork />
       <h1 tabIndex={-1} className="long">
         {study.name}
       </h1>

@@ -17,9 +17,8 @@ import { useWhereabouts } from "./place";
 
 /** A page inside a list, and the list it goes back to. */
 const isChildOf = (child: Place, parent: Place) =>
-  (parent.page === "gallery" &&
+  ((parent.page === "deck" || parent.page === "gallery") &&
     (child.page === "look" || child.page === "story")) ||
-  (parent.page === "deck" && child.page === "look") ||
   (parent.page === "writing" && child.page === "essay") ||
   (parent.page === "lessons" && child.page === "lesson");
 

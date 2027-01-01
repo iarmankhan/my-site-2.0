@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { BackArrow } from "@/components/site/arrow";
+import { AllWork } from "@/components/work/all-work";
 import { Mark } from "@/components/site/mark";
 import { lessons } from "@/lessons";
 import { pageMetadata } from "@/lib/seo";
@@ -16,10 +16,7 @@ export default function LessonsPage() {
   return (
     <>
       <div className="intro">
-        <Link className="back" href="/projects">
-          <BackArrow />
-          All work
-        </Link>
+        <AllWork />
         <h1 tabIndex={-1}>Lessons</h1>
         <p className="sum hint">
           One idea each, about half a minute long. They run live in your

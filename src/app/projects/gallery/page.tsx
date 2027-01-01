@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { roomLines } from "@/data/copy";
 import { pageMetadata } from "@/lib/seo";
 
-/** The gallery in another shape, so search engines are sent there. */
+/** The deck in another shape, so search engines are sent there. */
 export const metadata: Metadata = pageMetadata({
   title: "Work",
   description: roomLines.work,
@@ -10,6 +10,6 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /** Drawn by the layout. */
-export default function DeckPage() {
+export default function GalleryPage() {
   return null;
 }

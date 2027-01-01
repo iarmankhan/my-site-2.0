@@ -8,6 +8,6 @@ export const metadata = pageMetadata({
 });
 
 /** Drawn by the layout. */
-export default function GalleryPage() {
+export default function DeckPage() {
   return null;
 }

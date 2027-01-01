@@ -175,8 +175,23 @@
 /* Cards are paper, also at night. */
 .deck {
   --radius: min(960px, 68vw);
+  isolation: isolate;
   touch-action: pan-y;
   cursor: grab;
+}
+/* Cards also dissolve where the screen cuts them off. */
+.deck::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 101;
+  pointer-events: none;
+  --rim: clamp(18px, 4vw, 90px);
+  background:
+    linear-gradient(90deg, var(--bg), transparent) left / var(--rim) 100%
+      no-repeat,
+    linear-gradient(-90deg, var(--bg), transparent) right / var(--rim) 100%
+      no-repeat;
 }
 .deck.held {
   cursor: grabbing;
@@ -201,6 +216,15 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+/* The paper, over the cards that are far away. */
+.fog {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--bg);
+  will-change: opacity;
+  pointer-events: none;
 }
 .card:hover {
   color: #30251f;

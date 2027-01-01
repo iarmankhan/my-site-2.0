@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { JobId } from "@/data/experience";
+import { pieces, type PieceId } from "@/data/work";
 import type { Place } from "@/lib/places";
 import type { Tiny } from "./live/tiny";
 import type { Outfit, WardrobeButton } from "./wardrobe";
@@ -22,6 +23,8 @@ const asleep: Snapshot = { job: null, worn: null, announcement: "" };
  * and the rest is skipped.
  */
 class Companion {
+  /** The front card of the deck, now or when you last left it. He arrives there with it. */
+  topCard: PieceId = pieces[0].slug;
   private tiny?: Tiny;
   private place?: Place;
   private snapshot = asleep;
@@ -29,7 +32,7 @@ class Companion {
 
   wakeUp(tiny: Tiny) {
     this.tiny = tiny;
-    if (this.place) tiny.arrive(this.place);
+    if (this.place) tiny.arrive(this.place, this.topCard);
   }
   sleep() {
     this.tiny = undefined;
@@ -37,7 +40,7 @@ class Companion {
 
   arrive(place: Place) {
     this.place = place;
-    if (this.tiny) this.tiny.arrive(place);
+    if (this.tiny) this.tiny.arrive(place, this.topCard);
     else this.publish({ job: null });
   }
   /** What is on his head, so that the deck can start with it. */

@@ -9,15 +9,13 @@ import {
   type ReactNode,
 } from "react";
 import { companion } from "@/character/companion";
+import { roomLines } from "@/data/copy";
 import { pieceAt, pieces } from "@/data/work";
 import { useReducedMotion } from "@/lib/use-media";
 import { Art } from "./art";
 import { loadClip } from "./clips";
 import { cardPose, DeckMotion } from "./deck-motion";
 import { kindLabel } from "./gallery";
-
-/** The front card when you last left. */
-let lastFront = 0;
 
 const isModified = (event: MouseEvent) =>
   event.metaKey || event.ctrlKey || event.shiftKey;
@@ -34,7 +32,7 @@ export function Deck({
   // It opens at whatever he is carrying: the piece you were just looking at or pointing to.
   const [start] = useState(() => {
     const carried = pieceAt(companion.carrying);
-    return carried < 0 ? lastFront : carried;
+    return carried < 0 ? pieceAt(companion.topCard) : carried;
   });
   const [front, setFront] = useState(start);
   /** Only this one moves, and only once the deck lies still. */
@@ -73,10 +71,16 @@ export function Deck({
     };
   }, [start]);
 
+  // After the motion above, so that it is there to be told.
+  useEffect(() => {
+    motion.current?.allowDrift(play && !still);
+  }, [play, still, start]);
+
   // He picks up the front card once the deck slows down.
   useEffect(() => {
-    lastFront = front;
-    const timer = setTimeout(() => companion.point(pieces[front].slug), 90);
+    const { slug } = pieces[front];
+    companion.topCard = slug;
+    const timer = setTimeout(() => companion.point(slug), 90);
     return () => clearTimeout(timer);
   }, [front]);
 
@@ -103,6 +107,7 @@ export function Deck({
     <>
       <div className="intro">
         <h1 tabIndex={-1}>Work</h1>
+        <p className="door-line phone-only">{roomLines.work}</p>
         <p className="sum hint">
           Drag or scroll through the cards. Click the top one to look closer.
         </p>
@@ -116,6 +121,7 @@ export function Deck({
       >
         {pieces.map((piece, i) => {
           const label = kindLabel(piece);
+          const { card, fog } = cardPose(i, start, pieces.length);
           return (
             <Link
               key={piece.slug}
@@ -124,7 +130,7 @@ export function Deck({
               href={`/projects/${piece.slug}`}
               scroll={false}
               draggable={false}
-              style={cardPose(i, start, pieces.length)}
+              style={card}
               onClick={(event) => open(event, i)}
               onFocus={(event) => {
                 if (event.currentTarget.matches(":focus-visible"))
@@ -136,6 +142,7 @@ export function Deck({
                 <span>{piece.name}</span>
                 {label && <i>{label}</i>}
               </b>
+              <span className="fog" style={{ opacity: fog }} />
             </Link>
           );
         })}

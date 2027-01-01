@@ -26,12 +26,20 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
 
   async redirects() {
-    return alternateHosts.map((host) => ({
-      source: "/:path*",
-      has: [{ type: "host", value: host }],
-      destination: `${canonicalOrigin}/:path*`,
-      permanent: true,
-    }));
+    return [
+      ...alternateHosts.map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: `${canonicalOrigin}/:path*`,
+        permanent: true,
+      })),
+      // The deck became the Work page itself. `open` is for phones, which would show its door.
+      {
+        source: "/projects/deck",
+        destination: "/projects?open",
+        permanent: true,
+      },
+    ];
   },
 
   async rewrites() {
