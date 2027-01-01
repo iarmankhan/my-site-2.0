@@ -5,7 +5,7 @@ const REDUCED = "(prefers-reduced-motion: reduce)";
 
 /**
  * Changes the page inside a view transition in which the pieces of work travel
- * to their new spots: all of them between the gallery and the dark wall, only
+ * to their new spots: all of them between the gallery and the wall, only
  * the one you look at to and from its close-up. From the wall its light widens
  * until it fills the page, and on the way back it closes again. Returns a function that drops the
  * change if it has not happened yet.
@@ -92,7 +92,7 @@ function widen({ x, y, radius }: Light, opens: boolean) {
   );
 }
 
-/** On the dark wall every piece is there twice. This is the one you see. */
+/** On the wall of the torch every piece is there twice. This is the one you see. */
 const isSeen = (art: HTMLElement) => {
   if (!art.closest(".room")) return true;
   const isLit = art.closest("[data-lit]") !== null;

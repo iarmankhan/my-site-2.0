@@ -1,22 +1,22 @@
 /*
  * The work in the dark: pencil drawings on a wall, and the light of his torch.
- * The room is dark in both themes, like the inside of a box, and the page
- * around it keeps its own colors. torch-motion.ts moves the light.
+ * The layout is for both themes and the colors are for the dark one. By day
+ * the wall is a blueprint, see blueprint.css. torch-motion.ts moves the light.
  */
 .room {
-  --wall: #211a1d;
+  --wall: #120e10;
   --pencil: #b7a08f;
   --name: #cdb9a7;
   --ray: #ffe3a0;
-  --glow: radial-gradient(circle, #fff8e4 30%, #ffe9b8 72%, #f3cf8a);
-  --paper: #fffdf7;
+  --glow: radial-gradient(circle, #f6dfae 30%, #e2b872 72%, #b98645);
+  --paper: #f3e8d4;
   position: relative;
   container: room / size;
   overflow: hidden;
   isolation: isolate;
-  border: var(--pen) solid #292739;
+  border: var(--pen) solid #6b5449;
   border-radius: var(--round-card);
-  background: radial-gradient(120% 100% at 50% 0, #30272a, var(--wall) 75%);
+  background: radial-gradient(120% 100% at 50% 0, #1d1719, var(--wall) 75%);
   color: #fff1d9;
   user-select: none;
   -webkit-user-select: none;
@@ -24,12 +24,12 @@
   /* Nothing scrolls here on a large screen, so a finger may take the torch anywhere. */
   touch-action: pinch-zoom;
 }
-.dark .room {
-  --wall: #120e10;
-  --glow: radial-gradient(circle, #f6dfae 30%, #e2b872 72%, #b98645);
-  --paper: #f3e8d4;
-  border-color: #6b5449;
-  background: radial-gradient(120% 100% at 50% 0, #1d1719, var(--wall) 75%);
+/* The sheet of the blueprint, and what is on it. */
+.paper {
+  display: none;
+}
+.plan {
+  display: contents;
 }
 
 /* Two walls lie exactly on each other, so they get their size from the room and not from what they are in. */

@@ -60,8 +60,8 @@ function Sketch({ piece }: { piece: Piece }) {
 }
 
 /**
- * All the work on the wall of a dark room, and his torch. In the dark the
- * pictures are pencil drawings with their names, and those are the links. The
+ * All the work on the wall of a dark room, and his torch. By day the wall is a
+ * blueprint. Away from the light the pictures are line drawings with their names, and those are the links. The
  * light is a round window on a second wall in front of it, in full color, that
  * only eyes can see. Without the script that one covers everything: lights on.
  */
@@ -187,34 +187,19 @@ export function Torch({
         {children}
       </div>
       <div className="room" ref={room}>
-        <ul className="wall">
-          {pieces.map((piece, i) => (
-            <li
-              key={piece.slug}
-              style={hook(i)}
-              data-lit={i === focus ? "" : undefined}
-            >
-              <Link
-                className="frame"
-                data-item={piece.slug}
-                href={`/projects/${piece.slug}`}
-                scroll={false}
-                draggable={false}
-                onClick={(event) => open(event, i)}
-                onFocus={(event) => {
-                  if (event.currentTarget.matches(":focus-visible"))
-                    motion.current?.show(i);
-                }}
-              >
-                <Sketch piece={piece} />
-                <b>{piece.name}</b>
-                <span className="sr-only">. {piece.line}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <span className="beam" />
-        <div className="lens" aria-hidden="true">
+        <span className="paper" aria-hidden="true">
+          <i />
+          <i />
+          <svg viewBox="0 0 35 35">
+            <path
+              d="M35 1L1 35Q4 16 7 9Q16 6 35 1Z"
+              fill="#dfeafa"
+              stroke="#292739"
+              strokeWidth="1.8"
+            />
+          </svg>
+        </span>
+        <div className="plan">
           <ul className="wall">
             {pieces.map((piece, i) => (
               <li
@@ -222,13 +207,42 @@ export function Torch({
                 style={hook(i)}
                 data-lit={i === focus ? "" : undefined}
               >
-                <span className="frame">
-                  <Art piece={piece} play={play && i === lit} eager />
+                <Link
+                  className="frame"
+                  data-item={piece.slug}
+                  href={`/projects/${piece.slug}`}
+                  scroll={false}
+                  draggable={false}
+                  onClick={(event) => open(event, i)}
+                  onFocus={(event) => {
+                    if (event.currentTarget.matches(":focus-visible"))
+                      motion.current?.show(i);
+                  }}
+                >
+                  <Sketch piece={piece} />
                   <b>{piece.name}</b>
-                </span>
+                  <span className="sr-only">. {piece.line}</span>
+                </Link>
               </li>
             ))}
           </ul>
+          <span className="beam" />
+          <div className="lens" aria-hidden="true">
+            <ul className="wall">
+              {pieces.map((piece, i) => (
+                <li
+                  key={piece.slug}
+                  style={hook(i)}
+                  data-lit={i === focus ? "" : undefined}
+                >
+                  <span className="frame">
+                    <Art piece={piece} play={play && i === lit} eager />
+                    <b>{piece.name}</b>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div className="caption" aria-hidden="true">
           <b>

@@ -208,13 +208,13 @@ export interface ArmLook {
 }
 
 export const isStriped = (top: number) => top === 1;
-/** Dark sleeves get a light rim at night. */
-const isDark = (top: number) => top === 0 || top === 2;
+/** Dark sleeves get a light rim at night, and the blue one on the blueprint: see stage.css and blueprint.css. */
+const rims = [" rim", "", " rim", " blue", ""];
 
 /** Built once per hand, sleeve and layer. While he moves only the numbers in ArmShape change. */
 export function drawArm(a: Arm, { top, over, button }: ArmLook) {
   const shape = armShape(a, over, isStriped(top));
-  const rim = isDark(top) ? " rim" : "";
+  const rim = rims[top];
   const cloth = tops[top];
   const detail = isStriped(top)
     ? `stroke="${blue}" stroke-width="4.6" stroke-linecap="butt"`
