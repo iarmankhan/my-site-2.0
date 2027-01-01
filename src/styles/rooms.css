@@ -163,7 +163,7 @@
     position: fixed;
     z-index: 1;
     right: 20px;
-    top: max(214px, 31svh);
+    bottom: calc(var(--floor) + 12px);
     font: 600 19px var(--hand);
     letter-spacing: -0.03em;
     color: var(--blue);
