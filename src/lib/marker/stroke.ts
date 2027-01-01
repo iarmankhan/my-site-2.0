@@ -242,7 +242,7 @@ export function drawStroke(
   const middle = height * (0.5 + between(random, -0.09, 0.13));
   const lean = between(random, -2.2, 5.2) * loose;
   const bow = between(random, -1, 1) * Math.min(height * 0.13, width * 0.016);
-  const half = (height / 2) * between(random, 0.68, 1.1);
+  const half = (height / 2) * between(random, 0.84, 1.1);
   const density = between(random, 0.66, 1);
   const first: Swipe = {
     from,

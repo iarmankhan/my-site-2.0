@@ -250,11 +250,12 @@
     display: flex;
     align-items: center;
     min-height: 44px;
-    padding: 8px 0;
+    margin-inline: -8px;
+    padding: 8px;
     color: var(--soft);
     line-height: 1.5;
   }
-  .rail a:is(:hover, [aria-current]) {
+  .rail a:is(:hover, :focus-visible, [aria-current]) {
     color: var(--ink);
   }
   .rail :focus-visible {

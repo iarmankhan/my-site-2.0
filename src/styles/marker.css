@@ -1,22 +1,25 @@
 /*
  * The marker: behind every link in a text, and behind the item you are at. The
  * strokes are drawn by lib/marker, one for each line. There are no underlines.
+ *
+ * Strokes overlap, but never get darker than the wet ink. So that is the color
+ * that decides whether you can read the words: 7 to 1 or more, on all of them.
  */
 :root {
-  --marker: #ffc94f;
-  --marker-wet: #f8ae2c;
+  --marker: #ffdb70;
+  --marker-wet: #ffcf57;
   /* Under the pointer, and on the item he means. */
-  --marker-hot: #ffa04a;
-  --marker-hot-wet: #f58a2d;
+  --marker-hot: #ffc08a;
+  --marker-hot-wet: #ffb478;
   /* The same, as it looks on paper, for the swipe without the script. */
-  --marker-flat: #ffd577;
+  --marker-flat: #ffe08a;
 }
 :root.dark {
-  --marker: #8f4f2e;
-  --marker-wet: #a05c33;
-  --marker-hot: #a3482a;
-  --marker-hot-wet: #ad5230;
-  --marker-flat: #7b452c;
+  --marker: #683d27;
+  --marker-wet: #724228;
+  --marker-hot: #7c3524;
+  --marker-hot-wet: #833722;
+  --marker-flat: #5d382a;
 }
 
 .mark {
