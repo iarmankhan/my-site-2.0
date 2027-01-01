@@ -129,6 +129,7 @@ export const contactStance: Partial<Record<string, Stance>> = {
 
 /** By slug. An essay without a mood gets the room's. */
 export const essayMood: Partial<Record<string, Mood>> = {
+  "why-a-doodled-qr-code-still-scans": "wink",
   "a-font-can-run-code": "silly",
   "why-your-index-isnt-used": "surprised",
   "reading-postgres-query-plans": "focused",

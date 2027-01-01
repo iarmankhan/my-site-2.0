@@ -1,0 +1,586 @@
+/* What the decoder must not see is drawn over the code in his orange. */
+.qr-demo {
+  --pointer: var(--scarlet);
+  container-type: inline-size;
+  margin: 1.75em 0 2.5em;
+  font-size: var(--text-small);
+  line-height: 1.5;
+
+  .qr-demo-row {
+    display: grid;
+    gap: 20px;
+  }
+
+  .qr-demo-icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  /* ---- The code ---- */
+
+  /* White in both themes: a scanner wants dark ink on light paper. */
+  .qr-demo-paper {
+    position: relative;
+    width: min(100%, 300px);
+    margin-inline: auto;
+    border-radius: var(--round-box);
+    background: #fff;
+    /* Not a border, which would move the code away from the pointer. */
+    box-shadow: 0 0 0 var(--pen) var(--ink);
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: inherit;
+  }
+
+  .qr-demo-over {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Rings, so that the ink in the middle still shows. */
+  .qr-demo-centres {
+    fill: none;
+    stroke: var(--pointer);
+    stroke-width: 0.1;
+  }
+
+  .qr-demo-ghost {
+    fill: none;
+    stroke: var(--pointer);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .qr-demo-paintable,
+  .qr-demo-pad {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .qr-demo-paintable {
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .qr-demo-pad {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  :is(.qr-demo-paintable, .qr-demo-pad):focus-visible {
+    border-radius: var(--round-box);
+  }
+
+  .qr-demo-cursor {
+    fill: color-mix(in srgb, var(--pointer) 18%, transparent);
+    stroke: var(--pointer);
+    stroke-width: 0.18;
+    opacity: 0;
+  }
+
+  :is(.qr-demo-paintable, .qr-demo-pad):focus-visible .qr-demo-cursor {
+    opacity: 1;
+  }
+
+  @media (hover: hover) {
+    :is(.qr-demo-paintable, .qr-demo-pad):hover .qr-demo-cursor {
+      opacity: 1;
+    }
+  }
+
+  /* What one flip changed: a ring for the square you flipped, boxes for the ones that followed. */
+  .qr-demo-spare {
+    fill: none;
+    stroke: var(--pointer);
+    stroke-width: 0.5;
+  }
+
+  .qr-demo-repair {
+    fill: rgb(140 92 245 / 0.35);
+    stroke: #8c5cf5;
+    stroke-width: 0.24;
+  }
+
+  /* The ring first, then the boxes, and all of it is gone after a few seconds. */
+  .qr-demo-marks {
+    animation: qr-demo-leave 600ms ease-in 5s forwards;
+
+    .qr-demo-spare {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: qr-demo-ring 350ms ease-out;
+    }
+
+    .qr-demo-repair {
+      animation: qr-demo-follow 300ms ease-out 450ms backwards;
+    }
+  }
+
+  /* ---- The controls ---- */
+
+  .qr-demo-side {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .qr-demo-badge {
+    --verdict: var(--soft);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    > span:last-child {
+      display: grid;
+    }
+
+    strong {
+      font: 700 var(--text-heading) / 1.25 var(--font-title);
+      letter-spacing: -0.012em;
+      white-space: nowrap;
+    }
+
+    strong + span {
+      color: var(--soft);
+    }
+
+    .stroke {
+      animation: qr-demo-swipe var(--turn);
+    }
+  }
+
+  .qr-demo-badge[data-verdict="waiting"] .mark-ink {
+    --marker-wet: var(--surface);
+    color: var(--surface);
+  }
+
+  .qr-demo-badge[data-verdict="scans"] {
+    --verdict: var(--sweater);
+  }
+
+  .qr-demo-badge:is([data-verdict="fails"], [data-verdict="broken"]) {
+    --verdict: var(--scarlet);
+
+    .mark-ink {
+      --marker-wet: var(--marker-hot-wet);
+      color: var(--marker-hot);
+    }
+  }
+
+  /* The four corners of a camera's viewfinder: one L per corner, two gradients each. */
+  .qr-demo-finder {
+    --l: linear-gradient(var(--ink) 0 0);
+    --long: 12px var(--pen);
+    --tall: var(--pen) 12px;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    background:
+      var(--l) 0 0 / var(--long),
+      var(--l) 0 0 / var(--tall),
+      var(--l) 100% 0 / var(--long),
+      var(--l) 100% 0 / var(--tall),
+      var(--l) 0 100% / var(--long),
+      var(--l) 0 100% / var(--tall),
+      var(--l) 100% 100% / var(--long),
+      var(--l) 100% 100% / var(--tall);
+    background-repeat: no-repeat;
+
+    .qr-demo-icon {
+      width: 34px;
+      height: 34px;
+      padding: 3px;
+      border: var(--pen) solid #292739;
+      border-radius: 50%;
+      background: var(--verdict);
+      color: #fffdf7;
+      animation: qr-demo-pop 200ms var(--ease);
+    }
+
+    path {
+      stroke-width: 2;
+    }
+  }
+
+  /* A line, highlighted as far as the knob. */
+  .qr-demo-slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 12px;
+
+    label {
+      font-weight: 600;
+    }
+
+    output {
+      color: var(--soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    > div {
+      display: flex;
+      grid-column: 1 / -1;
+      align-items: center;
+      gap: 10px;
+      color: var(--soft);
+    }
+
+    input {
+      --track:
+        linear-gradient(var(--ink) 0 0) center / 100% var(--pen) no-repeat,
+        linear-gradient(
+          90deg,
+          var(--marker-wet) calc(13px + (100% - 26px) * var(--filled)),
+          transparent 0
+        );
+      appearance: none;
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      margin: 0;
+      background: none;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    input::-webkit-slider-runnable-track {
+      height: 14px;
+      border-radius: 4px;
+      background: var(--track);
+    }
+
+    input::-moz-range-track {
+      height: 14px;
+      border-radius: 4px;
+      background: var(--track);
+    }
+
+    input::-webkit-slider-thumb {
+      appearance: none;
+      box-sizing: border-box;
+      width: 26px;
+      height: 26px;
+      margin-top: -6px;
+      border: var(--pen) solid #292739;
+      border-radius: 50%;
+      background: #fffdf7;
+      transition: scale var(--quick);
+    }
+
+    input::-moz-range-thumb {
+      box-sizing: border-box;
+      width: 26px;
+      height: 26px;
+      border: var(--pen) solid #292739;
+      border-radius: 50%;
+      background: #fffdf7;
+      transition: scale var(--quick);
+    }
+
+    /* Clear of the words above it. */
+    input:focus-visible {
+      outline-offset: -5px;
+    }
+
+    input:hover::-webkit-slider-thumb {
+      scale: 1.1;
+    }
+
+    input:hover::-moz-range-thumb {
+      scale: 1.1;
+    }
+  }
+
+  .qr-demo-switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+
+    .qr-demo-icon {
+      color: var(--soft);
+    }
+
+    span {
+      flex: 1;
+    }
+
+    /* The same switch as in font-demo.css. */
+    input {
+      appearance: none;
+      flex: none;
+      width: 36px;
+      height: 20px;
+      margin: 0;
+      border: 1.5px solid var(--soft);
+      border-radius: 10px;
+      background: radial-gradient(
+          circle,
+          var(--soft) 6px,
+          transparent 6.5px
+        ) -8px
+        50% / 100% 100% no-repeat;
+      cursor: pointer;
+      transition: background-position var(--quick);
+    }
+
+    input:checked {
+      border-color: var(--blue);
+      background-color: var(--blue);
+      background-image: radial-gradient(
+        circle,
+        var(--bg) 6px,
+        transparent 6.5px
+      );
+      background-position-x: 8px;
+    }
+  }
+
+  /* The pen marks the tool you hold, like the view you are at on the Work page. */
+  .qr-demo-tools {
+    display: flex;
+    gap: 4px;
+    margin-left: -8px;
+
+    /* The two icons say it. Screen readers still get the words. */
+    legend {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    label {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 8px;
+      color: var(--soft);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    label:is(.on, :hover) {
+      color: var(--ink);
+    }
+
+    label:has(:focus-visible) {
+      outline: 2px solid var(--blue);
+      border-radius: var(--round-small);
+    }
+
+    input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+  }
+
+  .qr-demo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 8px;
+
+    p {
+      flex-basis: 100%;
+      margin-bottom: -4px;
+      color: var(--soft);
+    }
+  }
+
+  .qr-demo-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .qr-demo-budget {
+    p {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+    }
+
+    p span {
+      color: var(--soft);
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+    }
+
+    ol {
+      display: flex;
+      gap: 5px;
+      margin-top: 8px;
+      padding: 0;
+      list-style: none;
+    }
+
+    li {
+      flex: 1;
+      height: 16px;
+      margin: 0;
+      border: var(--pen) solid var(--ink);
+      border-radius: 4px;
+      transition: background-color var(--quick);
+    }
+
+    [data-extra] {
+      border-color: var(--rule);
+      border-style: dashed;
+    }
+
+    [data-used] {
+      border-color: var(--ink);
+      border-style: solid;
+      background: var(--scarlet);
+    }
+  }
+
+  .qr-demo-bits {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+
+    p {
+      grid-column: 1 / -1;
+      font-weight: 600;
+    }
+
+    /* A light switch: the knob is up and the plate is lit when it is on. */
+    button {
+      display: grid;
+      align-items: end;
+      height: 64px;
+      padding: 4px;
+      border: var(--pen) solid var(--ink);
+      border-radius: var(--round-small);
+      background: var(--surface);
+      transition: background-color var(--quick);
+    }
+
+    button span {
+      height: 26px;
+      border-radius: 4px;
+      background: var(--ink);
+      transition: translate var(--quick);
+    }
+
+    [aria-checked="true"] {
+      background: var(--gold);
+    }
+
+    [aria-checked="true"] span {
+      background: #292739;
+      translate: 0 -26px;
+    }
+  }
+
+  @media (hover: hover) {
+    .qr-demo-bits button:hover {
+      border-color: var(--blue);
+    }
+  }
+
+  .qr-demo-result {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    min-height: 76px;
+
+    p {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  /* Room for the longest note, so nothing below it jumps. */
+  .qr-demo-note {
+    min-height: 3em;
+    color: var(--soft);
+  }
+
+  @container (min-width: 540px) {
+    .qr-demo-row {
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 28px;
+      align-items: center;
+    }
+
+    .qr-demo-note {
+      min-height: 4.5em;
+    }
+
+    .qr-demo-result {
+      min-height: 102px;
+    }
+  }
+
+  /* Every code here is drawn by the script. */
+  @media (scripting: none) {
+    display: none;
+  }
+}
+
+@keyframes qr-demo-pop {
+  from {
+    scale: 0.6;
+  }
+}
+
+@keyframes qr-demo-swipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes qr-demo-ring {
+  from {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+@keyframes qr-demo-follow {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes qr-demo-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+.prose .qr-demo-doodle {
+  width: min(100%, 420px);
+  height: auto;
+  margin-bottom: 1.75em;
+  border: var(--pen) solid var(--ink);
+  border-radius: var(--round-box);
+}
