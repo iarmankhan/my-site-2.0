@@ -127,6 +127,11 @@ export function EssayNav({ sections }: { sections: Section[] }) {
             className="sections"
             ref={contents}
             onKeyDown={escape}
+            // Tabbing away shuts it. Safari gives no target for a tapped link.
+            onBlur={({ currentTarget, relatedTarget }) => {
+              if (relatedTarget && !currentTarget.contains(relatedTarget))
+                close();
+            }}
             onClick={({ target }) => {
               if (target instanceof Element && target.closest("a")) close();
             }}

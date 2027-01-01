@@ -129,6 +129,8 @@ export class Gaze {
       this.step();
       return;
     }
+    // A drawing that is not shown, as on a phone's open page, has nothing to move.
+    if (!this.tiny.picture.getClientRects().length) return;
     this.awakeUntil = performance.now() + AWAKE_MS;
     if (this.frame) return;
     this.lastFrame = performance.now();

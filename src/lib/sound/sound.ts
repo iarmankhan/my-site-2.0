@@ -25,6 +25,8 @@ const gaps: Record<Cue["name"], number> = {
 const VOLUME = 0.7;
 /** A click may have to wake the sound up first. After this long its sound would be late. */
 const LATE_MS = 250;
+/** Long enough for the fade to silence before the audio stops. */
+const FADE_MS = 100;
 
 /** These mean you are there, so the browser lets a page make sound from then on. */
 const gestures = [
@@ -124,6 +126,10 @@ class Sound {
         this.context.currentTime,
         0.01,
       );
+    if (muted)
+      window.setTimeout(() => {
+        if (this.isMuted()) void this.context?.suspend();
+      }, FADE_MS);
     for (const listener of listeners) listener();
   }
 
