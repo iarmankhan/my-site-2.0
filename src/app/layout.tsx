@@ -11,16 +11,16 @@ import { soundScript } from "@/lib/sound/sound";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
-const onest = localFont({
-  src: "../fonts/onest.woff2",
-  weight: "100 900",
-  variable: "--font-onest",
+const hankenGrotesk = localFont({
+  src: "../fonts/hanken-grotesk.woff2",
+  weight: "400 700",
+  variable: "--font-hanken-grotesk",
 });
-const youngSerif = localFont({
-  src: "../fonts/young-serif.woff2",
-  weight: "400",
-  variable: "--font-young-serif",
-  adjustFontFallback: "Times New Roman",
+/** Titles. */
+const gabarito = localFont({
+  src: "../fonts/gabarito.woff2",
+  weight: "600 800",
+  variable: "--font-gabarito",
 });
 /** Only the letters of the handwritten notes. */
 const shantellSans = localFont({
@@ -93,7 +93,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${onest.variable} ${youngSerif.variable} ${shantellSans.variable}`}
+      className={`${hankenGrotesk.variable} ${gabarito.variable} ${shantellSans.variable}`}
     >
       <head>
         {/* The site has its own dark theme. An extension's recolouring turns his hair grey. */}

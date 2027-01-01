@@ -1,7 +1,14 @@
 @theme inline {
-  --font-sans: var(--font-onest), system-ui, sans-serif;
-  --font-serif: var(--font-young-serif), Georgia, serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: var(--font-hanken-grotesk), system-ui, sans-serif;
+  --font-title: var(--font-gabarito), system-ui, sans-serif;
+  --font-mono: JetBrains, ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+/* Code in a text, and in the lessons. */
+@font-face {
+  font-family: JetBrains;
+  src: url(/reel/fonts/jetbrains-mono.woff2) format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
 }
 
 /* Paper by day. */
@@ -102,7 +109,6 @@ html {
 }
 body {
   font: 400 var(--text-body) / 1.6 var(--font-sans);
-  letter-spacing: -0.005em;
   text-wrap: pretty;
 }
 a {

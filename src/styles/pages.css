@@ -8,8 +8,8 @@
   outline: 0;
 }
 #view h1 {
-  font: 400 var(--text-page) / 1.08 var(--font-serif);
-  letter-spacing: -0.027em;
+  font: 700 var(--text-page) / 1.08 var(--font-title);
+  letter-spacing: -0.012em;
   overflow-wrap: break-word;
   text-wrap: balance;
 }
@@ -26,7 +26,6 @@
   margin-top: 32px;
   font-size: var(--text-list);
   line-height: 1.55;
-  letter-spacing: -0.006em;
 }
 h1.long + .lede {
   margin-top: 16px;
@@ -52,9 +51,10 @@ h1.long + .lede {
 }
 #view[data-view="home"] h1 {
   margin-left: -0.03em;
-  font-size: clamp(76px, min(9.6vw, 17svh), 152px);
-  line-height: 0.88;
-  letter-spacing: -0.045em;
+  font-size: clamp(92px, min(11.7vw, 18svh), 185px);
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.022em;
 }
 #view[data-view="home"] h1 span {
   display: block;
@@ -62,7 +62,6 @@ h1.long + .lede {
 .title {
   margin-top: 32px;
   font: 600 var(--text-list) / 1.35 var(--font-sans);
-  letter-spacing: -0.015em;
 }
 #view[data-view="home"] .lede {
   margin-top: 16px;
@@ -134,10 +133,8 @@ h1.long + .lede {
   font-variant-numeric: tabular-nums;
 }
 .essays b {
-  font-size: var(--text-list);
-  font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: -0.015em;
+  font: 600 var(--text-list) / 1.5 var(--font-title);
+  letter-spacing: -0.002em;
 }
 .essays small {
   margin-top: 4px;
@@ -210,10 +207,8 @@ h1.long + .lede {
   display: block;
   text-wrap: balance;
   color: var(--blue);
-  font-size: var(--text-list);
-  font-weight: 600;
-  line-height: 1.4;
-  letter-spacing: -0.015em;
+  font: 600 var(--text-list) / 1.4 var(--font-title);
+  letter-spacing: -0.002em;
 }
 /* After the last word, wherever the title breaks. */
 .next .step-arrow {
@@ -251,12 +246,13 @@ h1.long + .lede {
 }
 .prose h2 {
   margin-top: 48px;
-  font: 400 var(--text-heading) / 1.2 var(--font-serif);
-  letter-spacing: -0.022em;
+  font: 700 var(--text-heading) / 1.2 var(--font-title);
+  letter-spacing: -0.012em;
 }
 .prose h3 {
   margin-top: 32px;
-  font: 600 var(--text-list) / 1.35 var(--font-sans);
+  font: 600 var(--text-list) / 1.35 var(--font-title);
+  letter-spacing: -0.002em;
 }
 .prose h2 + * {
   margin-top: 16px;
@@ -283,10 +279,11 @@ h1.long + .lede {
   margin-bottom: 24px;
   font-size: var(--text-list);
   line-height: 1.5;
-  letter-spacing: -0.012em;
 }
 code {
   font: 0.88em/1.5 var(--font-mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
 }
 .prose :is(p, li, blockquote, .bubble) code {
   color: var(--soft);
@@ -330,7 +327,7 @@ pre code {
     padding-block: 16px calc(var(--floor) + 12px);
   }
   #view[data-view="home"] h1 {
-    font-size: min(8.4vw, 76px);
+    font-size: min(10.2vw, 92px);
     white-space: nowrap;
   }
   #view[data-view="home"] h1 span {
@@ -340,6 +337,7 @@ pre code {
     margin-top: 16px;
   }
   #view[data-view="home"] .lede {
+    max-width: none;
     margin-top: 8px;
     font-size: var(--text-small);
   }

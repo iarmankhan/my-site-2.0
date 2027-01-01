@@ -58,8 +58,8 @@
   font-weight: 600;
 }
 .plan .scan span {
-  font: 400 var(--text-list) / 1.4 var(--font-serif);
-  letter-spacing: -0.02em;
+  font: 600 var(--text-list) / 1.4 var(--font-title);
+  letter-spacing: -0.002em;
   white-space: nowrap;
 }
 .plan dl {

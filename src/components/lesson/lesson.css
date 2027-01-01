@@ -1,6 +1,5 @@
 /* The lesson player. It is dark in both of the site's themes; its colors (--page, --ink, …) come from css-reel. */
 @font-face { font-family: Inter; src: url(/reel/fonts/inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: JetBrains; src: url(/reel/fonts/jetbrains-mono.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
 
 .lesson {
   position: relative;

@@ -89,9 +89,7 @@
   left: -6px;
   right: -6px;
   color: var(--name);
-  font-size: clamp(12px, 1.35cqw, 17px);
-  font-weight: 600;
-  line-height: 1.2;
+  font: 600 clamp(12px, 1.4cqw, 18px) / 1.2 var(--font-title);
   text-align: center;
   text-wrap: balance;
 }
@@ -221,7 +219,8 @@
 }
 .caption b {
   display: block;
-  font: 400 var(--text-heading) / 1.15 var(--font-serif);
+  font: 700 var(--text-heading) / 1.15 var(--font-title);
+  letter-spacing: -0.005em;
   text-wrap: balance;
 }
 .caption p {

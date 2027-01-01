@@ -54,15 +54,13 @@
 .tile b {
   display: block;
   text-wrap: balance;
-  font-weight: 600;
-  font-size: var(--text-list);
-  line-height: 1.35;
+  font: 700 21px/1.25 var(--font-title);
+  letter-spacing: -0.005em;
   margin-top: 12px;
 }
 .tile i {
-  font-style: normal;
-  font-weight: 400;
-  font-size: var(--text-small);
+  font: 400 var(--text-small) / 1.35 var(--font-sans);
+  letter-spacing: 0;
   color: var(--soft);
   float: right;
   margin-top: 4px;

@@ -33,7 +33,7 @@
     font-size: min(14.4vw, var(--text-page));
   }
   #view[data-view="home"] h1 {
-    font-size: min(21vw, 12.6svh, 96px);
+    font-size: min(25.6vw, 15.4svh, 117px);
   }
   #view h1.long {
     font-size: min(10.3vw, var(--text-long));
@@ -339,7 +339,7 @@
 @media (max-width: 359px) {
   /* Clear of the knob. */
   #view[data-view="home"] h1 {
-    font-size: 19vw;
+    font-size: 23vw;
   }
   #open {
     padding: 0 16px;

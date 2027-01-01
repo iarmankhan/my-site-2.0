@@ -63,16 +63,17 @@ export async function renderOgImage({
   place,
 }: OgImageOptions): Promise<ImageResponse> {
   const site = "arman.wtf";
-  const [serif, sans] = await Promise.all([
-    loadGoogleFont("Young Serif", 400, title),
-    loadGoogleFont("Onest", 500, `${subtitle ?? ""}${site}`),
+  const name = title.length < 14;
+  const [heavy, sans] = await Promise.all([
+    loadGoogleFont("Gabarito", name ? 800 : 700, title),
+    loadGoogleFont("Hanken Grotesk", 500, `${subtitle ?? ""}${site}`),
   ]);
   const fonts = [
-    serif && { name: "Serif", data: serif, weight: 400 as const },
+    heavy && { name: "Title", data: heavy, weight: 700 as const },
     sans && { name: "Sans", data: sans, weight: 500 as const },
   ].filter((font) => font !== null);
   const figure = await figureImage(place);
-  const size = title.length < 14 ? 128 : title.length < 34 ? 76 : 62;
+  const size = name ? 156 : title.length < 34 ? 76 : 62;
 
   return new ImageResponse(
     <div
@@ -98,10 +99,12 @@ export async function renderOgImage({
         <div
           style={{
             display: "flex",
-            fontFamily: "Serif",
+            fontFamily: "Title",
+            fontWeight: 700,
             fontSize: size,
-            lineHeight: size > 100 ? 0.95 : 1.12,
-            letterSpacing: size * -0.035,
+            lineHeight: name ? 0.84 : 1.1,
+            letterSpacing: size * (name ? -0.022 : -0.012),
+            textWrap: "balance",
           }}
         >
           {title}
@@ -112,6 +115,7 @@ export async function renderOgImage({
               display: "flex",
               fontSize: 28,
               lineHeight: 1.45,
+              textWrap: "balance",
               color: SOFT,
             }}
           >
