@@ -43,7 +43,7 @@ export default function Home() {
       </h1>
       <p className="door-line phone-only">{roomLines.home}</p>
       <p className="title">
-        Founding principal engineer at{" "}
+        {siteConfig.jobTitle} at{" "}
         <a href="https://www.somethings.com/" target="_blank" rel="noopener">
           <Mark>Somethings</Mark>
         </a>
@@ -53,10 +53,10 @@ export default function Home() {
         giant mouth and a typewriter that sends letters.
       </p>
       <p className="go">
-        <Link href="/projects" data-to="work">
+        <Link className="step main" href="/projects" data-to="work">
           See what I’ve made
         </Link>
-        <Link href="/contact" data-to="contact">
+        <Link className="step" href="/contact" data-to="contact">
           Say hi
         </Link>
       </p>

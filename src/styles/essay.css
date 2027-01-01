@@ -4,63 +4,27 @@
   flex-wrap: wrap;
   gap: 2px 18px;
 }
-#view[data-view="essay"] .prose {
-  margin-top: 32px;
-
-  & > * + * {
-    margin-top: 1.15em;
-  }
-  & h2 {
-    margin-top: 2em;
-    font: 400 28px/1.2 var(--font-serif);
-    letter-spacing: -0.022em;
-    text-wrap: balance;
-  }
-  & h2 + * {
-    margin-top: 0.75em;
-  }
-  & blockquote {
-    font-size: 21px;
-    line-height: 1.48;
-    letter-spacing: -0.012em;
-  }
-  & a:has(> .mark) {
-    font-weight: 600;
-  }
-  & :is(p, li, blockquote, .bubble) code {
-    padding: 0;
-    background: none;
-    color: var(--soft);
-    font-weight: 600;
-  }
+#view[data-view="essay"] .prose a:has(> .mark) {
+  font-weight: 600;
 }
 
 /* Long lines of code wrap with a hanging indent, so no statement is cut off. */
 .code-block,
 .plan {
-  border: 1.5px solid var(--rule);
-  border-radius: 10px;
+  border: var(--border);
+  border-radius: var(--round-box);
 }
 .code-block {
-  padding: 15px 18px;
+  padding: 12px 16px;
 }
 .code-copy {
   float: right;
-  min-width: 64px;
-  min-height: 40px;
-  margin: -9px -12px 0 8px;
-  color: var(--soft);
-  font-size: 13px;
-  font-weight: 600;
-}
-.code-copy:hover {
-  color: var(--ink);
+  margin: -4px -8px 8px 12px;
 }
 .prose .code-block pre {
   padding: 0;
   overflow: visible;
-  background: none;
-  line-height: 1.6;
+  border: 0;
   white-space: normal;
 }
 /* The highlighter lays the lines out as a grid, which would not go around the button. */
@@ -77,7 +41,7 @@
 
 /* A query plan leads with the scan, its condition and the time. */
 .plan {
-  padding: 16px 18px 6px;
+  padding: 16px 16px 4px;
 }
 .code-block + .plan {
   margin-top: 12px;
@@ -91,16 +55,16 @@
 }
 .plan b {
   min-width: 0;
-  font-weight: 650;
+  font-weight: 600;
 }
 .plan .scan span {
-  font: 400 23px/1.3 var(--font-serif);
+  font: 400 var(--text-list) / 1.4 var(--font-serif);
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .plan dl {
   margin-top: 8px;
-  font-size: 14px;
+  font-size: var(--text-small);
   line-height: 1.5;
 }
 .plan dl div + div {
@@ -115,14 +79,14 @@
 }
 .plan dd {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--text-code);
 }
 .plan summary {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   color: var(--soft);
-  font-size: 14px;
+  font-size: var(--text-small);
   font-weight: 600;
   list-style: none;
   cursor: pointer;
@@ -133,7 +97,7 @@
 .plan summary::before {
   content: "+";
   width: 1em;
-  font-size: 18px;
+  font-size: var(--text-list);
   line-height: 1;
 }
 .plan [open] > summary::before {
@@ -143,10 +107,9 @@
   color: var(--ink);
 }
 .prose .plan pre {
-  padding: 0 0 14px;
-  background: none;
-  font-size: 12.5px;
-  line-height: 1.55;
+  padding: 0 0 12px;
+  border: 0;
+  border-radius: 0;
   overflow-wrap: normal;
 }
 
@@ -155,7 +118,7 @@
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  font-size: 15.5px;
+  font-size: var(--text-small);
   line-height: 1.5;
 }
 .note svg {
@@ -164,10 +127,9 @@
   height: 59px;
 }
 .bubble {
-  padding: 11px 15px;
-  border: 2px solid var(--ink);
+  padding: 12px 16px;
+  border: var(--pen) solid var(--ink);
   border-radius: 16px 16px 16px 4px;
-  font-weight: 500;
 }
 .dark #note-head [fill="url(#tiny-locks)"]:not([stroke="none"]) {
   stroke: var(--night-rim);
@@ -185,12 +147,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 20px;
-  min-height: 58px;
-  margin: -20px -8px 10px;
+  gap: 24px;
+  min-height: 56px;
+  margin: calc(-4px - var(--back)) -8px 0;
   padding: 0 8px;
   background: var(--bg);
-  font-size: 15px;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .where .back {
@@ -226,11 +188,10 @@
   right: 0;
   width: min(100%, 360px);
   max-height: calc(100svh - var(--floor) - 70px);
-  padding: 10px 20px;
+  padding: 8px 16px;
   overflow-y: auto;
-  border: 2px solid var(--ink);
-  border-radius: 12px;
-  background: var(--bg);
+  border: var(--pen) solid var(--ink);
+  border-radius: var(--round-box);
 }
 .sections li a {
   display: flex;
@@ -246,29 +207,6 @@
   scroll-padding-top: 70px;
 }
 
-.next {
-  margin-top: 72px;
-}
-.next > p {
-  color: var(--soft);
-  font-size: 15px;
-}
-.next .entry {
-  display: block;
-}
-.next b {
-  display: block;
-  font-size: 24px;
-  font-weight: 650;
-  line-height: 1.45;
-  letter-spacing: -0.015em;
-}
-.next small {
-  display: block;
-  max-width: 36em;
-  margin-top: 6px;
-}
-
 /* With room to spare the sections stand on the left and the notes on the right. */
 @media (min-width: 1180px) {
   #view[data-view="essay"] {
@@ -280,20 +218,17 @@
     width: max-content;
     max-width: none;
   }
-  #view[data-view="essay"] h1 {
-    font-size: 46px;
-    line-height: 1.1;
-  }
   #view[data-view="essay"] .text {
     grid-column: 2;
   }
   .side {
     display: block;
   }
+  /* The way back stays too, on top of the list. */
   .where {
-    position: static;
+    top: 24px;
     min-height: 0;
-    margin: 0;
+    margin: calc(-1 * var(--back)) 0 8px;
     padding: 0;
   }
   .where .sections {
@@ -302,20 +237,20 @@
   .rail {
     display: block;
     position: sticky;
-    top: 28px;
-    max-height: calc(100svh - var(--floor) - 56px);
-    margin: 14px -8px 0 -12px;
+    top: 76px;
+    max-height: calc(100svh - var(--floor) - 88px);
+    margin: 0 -8px 0 -12px;
     padding: 4px 8px 4px 12px;
     overflow-y: auto;
     scrollbar-width: none;
-    font-size: 15px;
+    font-size: var(--text-small);
     font-weight: 600;
   }
   .rail a {
     display: flex;
     align-items: center;
-    min-height: 40px;
-    padding: 7px 0;
+    min-height: 44px;
+    padding: 8px 0;
     color: var(--soft);
     line-height: 1.5;
   }
@@ -362,15 +297,8 @@
   }
 }
 
-/*
- * On a phone the curtain scrolls away. The way back stays, and the section you
- * are in joins it.
- */
+/* On a phone the section you are in joins the way back. */
 @media (max-width: 719px) {
-  [data-view="essay"] ~ #hang,
-  [data-room="open"] #settings:has(~ [data-view="essay"]) {
-    position: absolute;
-  }
   [data-room="open"] [data-view="essay"] ~ #shut {
     display: none;
   }
@@ -389,7 +317,7 @@
   }
   [data-room="open"] #view .where .back {
     display: inline-flex;
-    font-size: 17px;
+    font-size: var(--text-body);
   }
   .where .sections {
     visibility: hidden;
@@ -416,20 +344,6 @@
   .code-block,
   .plan {
     margin-inline: -10px;
-  }
-  .prose .code-block pre {
-    font-size: 13px;
-  }
-  #view[data-view="essay"] .prose {
-    & h2 {
-      font-size: 26px;
-    }
-    & blockquote {
-      font-size: 19px;
-    }
-  }
-  .next {
-    margin-top: 56px;
   }
   :root[data-room="open"]:has([data-view="essay"]) {
     scroll-padding-top: calc(66px + var(--top));

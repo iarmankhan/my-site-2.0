@@ -13,7 +13,7 @@ function Visit({ piece }: { piece: Piece }) {
   switch (piece.kind) {
     case "study":
       return (
-        <Link className="visit" href={`/work/${piece.slug}`}>
+        <Link className="step" href={`/work/${piece.slug}`}>
           Read the story
         </Link>
       );
@@ -21,7 +21,7 @@ function Visit({ piece }: { piece: Piece }) {
     case "tool":
       return (
         <a
-          className="visit away"
+          className="step away"
           href={piece.url}
           target="_blank"
           rel="noopener"

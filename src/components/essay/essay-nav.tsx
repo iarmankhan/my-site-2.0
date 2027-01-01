@@ -12,6 +12,7 @@ import { BackArrow } from "@/components/site/arrow";
 import { Mark } from "@/components/site/mark";
 import { openPath, roomPaths } from "@/lib/places";
 import { useNarrow } from "@/lib/use-media";
+import { usePastCurtain } from "@/lib/use-past-curtain";
 
 interface Section {
   /** Where it is on the page, like `#check-the-plan`. */
@@ -21,14 +22,11 @@ interface Section {
 
 /** A heading above this line is the one you are reading under. */
 const READING_LINE = 140;
-/** On a phone the curtain he hangs from has scrolled away by then. */
-const CURTAIN = 110;
 
 /** Where you are in an essay: the section, and how much you have read. */
 function useReading(sections: Section[]) {
   const nav = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
-  const [past, setPast] = useState(false);
 
   useLayoutEffect(() => {
     let waiting = 0;
@@ -46,7 +44,6 @@ function useReading(sections: Section[]) {
         "--read",
         `${(end > 0 && !bottom ? read : 1) * 100}%`,
       );
-      setPast(window.scrollY > CURTAIN);
       setAt(
         bottom
           ? sections.length
@@ -71,13 +68,14 @@ function useReading(sections: Section[]) {
     };
   }, [sections]);
 
-  return { nav, at, past };
+  return { nav, at };
 }
 
 /** The way back and the sections: a bar along the top, or a list beside the text where there is room. */
 export function EssayNav({ sections }: { sections: Section[] }) {
   const narrow = useNarrow();
-  const { nav, at, past } = useReading(sections);
+  const { nav, at } = useReading(sections);
+  const past = usePastCurtain();
   const contents = useRef<HTMLDetailsElement>(null);
   const stops = [{ url: "#view", title: "Start" }, ...sections];
 
@@ -101,7 +99,7 @@ export function EssayNav({ sections }: { sections: Section[] }) {
   }
 
   const list = (
-    <ol>
+    <ol className="more-below">
       {stops.map(({ url, title }, i) => (
         <li key={url}>
           <a href={url} aria-current={i === at ? "true" : undefined}>

@@ -71,7 +71,6 @@ export class Hanging {
   private readonly lean: Point = { x: 0, y: 0 };
 
   private readonly part: Record<LayerName, SVGGElement>;
-  private readonly veil: HTMLElement;
   private readonly listening = new AbortController();
 
   private width = 0;
@@ -106,7 +105,6 @@ export class Hanging {
     this.part = Object.fromEntries(
       layers.map((name) => [name, find(name)]),
     ) as Record<LayerName, SVGGElement>;
-    this.veil = host.querySelector<HTMLElement>(".veil")!;
     this.dress();
     this.listen(this.listening.signal);
   }
@@ -125,7 +123,7 @@ export class Hanging {
   private get live() {
     return this.media.narrow.matches && this.open;
   }
-  /** On a lesson the curtain scrolls off with the page. */
+  /** The curtain scrolls off with the page. */
   private get away() {
     return this.host.getBoundingClientRect().bottom <= 0;
   }
@@ -490,7 +488,6 @@ export class Hanging {
       "transform",
       `translate(${middle - 80} ${HEM + 46 - this.hoist.x * 0.5 + loose.x * 30}) scale(.54)`,
     );
-    this.veil.style.transform = `translateY(${-this.hoist.x}px)`;
     this.drawFace(tilt);
     this.drawString();
   }

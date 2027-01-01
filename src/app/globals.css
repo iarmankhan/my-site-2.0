@@ -2,6 +2,7 @@
 /* In order: each file may lean on the ones before it. */
 @import "../styles/base.css";
 @import "../styles/marker.css";
+@import "../styles/controls.css";
 @import "../styles/pages.css";
 @import "../styles/stage.css";
 @import "../styles/floor.css";

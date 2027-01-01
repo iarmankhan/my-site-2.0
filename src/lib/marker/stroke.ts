@@ -93,6 +93,8 @@ interface Swipe {
   bow: number;
   /** How far the nib leans: the top of an end is this much ahead of its bottom. */
   lean: number;
+  /** See SNUG. */
+  loose: number;
 }
 
 const tipOf = (random: Random): Tip => {
@@ -101,7 +103,7 @@ const tipOf = (random: Random): Tip => {
 };
 
 /** The short side of a stroke, from one corner to the other. `out` is the way the pen left. */
-function endOf(random: Random, a: Point, b: Point, out: 1 | -1) {
+function endOf(random: Random, a: Point, b: Point, out: 1 | -1, loose: number) {
   const tip = tipOf(random);
   const along = (t: number, push: number): Point => [
     mix(a[0], b[0], t) + push * out,
@@ -113,7 +115,7 @@ function endOf(random: Random, a: Point, b: Point, out: 1 | -1) {
       return straight([along(between(random, 0.3, 0.7), nick), b]);
     }
     case "round":
-      return `Q${at(along(between(random, 0.25, 0.75), between(random, 3, 7.5)))} ${at(b)}`;
+      return `Q${at(along(between(random, 0.25, 0.75), between(random, 3, 7.5) * loose))} ${at(b)}`;
     case "dry": {
       // The felt lets go strand by strand. Most keep up, one or two fall short.
       const strands = 3 + Math.floor(random() * 3);
@@ -140,7 +142,7 @@ function endOf(random: Random, a: Point, b: Point, out: 1 | -1) {
 
 /** One pass of the pen. */
 function swipe(random: Random, pass: Swipe) {
-  const { from, to, start, end, half, bow, lean } = pass;
+  const { from, to, start, end, half, bow, lean, loose } = pass;
   const length = to - from;
   const drift = wander(random, length, between(random, 60, 130));
   const above = wander(random, length, between(random, 26, 70));
@@ -165,9 +167,9 @@ function swipe(random: Random, pass: Swipe) {
   const outline =
     `M${at(top[0])}` +
     curve(top) +
-    endOf(random, top[steps], bottom[0], 1) +
+    endOf(random, top[steps], bottom[0], 1, loose) +
     curve(bottom) +
-    endOf(random, bottom[steps], top[0], -1) +
+    endOf(random, bottom[steps], top[0], -1, loose) +
     "Z";
 
   /** Gaps where the felt skipped over the paper, mostly once the ink runs low. */
@@ -219,17 +221,26 @@ function habitOf(random: Random, width: number): Habit {
   return roll < 0.77 ? "again" : "stacked";
 }
 
-/** Draws the stroke behind a line of text of this size. */
-export function drawStroke(seed: string, width: number, height: number) {
+/** How much of its freedom at both ends a stroke keeps when other words stand right next to it. */
+const SNUG = 0.25;
+
+/** Draws the stroke behind a line of text of this size. A `snug` one stays off the words around it. */
+export function drawStroke(
+  seed: string,
+  width: number,
+  height: number,
+  snug = false,
+) {
+  const loose = snug ? SNUG : 1;
   const random = randomFrom(seed);
   const habit = habitOf(random, width);
   // It starts a little early or late, and is rarely lifted right on the last letter.
-  const from = -between(random, -2, 7);
-  const to = width + between(random, -3.5, 9.5);
+  const from = -between(random, -2, 7) * loose;
+  const to = width + between(random, -3.5, 9.5) * loose;
   const steep = Math.min(height * 0.3, 1.4 + width * 0.03);
   const tilt = between(random, -1, 0.75) * steep;
   const middle = height * (0.5 + between(random, -0.09, 0.13));
-  const lean = between(random, -2.2, 5.2);
+  const lean = between(random, -2.2, 5.2) * loose;
   const bow = between(random, -1, 1) * Math.min(height * 0.13, width * 0.016);
   const half = (height / 2) * between(random, 0.68, 1.1);
   const density = between(random, 0.66, 1);
@@ -241,6 +252,7 @@ export function drawStroke(seed: string, width: number, height: number) {
     half,
     bow,
     lean,
+    loose,
   };
 
   const marks: Stroke["marks"] = [];
@@ -284,13 +296,17 @@ export function drawStroke(seed: string, width: number, height: number) {
       add(
         {
           ...first,
-          from: fromEnd ? mix(to, from, share) : from - between(random, -4, 3),
-          to: fromEnd ? to - between(random, -4, 8) : mix(from, to, share),
+          from: fromEnd
+            ? mix(to, from, share)
+            : from - between(random, -4, 3) * loose,
+          to: fromEnd
+            ? to - between(random, -4, 8) * loose
+            : mix(from, to, share),
           start: middle + slip + between(random, -1.4, 1.4),
           end: middle + slip - tilt / 2,
           half: half * between(random, 0.7, 0.96),
           bow: -bow,
-          lean: lean + between(random, -1.5, 1.5),
+          lean: lean + between(random, -1.5, 1.5) * loose,
         },
         between(random, 0.4, 0.7),
         0.25,
@@ -305,12 +321,13 @@ export function drawStroke(seed: string, width: number, height: number) {
         add(
           {
             ...first,
-            from: from + between(random, -3, 5),
-            to: to + between(random, -10, 4) * (to > width + 3 ? 1 : 0.3),
+            from: from + between(random, -3, 5) * loose,
+            to:
+              to + between(random, -10, 4) * (to > width + 3 ? 1 : 0.3) * loose,
             start: first.start + row * apart + between(random, -1, 1),
             end: first.end + row * apart + between(random, -1.2, 1.2),
             half: thin,
-            lean: lean + between(random, -1, 1),
+            lean: lean + between(random, -1, 1) * loose,
           },
           density - 0.08,
           0.25,

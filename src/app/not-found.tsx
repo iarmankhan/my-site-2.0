@@ -6,9 +6,11 @@ export default function NotFound() {
       <h1 tabIndex={-1} className="long">
         Page not found
       </h1>
-      <p className="lede">This page doesn&apos;t exist. Maybe it never did.</p>
+      <p className="lede">This page doesn’t exist. Maybe it never did.</p>
       <p className="go">
-        <Link href="/">Go home</Link>
+        <Link className="step" href="/">
+          Go home
+        </Link>
       </p>
     </>
   );

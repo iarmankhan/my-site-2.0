@@ -10,7 +10,7 @@ import { theme } from "@/lib/theme";
 /** Once he has settled in, the cord moves a little. */
 const NUDGE_MS = 2200;
 
-/** The corner of every page: the sound, and the light on its pull cord. */
+/** The corner of every page: two knobs on cords, one for the sound and one to pull for the light. */
 export function Settings() {
   return (
     <div id="settings">
@@ -35,16 +35,23 @@ function SoundSwitch() {
   return (
     <button
       type="button"
-      className="speaker"
+      className="hung speaker"
       aria-label={label}
       title={label}
       onClick={() => sound.mute(!sound.isMuted())}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3.5 9.4Q3.4 12 3.5 14.7L7.4 14.8 12.3 19Q12.8 12 12.3 5L7.4 9.3Z" />
-        <path className="waves" d="M15.8 9q2 3 0 6.1M18.7 6.4q3.9 5.5 0 11.3" />
-        <path className="hush" d="M16.2 9.4l5.3 5.4m.1-5.5-5.4 5.4" />
-      </svg>
+      <span className="cord">
+        <span className="knob">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3.5 9.4Q3.4 12 3.5 14.7L7.4 14.8 12.3 19Q12.8 12 12.3 5L7.4 9.3Z" />
+            <path
+              className="waves"
+              d="M15.8 9q2 3 0 6.1M18.7 6.4q3.9 5.5 0 11.3"
+            />
+            <path className="hush" d="M16.2 9.4l5.3 5.4m.1-5.5-5.4 5.4" />
+          </svg>
+        </span>
+      </span>
     </button>
   );
 }
@@ -98,7 +105,7 @@ function LightSwitch() {
     <button
       ref={button}
       type="button"
-      className="light"
+      className="hung light"
       aria-label={label}
       title={label}
     >

@@ -11,10 +11,10 @@ export const siteConfig = {
   name: "Arman Khan",
   url: "https://arman.wtf",
   title:
-    "Arman Khan | Founding principal engineer who makes odd little things for the web",
+    "Arman Khan | Founding Principal Engineer who makes odd little things for the web",
   description:
     "Arman Khan is the founding principal engineer at Somethings. He also makes odd little things for the web.",
-  jobTitle: "Founding principal engineer",
+  jobTitle: "Founding Principal Engineer",
   locale: "en_US",
   author: {
     name: "Arman Khan",

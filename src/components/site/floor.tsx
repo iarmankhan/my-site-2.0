@@ -13,7 +13,7 @@ import { Mark } from "./mark";
 import { useWhereabouts } from "./place";
 import { Wardrobe } from "./wardrobe";
 
-const labels: Record<Room, string> = {
+export const roomNames: Record<Room, string> = {
   home: "Arman Khan",
   work: "Work",
   writing: "Writing",
@@ -54,11 +54,11 @@ export function Floor({ room }: { room: Room | null }) {
             <Mark when="current" seed={`menu ${name}`}>
               {name === "home" ? (
                 <>
-                  <i className="full">{labels.home}</i>
+                  <i className="full">{roomNames.home}</i>
                   <i className="short">Home</i>
                 </>
               ) : (
-                labels[name]
+                roomNames[name]
               )}
             </Mark>
           </Link>

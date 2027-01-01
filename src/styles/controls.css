@@ -1,0 +1,153 @@
+/*
+ * Everything you press. A solid pill for the main step, rust words with an
+ * arrow for the next one, a small outlined button for what happens on the
+ * spot, and a round knob for an icon.
+ */
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--blue);
+  font-weight: 600;
+}
+.step::after {
+  content: "";
+  flex: none;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  mask: var(--arrow) center / contain no-repeat;
+  transition: translate var(--quick);
+}
+.step:hover::after {
+  translate: 4px 0;
+}
+.step.away::after {
+  rotate: -45deg;
+}
+.step.away:hover::after {
+  translate: 3px -3px;
+}
+.step.main,
+#open {
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: 25px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* The way back, on the line above a title. */
+.back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  margin: calc(-1 * var(--back)) 0 calc(var(--back) - 44px);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.back-arrow {
+  flex: none;
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--pen);
+  transition: translate var(--quick);
+}
+:is(.back, #shut):hover .back-arrow {
+  translate: -4px 0;
+}
+
+/* It looks smaller than it is: the finger gets 44px. */
+.small-button {
+  position: relative;
+  min-width: 44px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: var(--border);
+  border-radius: var(--round-small);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition:
+    color var(--quick),
+    border-color var(--quick);
+}
+.small-button::before {
+  content: "";
+  position: absolute;
+  inset: -7px -2px;
+}
+.small-button:hover {
+  border-color: currentColor;
+  color: var(--blue);
+}
+
+/* A knob is paper in both themes, like everything that is drawn. */
+.knob {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: var(--pen) solid #292739;
+  border-radius: 50%;
+  background: #fffdf7;
+  color: #292739;
+}
+.knob svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+.knob-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.knob-button .knob {
+  transition: scale var(--quick);
+}
+.knob-button:hover .knob {
+  scale: 1.1;
+}
+.knob-button:active .knob {
+  scale: 0.9;
+}
+
+/* Something longer than its box: the edge darkens while there is more that way. */
+.more-below,
+.more-right {
+  --shade: color-mix(in srgb, var(--ink) 20%, transparent);
+  background-color: var(--bg);
+  background-repeat: no-repeat;
+  background-attachment: local, scroll;
+}
+.more-below {
+  background-image:
+    linear-gradient(transparent, var(--bg) 70%),
+    linear-gradient(transparent, var(--shade));
+  background-position: bottom;
+  background-size:
+    100% 48px,
+    100% 20px;
+}
+.more-right {
+  background-image:
+    linear-gradient(90deg, transparent, var(--bg) 70%),
+    linear-gradient(90deg, transparent, var(--shade));
+  background-position: right;
+  background-size:
+    48px 100%,
+    20px 100%;
+}

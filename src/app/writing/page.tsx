@@ -20,7 +20,11 @@ export default function WritingPage() {
         {getAllWriting().map(({ type, data }) => {
           const date = (
             <time dateTime={data.date}>
-              {formatDay(data.date, { month: "short", day: "numeric" })}
+              {formatDay(data.date, {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })}
             </time>
           );
           return type === "essay" ? (
@@ -32,7 +36,7 @@ export default function WritingPage() {
               >
                 {date}
                 <b>
-                  <Mark>{data.title}</Mark>
+                  <Mark when="current">{data.title}</Mark>
                 </b>
                 <small>{data.description}</small>
               </Link>

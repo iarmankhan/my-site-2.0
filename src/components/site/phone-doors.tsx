@@ -11,12 +11,14 @@ import {
   type Place,
 } from "@/lib/places";
 import { sound } from "@/lib/sound/sound";
+import { usePastCurtain } from "@/lib/use-past-curtain";
 import { BackArrow } from "./arrow";
 import { DoorLink, useGo } from "./door";
+import { roomNames } from "./floor";
 import { useWhereabouts } from "./place";
 
-/** "All work" from something inside a room, "Back" from the room itself. */
-function wayBack(place: Place) {
+/** "All work" from something inside a room, "Back" from the room itself. Once its title has scrolled away, that says which room. */
+function wayBack(place: Place, past: boolean) {
   switch (place.page) {
     case "look":
     case "story":
@@ -33,7 +35,7 @@ function wayBack(place: Place) {
     case "experience":
     case "contact":
     case "missing":
-      return "Back";
+      return past ? roomNames[roomOf(place)] : "Back";
     default: {
       const _exhaustive: never = place;
       throw new Error(`Unhandled place: ${JSON.stringify(_exhaustive)}`);
@@ -46,6 +48,7 @@ export function PhoneDoors() {
   const { place, collection } = useWhereabouts();
   const go = useGo();
   const room = roomOf(place);
+  const past = usePastCurtain();
 
   useEffect(() => {
     let start: { x: number; y: number } | null = null;
@@ -117,7 +120,7 @@ export function PhoneDoors() {
       </div>
       <DoorLink id="shut" className="phone-only" href={out ?? "/"}>
         <BackArrow />
-        <span>{wayBack(place)}</span>
+        <span>{wayBack(place, past)}</span>
       </DoorLink>
     </>
   );

@@ -26,13 +26,37 @@
   --cobalt: #4368ad;
   --gold: #ffc04a;
   --hand: var(--font-shantell-sans), cursive;
+  /* Text. Only his name is bigger. Code and the wardrobe's labels are the smallest. */
+  --text-page: 56px;
+  --text-long: 40px;
+  --text-heading: 28px;
+  --text-list: 20px;
+  --text-body: 17px;
+  --text-small: 15px;
+  --text-code: 13px;
+  /* Corners, each 8px of padding inside the one before it where they nest. */
+  --round-card: 20px;
+  --round-box: 12px;
+  --round-small: 8px;
+  /* The pen for what is drawn, and the edge of a box. */
+  --pen: 2px;
+  --border: 1.5px solid var(--rule);
   --ease: cubic-bezier(0.22, 0.75, 0.22, 1);
-  --move: 460ms var(--ease);
-  --arrow: url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='none' stroke='black' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' d='M2 10 Q10 9 18 10 M11 3 L18 10 11 17'/%3E%3C/svg%3E");
+  --quick: 160ms var(--ease);
+  --turn: 280ms var(--ease);
+  --move: 480ms var(--ease);
+  --arrow: url("data:image/svg+xml,%3Csvg viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2 10 Q10 9 18 10 M11 3 L18 10 11 17'/%3E%3C/svg%3E");
   /* The frame: the floor along the bottom, the margin on the left, and his half on the right. */
   --floor: 116px;
   --edge: clamp(24px, 6.4vw, 112px);
   --stage: min(50vw, 860px);
+  /* Every title starts here. The way back is the line above it. */
+  --title: 99px;
+  --back: 52px;
+  /* What hangs from the top right corner, next to pages that fill the width. */
+  --cords: 96px;
+  /* How far above the floor the text fades out. */
+  --fade: 56px;
 }
 :root.dark {
   color-scheme: dark;
@@ -62,6 +86,9 @@
   }
 }
 @media (max-height: 620px) and (min-width: 720px) {
+  :root {
+    --title: 60px;
+  }
   :root:has([data-view="home"]) {
     --floor: 84px;
   }
@@ -74,7 +101,7 @@ html {
   scroll-padding-bottom: calc(var(--floor) + 24px);
 }
 body {
-  font: 400 17px/1.6 var(--font-sans);
+  font: 400 var(--text-body) / 1.6 var(--font-sans);
   letter-spacing: -0.005em;
   text-wrap: pretty;
 }
@@ -93,7 +120,7 @@ button {
 :focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 4px;
-  border-radius: 6px;
+  border-radius: var(--round-small);
 }
 ::selection {
   background: var(--sun);
@@ -113,8 +140,8 @@ svg {
   z-index: 10;
   top: 12px;
   left: -9999px;
-  padding: 0.5em 1em;
-  border-radius: 6px;
+  padding: 8px 16px;
+  border-radius: var(--round-small);
   background: var(--ink);
   color: var(--bg);
 }

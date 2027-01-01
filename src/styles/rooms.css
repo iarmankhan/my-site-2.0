@@ -12,6 +12,8 @@
     --edge: 22px;
     --stage: 100vw;
     --head: 158px;
+    /* What stays of it once the curtain has scrolled away: the way back. */
+    --bar: 48px;
     --top: env(safe-area-inset-top, 0px);
   }
   .aside {
@@ -28,42 +30,23 @@
     padding: 32px 0 calc(var(--floor) + 44px);
   }
   #view h1 {
-    font-size: min(13.45vw, 74px);
+    font-size: min(14.4vw, var(--text-page));
   }
   #view[data-view="home"] h1 {
     font-size: min(21vw, 12.6svh, 96px);
   }
   #view h1.long {
-    font-size: 32px;
+    font-size: min(10.3vw, var(--text-long));
   }
   .lede {
-    margin-top: 1.05em;
+    margin-top: 16px;
     line-height: 1.45;
   }
-  h1.long + .lede {
-    margin-top: 0.9em;
-  }
-  .title {
-    font-size: 20px;
-  }
-  .go {
-    margin-top: 12px;
-  }
   .new {
-    margin-top: 17px;
-  }
-  .entry,
-  .ways .entry {
-    padding: 13px 0;
-  }
-  .job {
-    padding: 14px 0;
+    margin-top: 32px;
   }
   .essays li + li small {
     display: none;
-  }
-  .essays b {
-    font-size: 19px;
   }
   #wardrobe {
     display: none;
@@ -77,12 +60,13 @@
     display: none;
   }
   #floor nav {
+    flex: 0 1 220px;
     gap: 0;
-    margin: 0 -10px 0 0;
+    margin: 0 -14px 0 12px;
   }
   #floor nav a {
+    flex: 1;
     min-height: 44px;
-    width: 30px;
     padding: 0;
     justify-content: center;
     font-size: 0;
@@ -92,14 +76,14 @@
     width: 9px;
     height: 9px;
     border-radius: 5px;
-    background: var(--rule);
+    background: var(--soft);
     transition:
-      width 0.25s,
-      background 0.25s;
+      width var(--turn),
+      background var(--turn);
   }
   #floor nav a[aria-current]::before {
     width: 22px;
-    background: var(--mark);
+    background: var(--blue);
   }
   #floor nav .mark {
     position: absolute;
@@ -111,23 +95,19 @@
   #open {
     display: inline-flex;
     align-items: center;
-    min-height: 50px;
-    padding: 0 24px;
-    border-radius: 25px;
-    background: var(--ink);
-    color: var(--bg);
-    font-weight: 600;
   }
   #open:hover {
     color: var(--bg);
   }
   #settings {
-    /* Ends above the line under the title. */
-    --cord: 88px;
     position: absolute;
   }
-  .speaker {
-    margin-top: 4px;
+  /* Ends above the line under the title. */
+  .hung.light {
+    --cord: 88px;
+  }
+  .hung.speaker {
+    --cord: 28px;
   }
 
   /* Shut */
@@ -160,9 +140,9 @@
   .door-line {
     max-width: 20em;
     min-height: 2.9em;
-    margin-top: 14px;
+    margin-top: 16px;
     color: var(--soft);
-    font-size: 18px;
+    font-size: var(--text-body);
     line-height: 1.45;
   }
   .door-line b {
@@ -170,7 +150,6 @@
     font-weight: 600;
   }
   [data-view="home"] .door-line {
-    margin-top: 16px;
     color: var(--ink);
     font-weight: 600;
   }
@@ -198,7 +177,7 @@
     margin: 0 0 0 auto;
     fill: none;
     stroke: currentColor;
-    stroke-width: 2.2;
+    stroke-width: var(--pen);
   }
   [data-room="shut"] [data-view="home"] ~ .swipe {
     display: block;
@@ -206,7 +185,7 @@
 
   /* Open */
   [data-room="open"] {
-    scroll-padding-top: calc(var(--head) + 8px);
+    scroll-padding-top: calc(var(--top) + var(--bar) + 12px);
     scroll-padding-bottom: 24px;
   }
   [data-room="open"] body {
@@ -222,22 +201,11 @@
   }
   [data-room="open"] #hang {
     display: block;
-    position: fixed;
+    position: absolute;
     inset: 0 0 auto;
     height: calc(var(--head) + var(--top));
     z-index: 2;
     pointer-events: none;
-  }
-  .veil {
-    position: absolute;
-    inset: 0;
-    background: var(--bg);
-  }
-  .veil::after {
-    content: "";
-    position: absolute;
-    inset: 100% 0 -14px;
-    background: linear-gradient(var(--bg), transparent);
   }
   #hang::before {
     content: "";
@@ -288,44 +256,46 @@
     stroke: var(--night-rim);
     stroke-width: 1.45;
   }
+  /* The way back hangs below the curtain, and sticks to the top when that scrolls away. */
   #shut {
-    position: fixed;
-    z-index: 3;
-    left: 22px;
-    top: calc(var(--top) + 62px);
-    min-height: 44px;
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    order: -1;
+    flex: none;
+    align-self: flex-start;
     align-items: center;
     gap: 8px;
+    height: calc(var(--bar) + var(--top));
+    margin: 62px 0 calc(-62px - var(--bar) - var(--top)) var(--edge);
+    padding-top: var(--top);
     font-weight: 600;
+  }
+  #shut::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 auto -12px calc(-1 * var(--edge));
+    width: 100vw;
+    background: linear-gradient(var(--bg) calc(100% - 12px), transparent);
+    pointer-events: none;
   }
   [data-room="open"] #shut {
     display: inline-flex;
   }
-  #shut svg {
-    width: 26px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.4;
-  }
-  /* The speaker is sewn on the curtain. The cord hangs in front of it, down to just above the way back. */
+  /* Both knobs hang from the curtain, and the light ends just above the way back. */
   [data-room="open"] #settings {
     --hem: calc(var(--top) + 40px);
-    --cord: calc(var(--top) + 55px);
-    position: fixed;
     z-index: 3;
     inset: 0 auto auto 10px;
     color: var(--on-cloth);
   }
-  [data-room="open"] .speaker {
-    margin-top: calc(var(--top) - 4px);
-    background: none;
-    color: inherit;
-  }
-  [data-room="open"] .light {
+  [data-room="open"] .hung.light {
+    --cord: calc(var(--top) + 55px);
     height: calc(var(--cord) + 15px);
   }
-  [data-room="open"] .speaker svg {
-    stroke-width: 2.1;
+  [data-room="open"] .hung.speaker {
+    --cord: calc(var(--top) + 22px);
   }
   [data-room="open"] .cord::before {
     top: 0;
@@ -354,7 +324,7 @@
   :root:not([data-room]) #floor nav a {
     width: auto;
     padding: 0 6px;
-    font-size: 14px;
+    font-size: var(--text-small);
   }
   :root:not([data-room]) #floor nav a::before {
     display: none;
@@ -364,6 +334,30 @@
     width: auto;
     height: auto;
     clip-path: none;
+  }
+}
+@media (max-width: 359px) {
+  /* Clear of the knob. */
+  #view[data-view="home"] h1 {
+    font-size: 19vw;
+  }
+  #open {
+    padding: 0 16px;
+  }
+}
+/* A phone on its side: there is no room for him under the words, so he stands beside them. */
+@media (max-width: 719px) and (max-height: 480px) {
+  [data-room="shut"] :is(#view > *, .intro > *) {
+    max-width: calc(50vw - var(--edge));
+  }
+  [data-room="shut"] #stage {
+    inset: auto 0 var(--floor) 50%;
+    height: calc(100svh - var(--floor) - 12px);
+  }
+  .swipe {
+    top: auto;
+    right: 50%;
+    bottom: calc(var(--floor) + 12px);
   }
 }
 /* The switches and the wardrobe need the script. */

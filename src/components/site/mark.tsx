@@ -76,6 +76,7 @@ export function Mark({ children, when = "always", seed }: Props) {
           `${inked.seed} ${i}`,
           line.width,
           line.height,
+          when === "always",
         );
         const { width, height } = stroke;
         return (
@@ -106,7 +107,7 @@ export function Mark({ children, when = "always", seed }: Props) {
           </svg>
         );
       }),
-    [inked],
+    [inked, when],
   );
 
   return (

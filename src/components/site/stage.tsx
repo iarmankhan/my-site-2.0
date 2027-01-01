@@ -84,7 +84,6 @@ export default function Stage() {
         />
       </section>
       <div id="hang" className="phone-only" ref={hang} aria-hidden="true">
-        <div className="veil" />
         <svg className="ink" dangerouslySetInnerHTML={hangingLayers} />
       </div>
     </>

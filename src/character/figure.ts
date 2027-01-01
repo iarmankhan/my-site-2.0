@@ -227,7 +227,7 @@ export function drawHint(place: Place, active: string, tapped: boolean) {
         "M-34-27Q-4-35 31-26Q42-22 40-4Q39 14 22 17L36 31Q14 28 4 19Q-24 21-33 14Q-41 4-40-10Q-40-24-34-27Z",
         paper,
       ) + `<text class="hello" x="0" y="5" text-anchor="middle">hi!</text>`,
-      'transform="translate(76 66) rotate(-5)" class="pop"',
+      'transform="translate(86 66) rotate(-5)" class="pop"',
     );
   if (place.page === "story" && !tapped)
     return at(
