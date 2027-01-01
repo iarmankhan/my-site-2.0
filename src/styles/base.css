@@ -48,6 +48,12 @@
   /* A light edge for what would vanish in the dark. */
   --night-rim: #bb9b8a;
 }
+/* Only at home the floor has a wardrobe to hold. */
+@media (min-width: 720px) {
+  :root:not(:has([data-view="home"])) {
+    --floor: 72px;
+  }
+}
 @media (min-width: 720px) and (max-width: 1080px) {
   :root {
     --edge: 32px;
@@ -55,7 +61,7 @@
   }
 }
 @media (max-height: 620px) and (min-width: 720px) {
-  :root {
+  :root:has([data-view="home"]) {
     --floor: 84px;
   }
 }

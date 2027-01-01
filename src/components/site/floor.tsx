@@ -29,7 +29,7 @@ const invitations: Record<Room, string> = {
   contact: "Say hi",
 };
 
-/** The ground he stands on, with the menu and his wardrobe. */
+/** The ground he stands on, with the menu and, at home, his wardrobe. */
 export function Floor({ room }: { room: Room | null }) {
   const { place } = useWhereabouts();
   return (
@@ -64,7 +64,7 @@ export function Floor({ room }: { room: Room | null }) {
           </Link>
         ))}
       </nav>
-      <Wardrobe />
+      {place.page === "home" && <Wardrobe />}
       <svg
         className="line"
         viewBox="0 0 1440 8"

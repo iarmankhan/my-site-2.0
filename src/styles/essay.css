@@ -354,15 +354,10 @@
     right: auto;
     width: calc(var(--edge) + 1094px);
   }
-  [data-view="essay"] ~ #floor #wardrobe {
-    width: auto;
-    padding-right: 24px;
-  }
 }
-/* Nothing is left, and a stage without him needs no wardrobe. */
+/* Nothing is left. */
 @media (min-width: 1180px) and (max-width: 1379px) {
-  [data-view="essay"] ~ #stage,
-  [data-view="essay"] ~ #floor #wardrobe {
+  [data-view="essay"] ~ #stage {
     display: none;
   }
 }
@@ -372,7 +367,8 @@
  * are in joins it.
  */
 @media (max-width: 719px) {
-  [data-view="essay"] ~ #hang {
+  [data-view="essay"] ~ #hang,
+  [data-room="open"] #settings:has(~ [data-view="essay"]) {
     position: absolute;
   }
   [data-room="open"] [data-view="essay"] ~ #shut {
