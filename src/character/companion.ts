@@ -3,6 +3,7 @@ import type { JobId } from "@/data/experience";
 import { pieces, type PieceId } from "@/data/work";
 import type { Place } from "@/lib/places";
 import type { Tiny } from "./live/tiny";
+import type { TorchLight } from "./torch";
 import type { Outfit, WardrobeButton } from "./wardrobe";
 
 /** What the rest of the page shows about him. */
@@ -23,16 +24,18 @@ const asleep: Snapshot = { job: null, worn: null, announcement: "" };
  * and the rest is skipped.
  */
 class Companion {
-  /** The front card of the deck, now or when you last left it. He arrives there with it. */
-  topCard: PieceId = pieces[0].slug;
+  /** What the torch is on, or was when you last left it. He takes that to the gallery. */
+  lit: PieceId = pieces[0].slug;
   private tiny?: Tiny;
   private place?: Place;
+  private light: TorchLight | null = null;
   private snapshot = asleep;
   private readonly listeners = new Set<() => void>();
 
   wakeUp(tiny: Tiny) {
     this.tiny = tiny;
-    if (this.place) tiny.arrive(this.place, this.topCard);
+    tiny.shine(this.light);
+    if (this.place) tiny.arrive(this.place, this.lit);
   }
   sleep() {
     this.tiny = undefined;
@@ -40,15 +43,20 @@ class Companion {
 
   arrive(place: Place) {
     this.place = place;
-    if (this.tiny) this.tiny.arrive(place, this.topCard);
+    if (this.tiny) this.tiny.arrive(place, this.lit);
     else this.publish({ job: null });
   }
-  /** What is on his head, so that the deck can start with it. */
+  /** What is on his head, so that the torch can start there. */
   get carrying() {
     return this.tiny?.load ?? "";
   }
   point(id: string) {
     this.tiny?.point(id);
+  }
+  /** He points the torch, or puts it away. */
+  shine(light: TorchLight | null) {
+    this.light = light;
+    this.tiny?.shine(light);
   }
   pointToJob(job: JobId) {
     if (this.tiny) this.tiny.point(job);

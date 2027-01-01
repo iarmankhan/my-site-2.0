@@ -11,6 +11,8 @@ const gaps: Record<Cue["name"], number> = {
   open: 0.2,
   back: 0.2,
   card: 0.05,
+  torch: 0.3,
+  lit: 0.11,
   clothes: 0.16,
   shuffle: 0.35,
   poke: 0.12,

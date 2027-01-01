@@ -63,12 +63,16 @@
   font-size: 23px;
 }
 
+:root:has([data-mode="torch"]) {
+  --night-rim: #bb9b8a;
+}
+
 /* Sleeves: a wide dark line under a narrower one in the cloth. */
 .edge {
   stroke: #292739;
   stroke-width: calc((var(--w, 18) + 4.8) * 1px);
 }
-.dark .edge.rim {
+:is(.dark, :root:has([data-mode="torch"])) .edge.rim {
   stroke: var(--night-rim);
   stroke-width: calc((var(--w, 18) + 3) * 1px);
 }
@@ -233,24 +237,30 @@
   pointer-events: none !important;
 }
 
-/* At night his dark clothes and hair get a light rim, and the ground darkens. */
-.dark [data-rig="hat"] [fill="url(#tiny-locks)"]:not([stroke="none"]),
-.dark
+/* At night, and in the dark room of the work, his dark clothes and hair get a light rim and the ground darkens. */
+:is(.dark, :root:has([data-mode="torch"]))
+  [data-rig="hat"]
+  [fill="url(#tiny-locks)"]:not([stroke="none"]),
+:is(.dark, :root:has([data-mode="torch"]))
   #picture
   :is([fill="url(#tiny-cotton)"], [fill="#2e4a46"], [fill="#575a71"]) {
   stroke: var(--night-rim);
   stroke-width: 1.45;
 }
-.dark :is([data-rig="phones"], #wardrobe) [fill="#292739"] {
+:is(.dark, :root:has([data-mode="torch"]))
+  :is([data-rig="phones"], #wardrobe)
+  [fill="#292739"] {
   stroke: var(--night-rim);
 }
-.dark #picture [stroke="#7b5a45"],
-.dark :is([data-rig="env"], [data-rig="cargo"]) [stroke="#292739"] {
+:is(.dark, :root:has([data-mode="torch"])) #picture [stroke="#7b5a45"],
+:is(.dark, :root:has([data-mode="torch"]))
+  :is([data-rig="env"], [data-rig="cargo"])
+  [stroke="#292739"] {
   stroke: var(--night-rim);
 }
-.dark #picture [fill="#e4edd8"] {
+:is(.dark, :root:has([data-mode="torch"])) #picture [fill="#e4edd8"] {
   fill: #314c43;
 }
-.dark #picture [fill="#d4edf4"] {
+:is(.dark, :root:has([data-mode="torch"])) #picture [fill="#d4edf4"] {
   fill: #2c495b;
 }

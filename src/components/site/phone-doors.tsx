@@ -30,7 +30,7 @@ function wayBack(place: Place, past: boolean) {
       return "All writing";
     case "home":
     case "gallery":
-    case "deck":
+    case "torch":
     case "writing":
     case "experience":
     case "contact":

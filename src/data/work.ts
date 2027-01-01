@@ -29,7 +29,7 @@ interface PieceText<Id> {
   facts: Fact[];
 }
 
-/** One piece in the gallery, on the deck and up close. */
+/** One piece in the gallery, on the dark wall and up close. */
 export type Piece =
   | ({ kind: "toy"; url: string } & PieceText<ToyId>)
   | ({ kind: "study" } & PieceText<CaseStudyId>)

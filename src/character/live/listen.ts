@@ -92,7 +92,7 @@ function followItems(tiny: Tiny, signal: AbortSignal) {
   const passive = { signal, passive: true };
   const itemAt = ({ target }: Event) =>
     closest(target, "[data-item]")?.dataset.item;
-  // The deck and the close-up decide for themselves which piece is meant.
+  // The torch and the close-up decide for themselves which piece is meant.
   const points = () => !isWorkView(tiny.place) || tiny.place.page === "gallery";
   tiny.view.addEventListener(
     "pointerover",

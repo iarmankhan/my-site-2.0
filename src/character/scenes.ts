@@ -19,7 +19,7 @@ interface Scene {
   beat?: boolean;
 }
 
-const scenes: Record<Room | "essay" | "missing", Scene> = {
+const scenes: Record<Room | "torch" | "essay" | "missing", Scene> = {
   home: {
     own: outfit(0, 0, 0, 0),
     stance: "wave",
@@ -34,6 +34,13 @@ const scenes: Record<Room | "essay" | "missing", Scene> = {
     tilt: -4,
     setting: "music",
     beat: true,
+  },
+  torch: {
+    own: outfit(1, 3, 3, 1),
+    stance: "torch",
+    mood: "calm",
+    tilt: -2,
+    setting: "plain",
   },
   writing: {
     own: outfit(0, 1, 2, 2),
@@ -73,7 +80,11 @@ const scenes: Record<Room | "essay" | "missing", Scene> = {
 };
 
 export function sceneOf(place: Place): Scene {
-  if (place.page === "essay" || place.page === "missing")
+  if (
+    place.page === "torch" ||
+    place.page === "essay" ||
+    place.page === "missing"
+  )
     return scenes[place.page];
   return scenes[roomOf(place)];
 }

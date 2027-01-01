@@ -6,7 +6,7 @@ import { useWhereabouts } from "@/components/site/place";
 import { collectionPath } from "@/lib/places";
 import { useNarrow } from "@/lib/use-media";
 
-/** Back to the deck or the gallery, whichever you last used. */
+/** Back to the dark wall or the gallery, whichever you last used. */
 export function AllWork() {
   const { collection } = useWhereabouts();
   const narrow = useNarrow();

@@ -11,14 +11,17 @@ interface Props {
   onPause: (paused: boolean) => void;
 }
 
-const names: Record<Collection, string> = { gallery: "Gallery", deck: "Deck" };
+const names: Record<Collection, string> = {
+  gallery: "Gallery",
+  torch: "Torch",
+};
 
 export function ViewSwitch({ current, paused, onPause }: Props) {
   const narrow = useNarrow();
   const still = useReducedMotion();
   return (
     <p className="switch">
-      {(["deck", "gallery"] as const).map((view) => (
+      {(["torch", "gallery"] as const).map((view) => (
         <Link
           key={view}
           href={collectionPath(view, narrow)}
@@ -34,8 +37,8 @@ export function ViewSwitch({ current, paused, onPause }: Props) {
         type="button"
         className="knob-button"
         aria-label={
-          current === "deck"
-            ? "Pause the clips and the deck"
+          current === "torch"
+            ? "Pause the clips and the torch"
             : "Pause the clips"
         }
         aria-pressed={paused}

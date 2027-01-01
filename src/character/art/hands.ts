@@ -5,9 +5,11 @@ import {
   line,
   paper,
   path,
+  red,
   shade,
   skin,
   wash,
+  yellow,
 } from "./draw";
 
 /* Hands. Wrist at 0,0 and fingers up, drawn as his left hand; the other side is the same art mirrored.
@@ -59,9 +61,18 @@ export type HandName =
   | "chin"
   | "chai"
   | "grip"
+  | "torch"
   | "palm"
   | "stub"
   | "none";
+
+/** Straight through his fist, with the glass at TORCH_GLASS. */
+const torch =
+  path("M-7 8L-7-27H7L7 8Q0 11-7 8Z", red) +
+  path("M-7-27L-14-44H14L7-27Z", yellow) +
+  path("M-14-44Q0-51 14-44Q0-38-14-44Z", "#fffcf2", 'stroke-width="2"');
+/** How far the glass is from his wrist. */
+export const TORCH_GLASS = 45;
 
 export const hands: Record<HandName, () => string> = {
   rest: () =>
@@ -124,6 +135,7 @@ export const hands: Record<HandName, () => string> = {
       ["M-7.6-9L-8.2-20", 5.8],
     ]) +
     wash("M-9 -4H9V-12H-9.4Z", skin),
+  torch: () => torch + hands.grip(),
   palm: () => flesh([["M0-7L-4-14", 13]]), // The part behind a book.
   stub: () => flesh([["M0-6L0-19", 12.5]]),
   none: () => "",

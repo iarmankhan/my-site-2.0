@@ -41,6 +41,7 @@ import {
   type Part,
   type WardrobeButton,
 } from "../wardrobe";
+import type { TorchLight } from "../torch";
 import { sound } from "@/lib/sound/sound";
 import { LiveArms } from "./arms";
 import { Cargo } from "./cargo";
@@ -90,6 +91,8 @@ export class Tiny {
   /** Left alone at home he has a chai, then nods off. */
   idle: "no" | "tea" | "asleep" = "no";
   job: JobId = latestJob;
+  /** What his torch is on. */
+  light: TorchLight | null = null;
 
   readonly picture: SVGSVGElement;
   readonly view: HTMLElement;
@@ -236,7 +239,9 @@ export class Tiny {
     if (this.preview) return peekMood[this.preview];
     if (this.place.page === "essay" && this.finished) return "smile";
     const item =
-      this.active || (this.place.page === "story" ? this.place.study : "");
+      this.light?.piece ||
+      this.active ||
+      (this.place.page === "story" ? this.place.study : "");
     return moodFor(this.place, this.job, item);
   }
 
@@ -321,6 +326,31 @@ export class Tiny {
     );
   }
 
+  /** With the torch his left arm goes wherever the light is by the time he gets there. */
+  private async takePose(stance: Stance, ms: number) {
+    const pose = stances[stance];
+    const { light } = this;
+    const aims = stance === "torch" && light;
+    const arrived = await this.arms.move(
+      aims ? [pose[0], light.arm] : pose,
+      ms,
+    );
+    if (arrived && aims) this.aim();
+  }
+
+  private aim() {
+    if (this.light && this.stance === "torch") this.arms.aim(this.light.arm);
+  }
+
+  /** The torch has moved, or you left it behind. */
+  shine(light: TorchLight | null) {
+    const before = this.light?.piece;
+    this.light = light;
+    this.aim();
+    this.gaze.wake();
+    if (light && light.piece !== before) this.settle(120);
+  }
+
   private pose(stance: Stance, ms: number) {
     this.strike = stance;
     this.paint({ quiet: true });
@@ -336,12 +366,12 @@ export class Tiny {
 
   /* Going places. */
 
-  /** `topCard` is the front card of the deck, in case that is where he goes. */
-  arrive(place: Place, topCard: PieceId) {
+  /** `lit` is what the torch is on, in case he takes that to the gallery. */
+  arrive(place: Place, lit: PieceId) {
     const before = this.place;
     const moved = JSON.stringify(place) !== JSON.stringify(before);
     if (moved && isWorkView(before) && isWorkView(place))
-      return this.turnTo(place, before);
+      return this.turnTo(place, before, lit);
 
     this.timers.clear(
       "flash",
@@ -364,9 +394,10 @@ export class Tiny {
     this.gaze.rest();
     this.paint();
     this.paintRoom();
-    const deckCard = place.page === "deck" ? topCard : undefined;
-    const from = before.page === "story" ? before.study : deckCard;
-    const load = loadFor(place, from);
+    const load = loadFor(
+      place,
+      before.page === "story" ? before.study : undefined,
+    );
     if (load !== this.cargo.load) this.cargo.carry(load);
     else if (load === "books") this.cargo.redraw();
     if (place.page === "gallery") this.highlight(load);
@@ -387,8 +418,8 @@ export class Tiny {
     this.changed("arrival");
   }
 
-  /** Between the gallery, the deck and one piece up close he stays put and only swaps what he carries. */
-  private turnTo(place: Place, before: Place) {
+  /** Between the gallery, the dark wall and one piece up close he stays put and only swaps what he carries. */
+  private turnTo(place: Place, before: Place, lit: PieceId) {
     this.timers.clear("strike");
     this.strike = "";
     this.place = place;
@@ -399,9 +430,11 @@ export class Tiny {
         ? place.piece
         : before.page === "look"
           ? before.piece
-          : this.cargo.load;
-    this.point(piece || "spit-it-out");
+          : lit;
+    if (place.page === "torch") this.cargo.carry("");
+    else this.point(piece);
     this.paint({ quiet: true });
+    this.paintRoom();
     this.changed("arrival");
   }
 
@@ -500,7 +533,7 @@ export class Tiny {
       rig.swap("lap", clothes.lap, cut);
       rig.swap("laptop", clothes.laptop, cut);
       rig.swap("over", clothes.over, true);
-      if (cut || turned) void this.arms.move(stances[stance], cut ? 0 : 480);
+      if (cut || turned) void this.takePose(stance, cut ? 0 : 480);
       else this.arms.redraw();
     };
     this.timers.clear("dress");
@@ -726,6 +759,8 @@ export class Tiny {
     }
     if (
       this.media.still.matches ||
+      // Somebody has to hold the torch.
+      page === "torch" ||
       page === "essay" ||
       page === "story" ||
       page === "lesson"
@@ -766,7 +801,7 @@ export class Tiny {
   motionChanged() {
     if (this.media.still.matches) {
       this.timers.clear("fidget");
-      void this.arms.move(stances[this.stance], 0);
+      void this.takePose(this.stance, 0);
       for (const animation of this.picture.getAnimations({ subtree: true }))
         if (Number.isFinite(animation.effect?.getComputedTiming().endTime))
           animation.finish();

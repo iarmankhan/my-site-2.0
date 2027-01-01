@@ -3,7 +3,7 @@ import { getPiece, type PieceId } from "@/data/work";
 
 /** Where a URL puts you, and him. */
 export type Place =
-  | { page: "home" | "gallery" | "deck" | "lessons" }
+  | { page: "home" | "gallery" | "torch" | "lessons" }
   | { page: "writing" | "experience" | "contact" | "missing" }
   | { page: "look"; piece: PieceId }
   | { page: "story"; study: CaseStudyId }
@@ -43,7 +43,7 @@ export function parsePlace(pathname: string, library: Library): Place {
     case "":
       return { page: "home" };
     case "projects": {
-      if (!slug) return { page: "deck" };
+      if (!slug) return { page: "torch" };
       if (slug === "gallery") return { page: "gallery" };
       const piece = getPiece(slug);
       return piece ? { page: "look", piece: piece.slug } : missing;
@@ -75,7 +75,7 @@ export function roomOf(place: Place): Room {
     case "missing":
       return "home";
     case "gallery":
-    case "deck":
+    case "torch":
     case "look":
     case "story":
     case "lessons":
@@ -97,18 +97,18 @@ export function roomOf(place: Place): Room {
 
 /** The three views of the work, which morph into each other. */
 export const isWorkView = (place: Place) =>
-  place.page === "gallery" || place.page === "deck" || place.page === "look";
+  place.page === "gallery" || place.page === "torch" || place.page === "look";
 
 /** One of the five menu pages itself, not something inside it. */
 export const isRoomDoor = (place: Place) =>
-  place.page === "deck" || (rooms as readonly string[]).includes(place.page);
+  place.page === "torch" || (rooms as readonly string[]).includes(place.page);
 
 /** Phones show a menu page as one word and him until it is opened with ?open. */
 export const OPEN_PARAM = "open";
 export const openPath = (room: Room) => `${roomPaths[room]}?${OPEN_PARAM}`;
 
 /** The view of all the work you last used, for the way back from something in it. */
-export type Collection = "gallery" | "deck";
+export type Collection = "gallery" | "torch";
 /** Whether this is a phone, and whether its room is open. */
 interface Doors {
   narrow: boolean;
@@ -139,7 +139,7 @@ export function pathUp(
       return "/lessons";
     case "essay":
       return list("writing");
-    case "deck":
+    case "torch":
     case "writing":
     case "experience":
     case "contact":

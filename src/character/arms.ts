@@ -56,6 +56,8 @@ export const stances = {
     arm(281, 275, 200, 258, -84, "grip", { front: true }),
   ],
   pockets: both(arm(283, 262, 259, 288, 192, "stub", { front: true })),
+  /** Where the light is decides the rest: see torch.ts. */
+  torch: [down, arm(291, 238, 321, 203, 12, "torch")],
   typing: both(arm(287, 277, 262, 292, -100, "none")),
   sit: both(
     arm(288, 264, 269, 283, -140, "grip", { front: true, still: true }),

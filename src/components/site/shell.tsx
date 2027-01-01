@@ -34,8 +34,8 @@ function layoutOf(place: Place) {
     case "gallery":
     case "lessons":
       return { view: "work", mode: "grid" };
-    case "deck":
-      return { view: "work", mode: "deck" };
+    case "torch":
+      return { view: "work", mode: "torch" };
     case "look":
       return { view: "work", mode: "look" };
     case "lesson":
@@ -75,7 +75,7 @@ export function Shell({
   );
   const [shown, setShown] = useState(next);
   const [entrance, setEntrance] = useState<"none" | "page">("none");
-  const [collection, setCollection] = useState<Collection>("deck");
+  const [collection, setCollection] = useState<Collection>("torch");
 
   // Everything but the three views of the work changes together with the page.
   const morphs = shown !== next && isWorkView(shown) && isWorkView(next);
@@ -85,7 +85,7 @@ export function Shell({
   }
   const place = morphs ? shown : next;
   if (
-    (place.page === "gallery" || place.page === "deck") &&
+    (place.page === "gallery" || place.page === "torch") &&
     place.page !== collection
   )
     setCollection(place.page);

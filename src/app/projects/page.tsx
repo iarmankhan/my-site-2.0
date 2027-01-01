@@ -8,6 +8,6 @@ export const metadata = pageMetadata({
 });
 
 /** Drawn by the layout. */
-export default function DeckPage() {
+export default function TorchPage() {
   return null;
 }

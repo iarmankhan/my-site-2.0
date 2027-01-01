@@ -90,7 +90,6 @@ export function loadFor(place: Place, from?: ThingId): Load {
     case "story":
       return place.study;
     case "gallery":
-    case "deck":
       return from ?? "spit-it-out";
     case "lessons":
     case "lesson":
@@ -99,6 +98,8 @@ export function loadFor(place: Place, from?: ThingId): Load {
     case "essay":
       return "books";
     case "home":
+    // His hands are full, and the light is the thing to look at.
+    case "torch":
     case "experience":
     case "contact":
     case "missing":
@@ -127,7 +128,6 @@ export function moodFor(place: Place, job: JobId, active: string): Mood {
 }
 
 export function stanceFor(place: Place, job: JobId): Stance {
-  if (place.page === "deck") return "raised";
   if (place.page === "experience") return jobLooks[job].stance;
   return sceneOf(place).stance;
 }
@@ -214,7 +214,7 @@ const ruler =
 export const drawRoom = ({ place, job }: Look) => ({
   env:
     environment(sceneOf(place).setting) +
-    (roomOf(place) === "work" ? mug : "") +
+    (roomOf(place) === "work" && place.page !== "torch" ? mug : "") +
     (place.page === "experience" ? heightMarks(job) : ""),
   measure: place.page === "experience" ? ruler : "",
 });

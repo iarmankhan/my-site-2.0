@@ -87,7 +87,8 @@ export class Hanging {
   private shown = "";
   private wanted = "";
   private lastScroll = 0;
-  private wasOpen = false;
+  /** He was hanging here before this page. */
+  private wasHere = false;
 
   private frame = 0;
   private lastFrame = 0;
@@ -122,6 +123,10 @@ export class Hanging {
   }
   private get live() {
     return this.media.narrow.matches && this.open;
+  }
+  /** He has climbed down to hold the torch, so only the curtain is left: see torch.css. */
+  private get down() {
+    return this.tiny.place.page === "torch";
   }
   /** The curtain scrolls off with the page. */
   private get away() {
@@ -188,7 +193,7 @@ export class Hanging {
     const { open } = this;
     const { page } = this.tiny.place;
     if (open) {
-      if (this.wasOpen) {
+      if (this.wasHere) {
         this.bob.v += 60;
         this.swing.v -= 22;
       } else {
@@ -205,7 +210,7 @@ export class Hanging {
       // He lets go with one hand to say hi.
       this.waveUntil = page === "contact" ? this.clock + 3 : 0;
     }
-    this.wasOpen = open;
+    this.wasHere = open && !this.down;
     this.run();
   }
 
@@ -302,7 +307,7 @@ export class Hanging {
     this.lastScroll = window.scrollY;
     this.hoist.to = this.lastScroll > 24 ? HOIST : 0;
     if (this.away) return this.pause();
-    if (this.still) return this.settle();
+    if (this.still || this.down) return this.settle();
     if (!this.frame) this.run();
     // Hold on!
     if (Math.abs(moved) > 150 && this.clock - this.arrivedAt > 1)
@@ -324,7 +329,7 @@ export class Hanging {
     this.pause();
     if (!this.live || document.hidden || this.away) return;
     this.width = window.innerWidth;
-    if (this.still) return this.settle();
+    if (this.still || this.down) return this.settle();
     this.lastFrame = performance.now();
     this.awakeUntil = this.lastFrame + 3000;
     this.frame = requestAnimationFrame(this.tick);
@@ -482,7 +487,7 @@ export class Hanging {
       this.width,
       HEM,
       Math.min(0, this.drop.x * 0.4),
-      [left, right],
+      this.down ? [] : [left, right],
     );
     part.fx.setAttribute(
       "transform",

@@ -37,6 +37,20 @@ const roomBars: Record<Room, Bar> = {
   contact: "A5",
 };
 
+/** Up and down the scale again, so that neighbours on the wall are neighbours here. */
+const litBars: readonly Bar[] = [
+  "C4",
+  "D4",
+  "E4",
+  "G4",
+  "A4",
+  "C5",
+  "A4",
+  "G4",
+  "E4",
+  "D4",
+];
+
 const around = (value: number, by: number) =>
   value * (1 + (Math.random() * 2 - 1) * by);
 
@@ -120,8 +134,12 @@ export type Cue =
   | { name: "hover" | "room"; room: Room }
   /** Something opens up, or you go back out of it. */
   | { name: "open" | "back" }
-  /** A card of the deck passes the front. */
+  /** The next piece up close. */
   | { name: "card" }
+  /** The torch goes on. */
+  | { name: "torch" }
+  /** It finds a picture. Each has a note of its own. */
+  | { name: "lit"; picture: number }
   | { name: "clothes" | "shuffle" }
   /** How many times in a row. */
   | { name: "poke"; times: number }
@@ -153,6 +171,16 @@ export function perform(desk: Desk, cue: Cue) {
       // The corner of a card slipping off a thumb.
       paper(desk, around(2900, 0.12), { level: 0.2, ring: 0.028 }, 1500);
       return tone(desk, around(430, 0.07), { level: 0.07, ring: 0.045 }, 300);
+    case "torch":
+      // A slide switch: a scrape, then the contact.
+      paper(desk, 1500, { level: 0.09, ring: 0.03 }, 2300);
+      paper(desk, 3100, { after: 0.035, level: 0.16, ring: 0.016 });
+      return tone(desk, 520, { after: 0.035, level: 0.05, ring: 0.04 }, 340);
+    case "lit":
+      return tap(desk, litBars[cue.picture % litBars.length], {
+        level: 0.04,
+        ring: 0.22,
+      });
     case "clothes":
       paper(desk, 900, { level: 0.2, ring: 0.15 }, 2400, 0.06);
       paper(desk, 2300, { after: 0.1, level: 0.15, ring: 0.13 }, 800, 0.04);

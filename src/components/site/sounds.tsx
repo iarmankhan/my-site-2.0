@@ -77,8 +77,8 @@ export function Sounds() {
       "click",
       (event) => {
         const link = linkAt(event.target);
-        // The deck knows whether a click on a card opens it.
-        if (!link || link.matches(".card") || link.target) return;
+        // The torch knows whether a click on a picture opens it or only lights it.
+        if (!link || link.matches(".frame") || link.target) return;
         if (event.metaKey || event.ctrlKey || event.shiftKey) return;
         const { origin, hash } = new URL(link.href);
         if (origin !== window.location.origin || hash) return;

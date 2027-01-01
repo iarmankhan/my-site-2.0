@@ -33,7 +33,7 @@ const nextConfig: NextConfig = {
         destination: `${canonicalOrigin}/:path*`,
         permanent: true,
       })),
-      // The deck became the Work page itself. `open` is for phones, which would show its door.
+      // The deck of cards used to live here. `open` is for phones, which would show its door.
       {
         source: "/projects/deck",
         destination: "/projects?open",

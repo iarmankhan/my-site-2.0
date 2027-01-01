@@ -1,4 +1,4 @@
-/* The work: a gallery, a deck and one piece at a time. */
+/* The work: a gallery and one piece at a time. The dark wall is in torch.css. */
 .art {
   display: block;
   position: relative;
@@ -137,105 +137,7 @@
   scale: -1 1;
 }
 
-/* Cards are paper, also at night. */
-.deck {
-  --rim: clamp(20px, 5vw, 110px);
-  /* Wide enough that the sides, which come in as they recede, still go down behind the floor. */
-  --radius: max(
-    min(1240px, 58vw),
-    calc((100svh - var(--floor) - 20px - var(--card) * 0.42) * 1.22)
-  );
-  /* You look at the wheel from this far, at a point above its middle. The front card is on the screen itself. */
-  --eye: calc(var(--radius) * 1.45);
-  perspective: var(--eye);
-  perspective-origin: var(--cx, 50%)
-    calc(var(--top, 0px) + var(--card) * 0.42 + var(--radius) * 0.6);
-  isolation: isolate;
-  touch-action: pan-y;
-  cursor: grab;
-}
-/* Cards go out of focus where they leave the page, and only there. */
-.haze {
-  position: absolute;
-  z-index: 101;
-  inset: 0;
-  pointer-events: none;
-  background: color-mix(in srgb, var(--bg) 62%, transparent);
-  -webkit-backdrop-filter: blur(9px);
-  backdrop-filter: blur(9px);
-  mask: linear-gradient(var(--to), transparent, rgb(0 0 0/0.45) 45%, #000);
-}
-.haze.left {
-  --to: to left;
-  right: auto;
-  width: var(--rim);
-}
-.haze.right {
-  --to: to right;
-  left: auto;
-  width: var(--rim);
-}
-.haze.floor {
-  --to: to bottom;
-  top: auto;
-  height: clamp(48px, 15vh, 180px);
-}
-.deck.held {
-  cursor: grabbing;
-}
-.deck.held .card {
-  pointer-events: none;
-}
-.card {
-  position: absolute;
-  left: var(--cx, 50%);
-  top: var(--top, 0px);
-  width: var(--card);
-  margin-left: calc(var(--card) / -2);
-  padding: 8px 8px 0;
-  border-radius: var(--round-card);
-  background: #fffdf7;
-  color: #30251f;
-  box-shadow:
-    0 0 0 1px rgb(48 37 31/0.14),
-    0 10px 26px -12px rgb(48 37 31/0.4);
-  will-change: transform;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-}
-/* The paper, over the cards further down. */
-.fog {
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  background: var(--bg);
-  will-change: opacity;
-  pointer-events: none;
-}
-.card:hover {
-  color: #30251f;
-}
-.dark .card {
-  background: #eadfcb;
-}
-.card b {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  font: 400 var(--text-list) / 1.2 var(--font-serif);
-  padding: 12px 8px 16px;
-}
-.card i {
-  flex: none;
-  font: 400 var(--text-small) / 1.2 var(--font-sans);
-  color: #6e584a;
-}
 @media (min-width: 720px) {
-  .deckline {
-    display: none;
-  }
   #view[data-view="work"],
   #view[data-view="work"] ~ :is(#stage, #floor) {
     --col: 264px;
@@ -293,30 +195,6 @@
   .close-up .art {
     border-radius: var(--round-card);
   }
-
-  #view[data-mode="deck"] {
-    --cx: calc(50vw + min(170px, 11vw));
-    --card: min(
-      max(460px, min(38svh, 30vw)),
-      calc((100svh - var(--floor) - 320px) * 1.02)
-    );
-    height: 100svh;
-    overflow: clip;
-  }
-  .deck {
-    position: fixed;
-    --top: clamp(20px, 4.5vh, 44px);
-    inset: 0 0 var(--floor);
-    z-index: 0;
-  }
-  [data-mode="deck"] ~ #stage {
-    left: calc(50vw + min(170px, 11vw) - 160px);
-    width: 320px;
-    height: min(340px, calc(100svh - var(--floor) - 320px));
-  }
-  [data-mode="deck"] ~ #floor::before {
-    display: none;
-  }
 }
 @media (min-width: 720px) and (max-width: 1080px) {
   #view[data-view="work"],
@@ -338,65 +216,7 @@
     gap: 8px;
   }
 }
-@media (min-width: 720px) and (max-width: 1180px) and (min-height: 761px) {
-  #view[data-mode="deck"] {
-    --cx: 50vw;
-    --card: min(400px, calc((100svh - var(--floor) - 425px) * 1.02));
-    padding-top: 28px;
-  }
-  [data-mode="deck"] .intro {
-    grid-column: 1/-1;
-    top: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  [data-mode="deck"] .intro .sum {
-    display: none;
-  }
-  [data-mode="deck"] .switch {
-    margin-top: 0;
-  }
-  /* Here the sides leave at the edges of the page instead. */
-  .deck {
-    --top: 112px;
-    --radius: 118vw;
-  }
-  [data-mode="deck"] ~ #stage {
-    left: calc(50vw - 160px);
-    width: 320px;
-    height: min(310px, calc(100svh - var(--floor) - 390px));
-  }
-}
-/* Too low for him under the cards: he stands under the title and they get the full height beside him. */
-@media (min-width: 720px) and (max-width: 1180px) and (max-height: 760px),
-  (min-width: 720px) and (max-height: 620px) {
-  #view[data-mode="deck"] {
-    --cx: 50%;
-    --card: min(400px, calc((100svh - var(--floor) - 100px) * 4 / 3));
-    padding-top: 28px;
-  }
-  [data-mode="deck"] .intro {
-    top: 28px;
-  }
-  [data-mode="deck"] .intro .sum {
-    display: none;
-  }
-  [data-mode="deck"] .switch {
-    margin-top: 6px;
-  }
-  .deck {
-    left: calc(var(--edge) + var(--col) + 8px);
-    --top: 16px;
-    mask: linear-gradient(90deg, transparent, #000 36px);
-  }
-  [data-mode="deck"] ~ #stage {
-    left: calc(var(--edge) - 20px);
-    width: calc(var(--col) + 20px);
-    height: min(300px, calc(100svh - var(--floor) - 136px));
-  }
-}
-/* A phone on its side: the same for the gallery. Up close he stands behind the picture. */
+/* A phone on its side. In the gallery he stands under the title, and up close behind the picture. */
 @media (min-width: 720px) and (max-height: 500px) {
   :root:has([data-mode="grid"]):not(:has(.back)) {
     --title: 28px;
@@ -457,7 +277,7 @@
   [data-room="open"] .sum.hint {
     display: none;
   }
-  [data-room="open"] :is([data-mode="grid"], [data-mode="deck"]) .intro {
+  [data-room="open"] :is([data-mode="grid"], [data-mode="torch"]) .intro {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -484,39 +304,8 @@
     flex-direction: column;
     gap: 12px;
   }
-  .sum:not(.deckline) {
+  .sum {
     font-size: var(--text-body);
-  }
-  .deckline {
-    text-align: center;
-    margin: 0 auto;
-    max-width: min(16em, 100vw - 124px);
-    min-height: 6em;
-    position: relative;
-  }
-  #view[data-mode="deck"] {
-    --card: min(76vw, 320px, max(220px, calc((100svh - 330px) * 1.2)));
-    padding-bottom: 12px;
-  }
-  .deck {
-    --radius: 136vw;
-    --rim: 26px;
-    position: relative;
-    margin: 26px -22px 0;
-    height: calc(var(--card) * 0.75 + 130px);
-    overflow-x: clip;
-  }
-  /* The cards pass the words on both sides and go on past the end of the page. */
-  [data-room="open"] #view[data-mode="deck"] {
-    flex: 1 0 auto;
-    overflow-y: clip;
-    padding-bottom: 12px;
-  }
-  .haze {
-    bottom: -100vh;
-  }
-  .haze.floor {
-    display: none;
   }
 }
 
@@ -524,23 +313,10 @@
   .switch a {
     padding: 0 4px;
   }
-  /* So that the longest line still fits under the deck. */
-  #view[data-mode="deck"] {
-    --card: 212px;
-  }
-  .deck {
-    margin-top: 16px;
-  }
 }
 /* On its side there is no height to spare for the way back either. */
 @media (max-width: 719px) and (max-height: 480px) {
-  #view[data-mode="deck"] h1 {
-    font-size: var(--text-long);
-  }
-  .deck {
-    margin-top: 12px;
-  }
-  :is([data-mode="deck"], [data-mode="lesson"]) ~ #shut {
+  [data-mode="lesson"] ~ #shut {
     position: relative;
   }
 }

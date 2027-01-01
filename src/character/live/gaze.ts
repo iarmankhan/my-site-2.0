@@ -9,7 +9,7 @@ const AWAKE_MS = 900;
 const UP: Point = { x: 0, y: -1 };
 
 /**
- * Where his eyes point: something that just landed on his head, else your
+ * Where his eyes point: the light of his torch, else something that just landed on his head, else your
  * pointer or last touch, else whatever suits the page.
  */
 export class Gaze {
@@ -40,6 +40,7 @@ export class Gaze {
   }
 
   private get goal(): Goal {
+    if (this.tiny.light) return { at: this.tiny.light.at };
     if (this.lookingUp) return { toward: UP };
     if (this.wandering) return { toward: this.wandering };
     if (this.pointer && this.follows) return { at: this.pointer };

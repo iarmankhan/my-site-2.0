@@ -32,6 +32,8 @@ export class LiveArms {
   private readonly sides: [Side, Side];
   /** Counts up with every move, so an older one knows it has been replaced. */
   private run = 0;
+  /** On his way to a pose. */
+  private moving = false;
 
   constructor(
     rig: Rig,
@@ -62,6 +64,7 @@ export class LiveArms {
 
   stop() {
     this.run++;
+    this.moving = false;
   }
 
   private draw(i: number, a: Arm) {
@@ -99,11 +102,17 @@ export class LiveArms {
     }
   }
 
+  /** His left arm follows something at once, unless it is still on its way up. */
+  aim(a: Arm) {
+    if (!this.moving) this.draw(1, a);
+  }
+
   /** Resolves false if something else took over his arms on the way. */
   move(to: Arms, ms = 460): Promise<boolean> {
     const run = ++this.run;
     const from = this.sides.map((side) => side.now);
     if (!this.animated() || !ms) {
+      this.moving = false;
       to.forEach((a, i) => this.draw(i, a));
       return Promise.resolve(true);
     }
@@ -139,6 +148,7 @@ export class LiveArms {
   }
 
   private play(run: number, ms: number, frame: (t: number) => void) {
+    this.moving = true;
     return new Promise<boolean>((done) => {
       let start: number | undefined;
       const tick = (at: number) => {
@@ -147,7 +157,10 @@ export class LiveArms {
         const t = Math.min(1, (at - start) / ms);
         frame(t);
         if (t < 1) requestAnimationFrame(tick);
-        else done(true);
+        else {
+          this.moving = false;
+          done(true);
+        }
       };
       requestAnimationFrame(tick);
     });

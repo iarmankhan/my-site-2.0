@@ -18,7 +18,7 @@ import { playWay } from "./sounds";
 
 /** A page inside a list, and the list it goes back to. */
 const isChildOf = (child: Place, parent: Place) =>
-  ((parent.page === "deck" || parent.page === "gallery") &&
+  ((parent.page === "torch" || parent.page === "gallery") &&
     (child.page === "look" || child.page === "story")) ||
   (parent.page === "writing" && child.page === "essay") ||
   (parent.page === "lessons" && child.page === "lesson");
@@ -36,7 +36,7 @@ function focusAfter(before: Place, place: Place, restored: boolean) {
   const back =
     restored && before.page === "look" && isChildOf(before, place)
       ? document.querySelector<HTMLElement>(
-          `.card[data-item="${before.piece}"], [data-item="${before.piece}"] .tile`,
+          `.frame[data-item="${before.piece}"], [data-item="${before.piece}"] .tile`,
         )
       : null;
   const target =

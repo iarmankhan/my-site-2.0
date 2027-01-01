@@ -4,20 +4,21 @@ import { useEffect, useState } from "react";
 import { useWhereabouts } from "@/components/site/place";
 import { CloseUp } from "./close-up";
 import { loadPosters } from "./clips";
-import { Deck } from "./deck";
 import { Gallery } from "./gallery";
+import { Torch } from "./torch";
 import { ViewSwitch } from "./view-switch";
 
 /** Kept while you visit other pages. */
 let lastPaused = false;
 
 /**
- * One list of pieces, seen three ways: the deck, the gallery, or one piece up
+ * One list of pieces, seen three ways: on a dark wall with a torch, in a gallery, or one piece up
  * close. The routes under /projects share this, so the pieces can travel from
  * one view to the next.
  */
 export function WorkRoom() {
   const { place } = useWhereabouts();
+  const [entry] = useState(place);
   const [paused, setPaused] = useState(() => lastPaused);
 
   useEffect(() => {
@@ -32,14 +33,17 @@ export function WorkRoom() {
 
   switch (place.page) {
     case "gallery":
-    case "deck": {
-      const View = place.page === "deck" ? Deck : Gallery;
       return (
-        <View play={!paused}>
-          <ViewSwitch current={place.page} paused={paused} onPause={pause} />
-        </View>
+        <Gallery play={!paused}>
+          <ViewSwitch current="gallery" paused={paused} onPause={pause} />
+        </Gallery>
       );
-    }
+    case "torch":
+      return (
+        <Torch play={!paused} burning={place !== entry}>
+          <ViewSwitch current="torch" paused={paused} onPause={pause} />
+        </Torch>
+      );
     case "look":
       return <CloseUp slug={place.piece} play={!paused} />;
     default:

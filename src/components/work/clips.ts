@@ -47,7 +47,7 @@ export function loadClip(slug: string) {
 }
 
 let postersLoaded = false;
-/** The deck shows them all at once. */
+/** The torch can light any of them. */
 export function loadPosters() {
   if (postersLoaded) return;
   postersLoaded = true;

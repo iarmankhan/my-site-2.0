@@ -39,6 +39,18 @@
   z-index: 4;
 }
 
+/* The torch opens a picture, and closes it again. The page that shows through the light lies on top. */
+[data-torch] {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
+[data-torch="closes"]::view-transition-old(root) {
+  z-index: 1;
+}
+
 /* The light changes: see lib/nightfall.ts. */
 [data-light="spreading"] {
   &::view-transition-group(root) {
