@@ -140,11 +140,16 @@
 /* Cards are paper, also at night. */
 .deck {
   --rim: clamp(20px, 5vw, 110px);
-  /* Small enough that both sides come down on the page, but the middle stays below the floor. */
+  /* Wide enough that the sides, which come in as they recede, still go down behind the floor. */
   --radius: max(
-    min(960px, 42vw),
-    calc(100svh - var(--floor) - 20px - var(--card) * 0.42)
+    min(1240px, 58vw),
+    calc((100svh - var(--floor) - 20px - var(--card) * 0.42) * 1.22)
   );
+  /* You look at the wheel from this far, at a point above its middle. The front card is on the screen itself. */
+  --eye: calc(var(--radius) * 1.45);
+  perspective: var(--eye);
+  perspective-origin: var(--cx, 50%)
+    calc(var(--top, 0px) + var(--card) * 0.42 + var(--radius) * 0.6);
   isolation: isolate;
   touch-action: pan-y;
   cursor: grab;
@@ -184,7 +189,7 @@
 .card {
   position: absolute;
   left: var(--cx, 50%);
-  top: 0;
+  top: var(--top, 0px);
   width: var(--card);
   margin-left: calc(var(--card) / -2);
   padding: 8px 8px 0;
@@ -300,11 +305,9 @@
   }
   .deck {
     position: fixed;
+    --top: clamp(20px, 4.5vh, 44px);
     inset: 0 0 var(--floor);
     z-index: 0;
-  }
-  .card {
-    top: clamp(20px, 4.5vh, 44px);
   }
   [data-mode="deck"] ~ #stage {
     left: calc(50vw + min(170px, 11vw) - 160px);
@@ -354,8 +357,10 @@
   [data-mode="deck"] .switch {
     margin-top: 0;
   }
-  .card {
-    top: 112px;
+  /* Here the sides leave at the edges of the page instead. */
+  .deck {
+    --top: 112px;
+    --radius: 118vw;
   }
   [data-mode="deck"] ~ #stage {
     left: calc(50vw - 160px);
@@ -382,10 +387,8 @@
   }
   .deck {
     left: calc(var(--edge) + var(--col) + 8px);
+    --top: 16px;
     mask: linear-gradient(90deg, transparent, #000 36px);
-  }
-  .card {
-    top: 16px;
   }
   [data-mode="deck"] ~ #stage {
     left: calc(var(--edge) - 20px);
@@ -496,7 +499,7 @@
     padding-bottom: 12px;
   }
   .deck {
-    --radius: 80vw;
+    --radius: 136vw;
     --rim: 26px;
     position: relative;
     margin: 26px -22px 0;

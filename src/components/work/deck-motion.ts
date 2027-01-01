@@ -26,16 +26,33 @@ const ramp = (from: number, to: number, value: number) => {
   return t * t * (3 - 2 * t);
 };
 
+/** How far the wheel leans away: the depth of its sides, in radiuses. --eye in work.css is the other half. */
+const DEPTH = 1.2;
+/** How far a card turns away as it leaves the front, in degrees. */
+const TURN = 42;
+/** The bend at the top of the wheel is this soft, so a card glides through the front. */
+const SOFT = 0.2;
+
+/** From 0 at the front of the wheel to 1 at its sides. */
+const depthAt = (angle: number) =>
+  (Math.hypot(Math.sin(angle), SOFT) - SOFT) / (Math.hypot(1, SOFT) - SOFT);
+
 export interface CardPose {
   transform: string;
   zIndex: number;
+  opacity: number;
 }
 
 /**
- * Where card `i` is while `at` is in front. The cards stand on a wheel whose
- * middle is never above the floor: --radius in work.css sees to that. They
- * pale a little (`fog`) on the way down. The edges of the page blur them, not
- * the wheel, so it has no end.
+ * Where card `i` is while `at` is in front. The cards stand on a wheel that
+ * leans away from you. Its sides go down behind the floor: --radius in work.css
+ * sees to that. The front card is the nearest and lies flat on the screen, so
+ * it is never enlarged and stays sharp. The others turn away from it, shrink
+ * with the distance and pale (`fog`), and the last ones dissolve before they
+ * change sides.
+ *
+ * The cards overlap by zIndex, not by depth: they share the perspective of the
+ * deck, but not a 3D space, in which they would cut through each other.
  */
 export function cardPose(
   i: number,
@@ -47,14 +64,19 @@ export function cardPose(
   const degrees = bend(steps, count);
   const angle = (degrees * Math.PI) / 180;
   const far = Math.abs(steps);
-  const near = Math.max(0, 1 - far) ** 2;
   const x = Math.sin(angle).toFixed(4);
   const y = (1 - Math.cos(angle)).toFixed(4);
+  const depth = depthAt(angle);
+  const z = (-DEPTH * depth).toFixed(4);
+  const turn = TURN * Math.tanh(steps * 0.9);
   const card: CardPose = {
-    transform: `translate(calc(var(--radius) * ${x}), calc(var(--radius) * ${y} + ${((1 - near) * 14).toFixed(1)}px)) rotate(${degrees.toFixed(2)}deg) scale(${(0.84 + 0.16 * near).toFixed(3)})`,
+    transform: `translate3d(calc(var(--radius) * ${x}), calc(var(--radius) * ${y}), calc(var(--radius) * ${z})) rotate(${degrees.toFixed(2)}deg) rotateY(${turn.toFixed(2)}deg)`,
     zIndex: 100 - Math.round(far * 8),
+    opacity: Number(
+      (1 - ramp(HALF_WHEEL - 12, HALF_WHEEL, Math.abs(degrees))).toFixed(3),
+    ),
   };
-  return { card, fog: Number((0.3 * ramp(1, count / 2, far)).toFixed(3)) };
+  return { card, fog: Number((0.5 * ramp(0.1, 1, depth)).toFixed(3)) };
 }
 
 interface Grab {
@@ -235,6 +257,7 @@ export class DeckMotion {
       const { card: pose, fog } = cardPose(i, this.at, this.count);
       card.style.transform = pose.transform;
       card.style.zIndex = String(pose.zIndex);
+      card.style.opacity = String(pose.opacity);
       this.fogs[i].style.opacity = String(fog);
     });
     const front = wrap(Math.round(this.at), this.count);
