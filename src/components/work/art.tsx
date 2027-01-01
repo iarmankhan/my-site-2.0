@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { covers } from "@/character/art/covers";
 import type { Piece } from "@/data/work";
 import { useReducedMotion, useTabVisible } from "@/lib/use-media";
-import { clipPath, loadClip, posterPath } from "./clips";
+import { loadClip, poster } from "./clips";
 
 interface Props {
   piece: Piece;
@@ -37,13 +37,13 @@ export function Art({ piece, play, eager }: Props) {
 
   return piece.kind === "toy" ? (
     <span className="art" data-art={piece.slug} ref={frame}>
-      {/* The clip covers it as soon as it moves, so it has to be this exact file in every view. */}
+      {/* The clip covers it as soon as it moves, so it has to be the same file in every view. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={posterPath(piece.slug)}
+        {...poster(piece.slug)}
         alt=""
-        width={960}
-        height={720}
+        width={1280}
+        height={960}
         draggable={false}
         loading={eager ? undefined : "lazy"}
       />
@@ -102,7 +102,7 @@ function Clip({
     <video
       ref={video}
       className={started && !hidden ? "started" : undefined}
-      data-clip={clipPath(slug)}
+      data-clip={slug}
       muted
       loop
       playsInline
