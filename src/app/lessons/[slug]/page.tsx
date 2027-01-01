@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/json-ld";
 import { BackArrow } from "@/components/site/arrow";
-import { Mark } from "@/components/site/mark";
+import { ReadNext } from "@/components/read-next";
 import { LessonPlayer } from "@/components/lesson/lesson-player";
 import { getLesson, lessons } from "@/lessons";
+import { withCode } from "@/lessons/with-code";
 import { absoluteUrl, alternates, siteConfig } from "@/lib/seo";
 
 interface Props {
@@ -69,7 +71,11 @@ export default async function LessonPage({ params }: Props) {
         </h1>
         <p className="sum">{lesson.summary}</p>
       </div>
-      <article className="lesson-body">
+      <article
+        className="lesson-body"
+        // The player gets as wide as it can while Play stays above the floor.
+        style={{ "--shape": 984 / concept.stage.height } as CSSProperties}
+      >
         <LessonPlayer
           key={slug}
           slug={slug}
@@ -87,19 +93,20 @@ export default async function LessonPage({ params }: Props) {
         <div className="prose">
           {lesson.note && (
             <blockquote>
-              <p>{lesson.note}</p>
+              <p>{withCode(lesson.note)}</p>
             </blockquote>
           )}
           {lesson.body.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+            <p key={paragraph}>{withCode(paragraph)}</p>
           ))}
         </div>
         {next !== entry && (
-          <p className="onward">
-            <Link href={`/lessons/${next.slug}`}>
-              <Mark>Next: {next.concept.title}</Mark>
-            </Link>
-          </p>
+          <ReadNext
+            href={`/lessons/${next.slug}`}
+            title={next.concept.title}
+            line={next.concept.lesson.summary}
+            label="Next lesson"
+          />
         )}
       </article>
       <JsonLd
