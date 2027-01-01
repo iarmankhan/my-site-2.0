@@ -146,6 +146,9 @@ export function Deck({
             </Link>
           );
         })}
+        {(["left", "right", "floor"] as const).map((edge) => (
+          <span key={edge} className={`haze ${edge}`} />
+        ))}
       </div>
       <p className="sum deckline">{pieces[front].line}</p>
     </>

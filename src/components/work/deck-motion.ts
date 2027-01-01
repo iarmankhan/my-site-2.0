@@ -9,8 +9,17 @@ const GLIDE = 0.75;
 const EASE_IN = 1.4;
 
 const wrap = (i: number, count: number) => ((i % count) + count) % count;
-/** Degrees between a card and the front one. The first step is wide, the rest sit close together. */
-const bend = (steps: number) => steps * 10.5 + 8 * Math.tanh(steps * 3);
+/**
+ * The wheel turns behind the floor, so only its upper half needs cards: this
+ * many degrees to either side. A card that passes the end comes back on the
+ * other side, where nobody can see it.
+ */
+const HALF_WHEEL = 94;
+/** The front card is large, so the ones next to it stand this much further away. */
+const ROOM = 8;
+/** Degrees between a card and the front one. */
+const bend = (steps: number, count: number) =>
+  (steps * (HALF_WHEEL - ROOM)) / (count / 2) + ROOM * Math.tanh(steps * 3);
 /** 0 before `from`, 1 after `to`, and soft at both ends. */
 const ramp = (from: number, to: number, value: number) => {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));
@@ -20,16 +29,13 @@ const ramp = (from: number, to: number, value: number) => {
 export interface CardPose {
   transform: string;
   zIndex: number;
-  filter: string;
-  opacity: number;
-  pointerEvents?: "none";
 }
 
 /**
- * Where card `i` is while `at` is in front. The cards are a fan that goes
- * round, so there is always one on both sides. --radius is set in work.css.
- * Far cards go out of focus and sink into the paper (`fog`), so the ends of the
- * fan are never seen. The front card and its neighbours stay sharp.
+ * Where card `i` is while `at` is in front. The cards stand on a wheel whose
+ * middle is never above the floor: --radius in work.css sees to that. They
+ * pale a little (`fog`) on the way down. The edges of the page blur them, not
+ * the wheel, so it has no end.
  */
 export function cardPose(
   i: number,
@@ -38,22 +44,17 @@ export function cardPose(
 ): { card: CardPose; fog: number } {
   let steps = wrap(i - at, count);
   if (steps > count / 2) steps -= count;
-  const angle = (bend(steps) * Math.PI) / 180;
+  const degrees = bend(steps, count);
+  const angle = (degrees * Math.PI) / 180;
   const far = Math.abs(steps);
   const near = Math.max(0, 1 - far) ** 2;
-  const end = count / 2 - 1;
-  // In half pixels, so that a slow turn rarely has to blur anything again.
-  const blur = Math.round(ramp(1.5, end, far) * 28) / 2;
   const x = Math.sin(angle).toFixed(4);
   const y = (1 - Math.cos(angle)).toFixed(4);
   const card: CardPose = {
-    transform: `translate(calc(var(--radius) * ${x}), calc(var(--radius) * ${y} + ${((1 - near) * 14).toFixed(1)}px)) rotate(${bend(steps).toFixed(2)}deg) scale(${(0.84 + 0.16 * near).toFixed(3)})`,
+    transform: `translate(calc(var(--radius) * ${x}), calc(var(--radius) * ${y} + ${((1 - near) * 14).toFixed(1)}px)) rotate(${degrees.toFixed(2)}deg) scale(${(0.84 + 0.16 * near).toFixed(3)})`,
     zIndex: 100 - Math.round(far * 8),
-    filter: blur ? `blur(${blur}px)` : "none",
-    opacity: Number((1 - ramp(end - 1.2, end - 0.1, far)).toFixed(3)),
-    pointerEvents: far > end - 0.3 ? "none" : undefined,
   };
-  return { card, fog: Number(ramp(2, end - 0.2, far).toFixed(3)) };
+  return { card, fog: Number((0.3 * ramp(1, count / 2, far)).toFixed(3)) };
 }
 
 interface Grab {
@@ -234,9 +235,6 @@ export class DeckMotion {
       const { card: pose, fog } = cardPose(i, this.at, this.count);
       card.style.transform = pose.transform;
       card.style.zIndex = String(pose.zIndex);
-      card.style.filter = pose.filter;
-      card.style.opacity = String(pose.opacity);
-      card.style.pointerEvents = pose.pointerEvents ?? "";
       this.fogs[i].style.opacity = String(fog);
     });
     const front = wrap(Math.round(this.at), this.count);
