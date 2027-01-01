@@ -9,6 +9,7 @@ import { OPEN_PARAM, roomPaths } from "@/lib/places";
 import { siteConfig } from "@/lib/seo";
 import { soundScript } from "@/lib/sound/sound";
 import { themeScript } from "@/lib/theme";
+import { zenScript } from "@/lib/zen";
 import "./globals.css";
 
 const hankenGrotesk = localFont({
@@ -100,7 +101,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <meta name="darkreader-lock" />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){${themeScript}${soundScript}${roomScript}})()`,
+            __html: `(function(){${themeScript}${soundScript}${zenScript}${roomScript}})()`,
           }}
         />
       </head>

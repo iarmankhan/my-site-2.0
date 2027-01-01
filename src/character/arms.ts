@@ -63,6 +63,8 @@ export const stances = {
     arm(288, 264, 269, 283, -140, "grip", { front: true, still: true }),
   ),
   reading: both(arm(294, 266, 289, 291, -8, "palm")),
+  /** On his way, still reading. */
+  walking: both(arm(294, 266, 289, 291, -8, "palm")),
 } satisfies Record<string, Arms>;
 export type Stance = keyof typeof stances;
 
@@ -76,7 +78,7 @@ const bothSides = (art: string) => art + place(art, OTHER_SIDE);
 
 /** What covers his hands: fingers over the book, or the edge of a pocket. */
 export function overHands(stance: Stance, bottom: number) {
-  if (stance === "reading")
+  if (stance === "reading" || stance === "walking")
     return bothSides(curl(289, 274, [[269], [276, 1], [283, 1], [290, -1]]));
   if (stance === "pockets")
     return bothSides(

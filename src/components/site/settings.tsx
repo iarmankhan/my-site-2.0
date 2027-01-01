@@ -2,19 +2,23 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { companion } from "@/character/companion";
+import { ZenSwitch } from "@/components/essay/zen-switch";
 import { nightfall } from "@/lib/nightfall";
 import { PullCord } from "@/lib/pull-cord";
 import { sound } from "@/lib/sound/sound";
 import { theme } from "@/lib/theme";
+import { useWhereabouts } from "./place";
 
 /** Once he has settled in, the cord moves a little. */
 const NUDGE_MS = 2200;
 
-/** The corner of every page: two knobs on cords, one for the sound and one to pull for the light. */
+/** The corner of every page: two knobs on cords, one for the sound and one to pull for the light. An essay has a third, for zen mode. */
 export function Settings() {
+  const { place } = useWhereabouts();
   return (
     <div id="settings">
       <SoundSwitch />
+      {place.page === "essay" && <ZenSwitch />}
       <LightSwitch />
     </div>
   );

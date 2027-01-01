@@ -1,11 +1,14 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEssayBySlug, getEssays } from "@/lib/content";
 import { EssayNav } from "@/components/essay/essay-nav";
 import { NoteHead } from "@/components/essay/note-head";
+import { BackArrow } from "@/components/site/arrow";
 import { MDXContent } from "@/components/mdx-content";
 import { ReadNext } from "@/components/read-next";
 import { JsonLd } from "@/components/json-ld";
 import { formatDay } from "@/lib/dates";
+import { openPath } from "@/lib/places";
 import { absoluteUrl, alternates, siteConfig } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -113,6 +116,10 @@ export default async function EssayPage({ params }: Props) {
             line={next.description}
           />
         )}
+        <Link className="zen-back" href={openPath("writing")}>
+          <BackArrow />
+          All writing
+        </Link>
       </div>
       <JsonLd data={blogPosting} />
     </>

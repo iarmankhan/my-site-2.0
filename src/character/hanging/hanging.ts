@@ -210,7 +210,7 @@ export class Hanging {
       // He lets go with one hand to say hi.
       this.waveUntil = page === "contact" ? this.clock + 3 : 0;
     }
-    this.wasHere = open && !this.down;
+    this.wasHere = open && !this.down && !this.tiny.away;
     this.run();
   }
 
@@ -337,6 +337,8 @@ export class Hanging {
 
   private readonly tick = (now: number) => {
     this.frame = requestAnimationFrame(this.tick);
+    // For zen mode the whole curtain goes up.
+    if (this.tiny.away && this.away) return this.pause();
     if (now > this.awakeUntil && (this.skip = !this.skip)) return;
     const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
     this.lastFrame = now;

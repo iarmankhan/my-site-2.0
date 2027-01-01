@@ -12,6 +12,7 @@ The site is built with Next.js App Router, React, TypeScript and Tailwind CSS. W
 - `src/lib/places.ts` maps every URL to a place. On phones a menu page starts shut and `?open` opens it.
 - `src/components/work/torch.tsx` is the Work page: a dark wall (a blueprint in the light theme, see `src/styles/blueprint.css`) with a light. The wall has no end: `wall.ts` says which piece hangs where, for any number of pieces, and `torch-motion.ts` moves the wall and the light. Add a piece in `src/data/work.ts`. It can have a still, a clip and a `-sketch.webp` in `public/work/`, and a thing for his head in `src/character/art/props.ts`. Without them it gets its first letter and a parcel.
 - `src/lib/sound/` makes every sound in the browser with Web Audio, so there are no audio files. `voices.ts` says what each one is made of and `sound.ts` when it may play.
+- Zen mode hides everything around an essay. `src/lib/zen.ts` remembers the choice, `src/styles/zen.css` is the layout, and `src/components/essay/turn-zen.ts` switches it without losing your place. Tiny Arman walks off and back in `src/character/live/walk.ts`.
 - `src/styles/` holds the design tokens and layout, imported in order by `src/app/globals.css`.
 
 ## Run locally

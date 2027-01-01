@@ -1,0 +1,210 @@
+/*
+ * Zen mode: an essay and nothing else. data-zen on the root is only the choice,
+ * so every rule here also asks for an essay. Turning it on and off is in
+ * components/essay/turn-zen.ts.
+ */
+[data-zen] #view[data-view="essay"] {
+  --text-long: 46px;
+  --text-heading: 31px;
+  --text-list: 22px;
+  --text-small: 16px;
+  --text-code: 14px;
+  display: block;
+  width: auto;
+  /* Clear of what hangs in the corner. */
+  max-width: min(660px, 100vw - 2 * var(--cords));
+  margin-inline: auto;
+  padding-bottom: 96px;
+}
+[data-zen] [data-view="essay"] .prose {
+  font-size: 19px;
+  line-height: 1.65;
+}
+[data-zen] [data-view="essay"] :is(.rail, .where .sections) {
+  display: none;
+}
+[data-zen] [data-view="essay"] .where {
+  position: relative;
+  background: none;
+}
+:root[data-zen]:has([data-view="essay"]) {
+  scroll-padding-block: 28px;
+}
+
+/* The way back once more, where you finish. With a wide margin it never left. */
+.zen-back {
+  display: none;
+}
+[data-zen] .zen-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 32px;
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+/* He walks off first, and then the floor goes down. */
+[data-zen] [data-view="essay"] ~ #stage:not([data-walking]) {
+  display: none;
+}
+[data-zen] [data-view="essay"] ~ #floor nav {
+  opacity: 0;
+  pointer-events: none;
+}
+/* The text is under him too until then. */
+[data-zen] [data-view="essay"] ~ #floor::before {
+  right: 0;
+  width: auto;
+}
+[data-zen] [data-view="essay"] ~ #stage:not([data-walking]) ~ #floor {
+  translate: 0 calc(100% + var(--fade));
+  visibility: hidden;
+}
+
+/* The sound goes up and his glasses stay. */
+.hung.zen {
+  --cord: 81px;
+}
+.hung.zen .knob svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2.1;
+}
+[data-zen] .hung.zen .knob {
+  background: #a9cfae;
+}
+.hung.zen:active .knob {
+  scale: 0.84;
+}
+#settings:has(~ .enter) .hung.zen .cord {
+  animation: let-down 560ms var(--ease) both;
+}
+@keyframes let-down {
+  from {
+    translate: 0 -120px;
+  }
+}
+[data-zen] #settings:has(~ [data-view="essay"]) .speaker {
+  visibility: hidden;
+  & .cord {
+    translate: 0 -90px;
+  }
+}
+@media (min-width: 1100px) and (hover: hover) {
+  [data-zen="new"] .hung.zen::after {
+    content: "Esc to leave";
+    position: absolute;
+    top: calc(var(--cord) - 11px);
+    right: 44px;
+    color: var(--soft);
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 22px;
+    white-space: nowrap;
+    opacity: 0;
+    animation: way-out 4.5s ease-in-out 0.5s;
+  }
+}
+@keyframes way-out {
+  8%,
+  85% {
+    opacity: 1;
+  }
+}
+
+/* Room for the way back beside the text, exactly where it was. */
+@media (min-width: 1000px) {
+  [data-zen] #view[data-view="essay"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 660px) minmax(0, 1fr);
+    gap: 0 24px;
+    max-width: none;
+    margin-inline: var(--edge);
+  }
+  [data-zen] #view[data-view="essay"] .text {
+    grid-column: 2;
+  }
+  [data-zen] [data-view="essay"] .side {
+    display: block;
+  }
+  [data-zen] [data-view="essay"] .where {
+    position: sticky;
+    top: 24px;
+    min-height: 0;
+    margin: calc(-1 * var(--back)) 0 0;
+    padding: 0;
+  }
+  [data-zen] .zen-back {
+    display: none;
+  }
+}
+
+/* On a phone the curtain goes up, and the way back shares the top line with the cords. */
+@media (max-width: 719px) {
+  [data-zen][data-room="open"] #view[data-view="essay"] {
+    --text-long: 40px;
+    --text-heading: 28px;
+    --text-list: 20px;
+    --text-small: 15px;
+    --text-code: 13px;
+    max-width: none;
+    margin-inline: var(--edge);
+    padding-block: calc(var(--top) + 4px) 48px;
+  }
+  [data-zen] [data-view="essay"] .prose {
+    font-size: 18px;
+  }
+  [data-zen][data-room="open"] [data-view="essay"] .where {
+    min-height: 48px;
+    margin: 0 0 20px;
+    padding: 0;
+  }
+  /* The lines fade out before they reach the one knob that stays. */
+  [data-zen] [data-view="essay"] .where[data-past]::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: calc(var(--top) + 68px);
+    background: linear-gradient(var(--bg) 62%, transparent);
+    pointer-events: none;
+  }
+  [data-zen] [data-view="essay"] ~ #hang {
+    visibility: hidden;
+    translate: 0 -110%;
+    transition:
+      translate 420ms cubic-bezier(0.5, 0, 0.8, 0.5),
+      visibility 420ms;
+  }
+  [data-room="open"] .hung.zen {
+    --cord: calc(var(--top) + 22px);
+  }
+  [data-zen][data-room="open"] #settings:has(~ [data-view="essay"]) {
+    z-index: 4;
+    inset: 0 54px auto auto;
+    color: var(--soft);
+    & .speaker {
+      display: none;
+    }
+    & .hung {
+      --cord: calc(var(--top) + 28px);
+    }
+    & .light {
+      height: calc(var(--cord) + 22px);
+    }
+    & .cord::before {
+      background: currentColor;
+    }
+    /* The one thing that stays while you read. */
+    & .zen {
+      position: fixed;
+      top: 0;
+      right: 10px;
+    }
+    & .zen .cord {
+      animation: let-down 420ms var(--ease) both;
+    }
+  }
+}

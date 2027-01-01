@@ -43,6 +43,7 @@ import {
 } from "../wardrobe";
 import type { TorchLight } from "../torch";
 import { sound } from "@/lib/sound/sound";
+import { zen } from "@/lib/zen";
 import { LiveArms } from "./arms";
 import { Cargo } from "./cargo";
 import { Fidgets } from "./fidgets";
@@ -51,6 +52,7 @@ import type { Media } from "./media";
 import { listen } from "./listen";
 import { Rig } from "./rig";
 import { Timers } from "./timers";
+import { bodyOffstage, peekIn, stepsTo } from "./walk";
 
 /** What changed about him, for whoever draws him elsewhere. */
 export type Change = "look" | "mood" | "job" | "arrival";
@@ -91,6 +93,8 @@ export class Tiny {
   /** Left alone at home he has a chai, then nods off. */
   idle: "no" | "tea" | "asleep" = "no";
   job: JobId = latestJob;
+  /** You read in zen mode, so he is not there. */
+  away = false;
   /** What his torch is on. */
   light: TorchLight | null = null;
 
@@ -389,7 +393,10 @@ export class Tiny {
     this.preview = null;
     this.active = "";
     this.setJob(latestJob);
-    this.stroll();
+    const wasAway = this.away;
+    this.away = this.unwanted;
+    if (this.away !== wasAway && !this.first) this.cross();
+    else if (!this.away) this.stroll();
 
     this.gaze.rest();
     this.paint();
@@ -463,9 +470,76 @@ export class Tiny {
     }
   }
 
+  private get unwanted() {
+    return this.place.page === "essay" && zen.isOn();
+  }
+
+  /** For zen mode he gets up and leaves, reading on. Afterwards he looks around the corner first. */
+  stepAside() {
+    if (this.away === this.unwanted) return;
+    this.away = this.unwanted;
+    this.cross({ peeks: !this.away });
+    this.paint();
+    this.paintRoom();
+    if (!this.away && this.strike) this.react("wink", 1500, "");
+    this.changed("arrival");
+  }
+
+  /** Walks off the side of the page, or back in from there. He can turn around halfway. */
+  private cross({ peeks = false } = {}) {
+    const { stage, away } = this;
+    const turning = stage.dataset.walking !== undefined;
+    const reached = turning
+      ? new DOMMatrix(getComputedStyle(stage).transform).m41
+      : undefined;
+    this.timers.clear("strike");
+    this.walk?.cancel();
+    this.strike = "";
+    // Zen mode hides him unless he is walking: see zen.css.
+    stage.dataset.walking = "";
+    const before = this.spot;
+    const now = stage.getBoundingClientRect();
+    this.spot = now;
+    if (!now.width || !now.height || this.media.still.matches) {
+      delete stage.dataset.walking;
+      return;
+    }
+    this.strike = this.place.page === "essay" ? "walking" : "stand";
+
+    const off = bodyOffstage(now);
+    const start =
+      reached !== undefined
+        ? { x: reached }
+        : !away
+          ? { x: off }
+          : before?.width
+            ? {
+                x: before.left + before.width / 2 - now.left - now.width / 2,
+                y: before.bottom - now.bottom,
+                scale: before.height / now.height,
+              }
+            : { x: 0 };
+    const walk = (this.walk =
+      peeks && reached === undefined
+        ? stage.animate(...peekIn(now))
+        : stage.animate(...stepsTo(away ? off : 0, now, start)));
+    walk.finished.then(
+      () => {
+        delete stage.dataset.walking;
+        if (away) return;
+        this.strike = "";
+        this.paint();
+        this.paintRoom();
+      },
+      // He turned around, or you went to another page.
+      () => {},
+    );
+  }
+
   /** He walks to his new spot instead of jumping there. */
   private stroll() {
     this.walk?.cancel();
+    delete this.stage.dataset.walking;
     const before = this.spot;
     const now = this.stage.getBoundingClientRect();
     this.spot = now;
@@ -556,7 +630,8 @@ export class Tiny {
   private paintRoom() {
     const look = this.look();
     const { env, measure } = drawRoom(look);
-    this.rig.swap("env", env);
+    // The grass stays behind when he gets up.
+    this.rig.swap("env", this.strike === "walking" ? "" : env);
     this.rig.swap("measure", measure);
     this.rig.move("measure", placements(look).measure);
   }
