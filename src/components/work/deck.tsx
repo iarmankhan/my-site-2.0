@@ -11,6 +11,7 @@ import {
 import { companion } from "@/character/companion";
 import { roomLines } from "@/data/copy";
 import { pieceAt, pieces } from "@/data/work";
+import { sound } from "@/lib/sound/sound";
 import { useReducedMotion } from "@/lib/use-media";
 import { Art } from "./art";
 import { loadClip } from "./clips";
@@ -49,7 +50,10 @@ export function Deck({
       area: document.getElementById("view")!,
       start,
       still: () => stillNow.current,
-      onFront: setFront,
+      onFront(i, byYou) {
+        if (byYou) sound.play({ name: "card" });
+        setFront(i);
+      },
       onRest: setResting,
     });
     motion.current = turning;
@@ -100,7 +104,7 @@ export function Deck({
     else if (event.detail && i !== motion.current.goal) {
       event.preventDefault();
       motion.current.bring(i);
-    }
+    } else sound.play({ name: "open" });
   }
 
   return (

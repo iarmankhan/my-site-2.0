@@ -39,6 +39,25 @@
   z-index: 4;
 }
 
+/* The light changes: see lib/nightfall.ts. */
+[data-light="spreading"] {
+  &::view-transition-group(root) {
+    background: var(--mark);
+  }
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+}
+[data-light="fading"] :is(*, *::before, *::after) {
+  transition:
+    background-color 0.35s,
+    color 0.35s,
+    fill 0.35s,
+    stroke 0.35s !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

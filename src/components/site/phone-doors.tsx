@@ -10,6 +10,7 @@ import {
   rooms,
   type Place,
 } from "@/lib/places";
+import { sound } from "@/lib/sound/sound";
 import { BackArrow } from "./arrow";
 import { DoorLink, useGo } from "./door";
 import { useWhereabouts } from "./place";
@@ -79,9 +80,12 @@ export function PhoneDoors() {
         if (Math.abs(dx) > 45 && Math.abs(dx) > 1.3 * Math.abs(dy)) {
           swiped = true;
           const next = rooms[rooms.indexOf(room) + (dx < 0 ? 1 : -1)];
-          if (next) go(roomPaths[next]);
+          if (!next) return;
+          sound.play({ name: "room", room: next });
+          go(roomPaths[next]);
         } else if (dy < -60) {
           swiped = true;
+          sound.play({ name: "open" });
           go(openPath(room));
         }
       },

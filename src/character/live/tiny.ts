@@ -41,6 +41,7 @@ import {
   type Part,
   type WardrobeButton,
 } from "../wardrobe";
+import { sound } from "@/lib/sound/sound";
 import { LiveArms } from "./arms";
 import { Cargo } from "./cargo";
 import { Fidgets } from "./fidgets";
@@ -100,7 +101,7 @@ export class Tiny {
   private readonly fidgets: Fidgets;
   private readonly cargo: Cargo;
 
-  /** What you dressed him in. It lasts until he goes to another room, where he changes for it. */
+  /** What you dressed him in at home. He keeps it on everywhere. */
   private chosen: Outfit | null = null;
   /** The room whose link you point at on the home page. He tries on its clothes. */
   private preview: Room | null = null;
@@ -354,7 +355,6 @@ export class Tiny {
     this.flash = this.strike = "";
     this.idle = "no";
     this.finished = this.relaxed = false;
-    if (roomOf(place) !== roomOf(before)) this.chosen = null;
     this.place = place;
     this.preview = null;
     this.active = "";
@@ -444,7 +444,13 @@ export class Tiny {
     )
       return;
     const scale = before.height / now.height;
-    if (Math.abs(before.left - now.left) < 4 && Math.abs(scale - 1) < 0.02)
+    // The floor is higher at home. It moves as fast as he does: see floor.css.
+    const dy = before.bottom - now.bottom;
+    if (
+      Math.abs(before.left - now.left) < 4 &&
+      Math.abs(scale - 1) < 0.02 &&
+      !dy
+    )
       return;
     const dx = before.left + before.width / 2 - now.left - now.width / 2;
     const transformOrigin = "50% 100%";
@@ -452,7 +458,7 @@ export class Tiny {
       [
         {
           transformOrigin,
-          transform: `translateX(${dx}px) scale(${scale})`,
+          transform: `translate(${dx}px,${dy}px) scale(${scale})`,
         },
         { transformOrigin, transform: "none" },
       ],
@@ -572,6 +578,7 @@ export class Tiny {
 
   dress(button: WardrobeButton) {
     const shuffled = button === "shuffle";
+    sound.play({ name: shuffled ? "shuffle" : "clothes" });
     this.chosen = change(this.worn, button);
     this.paint();
     this.react(
@@ -587,11 +594,13 @@ export class Tiny {
     this.timers.set("poke", () => (this.pokes = 0), 1600);
     const moods = ["laugh", "silly", "dizzy"] as const;
     const mood = moods[Math.min(this.pokes++, 2)];
+    sound.play({ name: "poke", times: this.pokes });
     this.react(mood, this.pokes > 2 ? 1700 : 1100);
     return this.pokes;
   }
 
   private wave() {
+    sound.play({ name: "poke", times: 1 });
     this.react("wink", 1200);
     const { hand } = this.arms;
     if (this.media.still.matches || this.strike || hand === "chai") return;
@@ -674,7 +683,6 @@ export class Tiny {
 
   private showJob(id: JobId) {
     this.setJob(id);
-    this.chosen = null;
     this.paint();
     for (const mark of this.rig
       .part("env")
@@ -743,10 +751,16 @@ export class Tiny {
 
   press(dataset: DOMStringMap) {
     if (dataset.act === "wave") this.wave();
-    else if (dataset.act === "toss") this.toss();
-    else if (dataset.act === "poke") this.poke();
+    else if (dataset.act === "toss") {
+      sound.play({ name: this.media.still.matches ? "card" : "toss" });
+      this.toss();
+    } else if (dataset.act === "poke") this.poke();
     else if (dataset.job) this.point(dataset.job);
-    else if (dataset.part && isPart(dataset.part)) this.dress(dataset.part);
+    else if (dataset.part && isPart(dataset.part)) {
+      // His wardrobe is at home.
+      if (this.place.page === "home") this.dress(dataset.part);
+      else this.poke();
+    }
   }
 
   motionChanged() {

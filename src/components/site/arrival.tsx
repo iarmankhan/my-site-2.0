@@ -14,6 +14,7 @@ import {
 } from "@/lib/places";
 import { useGo } from "./door";
 import { useWhereabouts } from "./place";
+import { playWay } from "./sounds";
 
 /** A page inside a list, and the list it goes back to. */
 const isChildOf = (child: Place, parent: Place) =>
@@ -52,7 +53,7 @@ const address = () => window.location.pathname + window.location.search;
  * opens or shuts the room, and scroll and focus go where you would expect.
  */
 export function Arrival() {
-  const { place, collection, morphing } = useWhereabouts();
+  const { place, library, collection, morphing } = useWhereabouts();
   const go = useGo();
   const open = useSearchParams().has(OPEN_PARAM) || !isRoomDoor(place);
   const last = useRef<{ place: Place; key: string; url: string } | null>(null);
@@ -116,11 +117,13 @@ export function Arrival() {
       if (event.key !== "Escape" || event.defaultPrevented || typing) return;
       const narrow = window.matchMedia(NARROW).matches;
       const up = pathUp(place, collection, { narrow, open });
-      if (up) go(up);
+      if (!up) return;
+      playWay(place, up, library, open);
+      go(up);
     };
     document.addEventListener("keydown", leave);
     return () => document.removeEventListener("keydown", leave);
-  }, [place, open, collection, go]);
+  }, [place, library, open, collection, go]);
 
   return null;
 }

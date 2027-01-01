@@ -24,7 +24,7 @@
 }
 /* On a phone he hangs at the top, where the picture has to stay while the code is edited. So he scrolls away here. */
 @media (max-width: 719px) {
-  [data-mode="lesson"] ~ :is(#hang, #shut) { position: absolute; }
+  [data-mode="lesson"] ~ :is(#hang, #shut), [data-room="open"] #settings:has(~ [data-mode="lesson"]) { position: absolute; }
 }
 .lesson button { font: inherit; color: var(--soft); cursor: pointer; }
 .lesson button:disabled { cursor: default; }

@@ -7,6 +7,7 @@ import { Shell } from "@/components/site/shell";
 import { library } from "@/lib/library";
 import { OPEN_PARAM, roomPaths } from "@/lib/places";
 import { siteConfig } from "@/lib/seo";
+import { soundScript } from "@/lib/sound/sound";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -97,7 +98,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){${themeScript}${roomScript}})()`,
+            __html: `(function(){${themeScript}${soundScript}${roomScript}})()`,
           }}
         />
       </head>

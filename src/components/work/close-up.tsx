@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { BackArrow } from "@/components/site/arrow";
 import { pieceAt, pieces, type Piece, type PieceId } from "@/data/work";
+import { sound } from "@/lib/sound/sound";
 import { AllWork } from "./all-work";
 import { Art } from "./art";
 
@@ -54,6 +55,7 @@ export function CloseUp({ slug, play }: { slug: PieceId; play: boolean }) {
             : undefined;
       if (!to) return;
       event.preventDefault();
+      sound.play({ name: "card" });
       router.replace(`/projects/${to.slug}`, { scroll: false });
     };
     document.addEventListener("keydown", step);

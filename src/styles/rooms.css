@@ -263,6 +263,12 @@
     --cloth: var(--scarlet);
     --trim: var(--gold);
   }
+  #settings {
+    --on-cloth: #fffcf2;
+  }
+  #settings:has(~ [data-view="experience"]) {
+    --on-cloth: #292739;
+  }
   :is([data-view="writing"], [data-view="essay"]) ~ #hang {
     --cloth: var(--sweater);
   }
@@ -301,13 +307,22 @@
     stroke: currentColor;
     stroke-width: 2.4;
   }
-  /* The light switch sits at the end of an open page. */
+  /* Sewn on the curtain, which has no cord. */
   [data-room="open"] #settings {
-    position: relative;
-    order: 1;
-    inset: auto;
-    margin: auto 0 0;
-    padding: 0 10px calc(16px + env(safe-area-inset-bottom));
+    position: fixed;
+    z-index: 3;
+    inset: calc(var(--top) - 4px) auto auto 10px;
+    color: var(--on-cloth);
+  }
+  [data-room="open"] #settings button {
+    background: none;
+    color: inherit;
+  }
+  [data-room="open"] #settings svg {
+    stroke-width: 2.1;
+  }
+  [data-room="open"] .knob::before {
+    display: none;
   }
 
   /* Without the script */
@@ -341,7 +356,7 @@
     clip-path: none;
   }
 }
-/* The light switch and the wardrobe need the script. */
+/* The switches and the wardrobe need the script. */
 :root:not([data-room]) :is(#settings, #wardrobe) {
   visibility: hidden;
 }

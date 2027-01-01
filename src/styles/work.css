@@ -544,9 +544,7 @@
   [data-room="open"] #view[data-mode="deck"] {
     flex: 1 0 auto;
     overflow-y: clip;
-    /* Down to the very end, behind the light switch. */
-    padding-bottom: 72px;
-    margin-bottom: -60px;
+    padding-bottom: 12px;
   }
   .haze {
     bottom: -100vh;
@@ -564,7 +562,8 @@
   .deck {
     margin-top: 12px;
   }
-  [data-mode="deck"] ~ :is(#hang, #shut) {
+  [data-mode="deck"] ~ :is(#hang, #shut),
+  [data-room="open"] #settings:has(~ [data-mode="deck"]) {
     position: absolute;
   }
 }

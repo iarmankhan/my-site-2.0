@@ -74,8 +74,8 @@ interface Options {
   area: HTMLElement;
   start: number;
   still: () => boolean;
-  /** Another card is in front. */
-  onFront: (i: number) => void;
+  /** Another card is in front, because of something you did or because the deck turns by itself. */
+  onFront: (i: number, byYou: boolean) => void;
   /** The deck has come to rest. */
   onRest: (i: number) => void;
 }
@@ -240,7 +240,7 @@ export class DeckMotion {
     const front = wrap(Math.round(this.at), this.count);
     if (front === this.front) return;
     this.front = front;
-    this.options.onFront(front);
+    this.options.onFront(front, !this.drifting);
   }
 
   private listen(signal: AbortSignal) {

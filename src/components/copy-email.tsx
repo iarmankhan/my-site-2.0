@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { companion } from "@/character/companion";
+import { sound } from "@/lib/sound/sound";
 
 type Result = "Copied" | "Selected";
 
@@ -18,6 +19,7 @@ export function CopyEmail({ email }: { email: string }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(email);
+      sound.play({ name: "copied" });
       companion.celebrate();
       setResult("Copied");
     } catch {

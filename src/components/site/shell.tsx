@@ -22,7 +22,8 @@ import { Arrival } from "./arrival";
 import { Floor } from "./floor";
 import { PlaceProvider } from "./place";
 import { PhoneDoors } from "./phone-doors";
-import { ThemeToggle } from "./theme-toggle";
+import { Settings } from "./settings";
+import { Sounds } from "./sounds";
 
 // The drawing is a big part of the script. The server's picture of him stays up until it has loaded.
 const Stage = dynamic(() => import("./stage"));
@@ -108,7 +109,7 @@ export function Shell({
       <a href="#view" className="skip-link">
         Skip to content
       </a>
-      <ThemeToggle />
+      <Settings />
       <main
         id="view"
         tabIndex={-1}
@@ -120,6 +121,7 @@ export function Shell({
       </main>
       <Stage />
       <Floor room={place.page === "missing" ? null : roomOf(place)} />
+      <Sounds />
       <PhoneDoors />
       <Suspense>
         <Arrival />
