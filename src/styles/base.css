@@ -6,6 +6,7 @@
 
 /* Paper by day. */
 :root {
+  color-scheme: light;
   --bg: #fff9ed;
   --ink: #30251f;
   --soft: #6e584a;

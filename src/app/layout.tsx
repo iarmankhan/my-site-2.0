@@ -96,6 +96,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       className={`${onest.variable} ${youngSerif.variable} ${shantellSans.variable}`}
     >
       <head>
+        {/* The site has its own dark theme. An extension's recolouring turns his hair grey. */}
+        <meta name="darkreader-lock" />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){${themeScript}${soundScript}${roomScript}})()`,
