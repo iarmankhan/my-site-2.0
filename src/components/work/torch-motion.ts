@@ -41,6 +41,8 @@ const ALONG = 0.6;
 /** The light does not go back to a picture within this many. */
 const MEMORY = 8;
 /** He walks to his spot first. */
+/** The narrowest picture worth lighting, in px. */
+const SMALLEST = 40;
 const WALK_MS = 640;
 /** His drawing: see viewBox in stage.tsx. */
 const DRAWING = { left: 30, bottom: 372, width: 380, height: 456 };
@@ -221,7 +223,11 @@ export class TorchMotion {
     const before = this.view.pan ?? this.options.view.pan;
     const style = getComputedStyle(this.dark);
     const strip = style.getPropertyValue("--strip").trim() === "1";
-    this.size = this.dark.offsetWidth;
+    // A window squeezed almost flat leaves the pictures no size, and the wall
+    // would then need endlessly many of them.
+    const size = this.dark.offsetWidth;
+    if (size < SMALLEST) return this.darken();
+    this.size = size;
     this.home = { x: this.dark.offsetLeft, y: this.dark.offsetTop };
     this.radius = this.lens.offsetWidth / 2;
     if (strip && this.focus.row)
@@ -725,6 +731,11 @@ export class TorchMotion {
         this.hovering = true;
         this.touch();
         if (this.strip || this.grab?.moved || this.isOnWords(event)) return;
+        // The light leaves the keyboard's picture, so the keyboard lets go of
+        // it too. Otherwise Enter would open one that is not lit.
+        const focused = document.activeElement;
+        if (focused instanceof HTMLElement && focused.closest(".room .sr-only"))
+          focused.blur();
         // Where you point now matters more than where the wall was going.
         if (!this.rolling) this.panTo = null;
         this.pointAt(event, true);
