@@ -3,8 +3,12 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { companion } from "@/character/companion";
 import { nightfall } from "@/lib/nightfall";
+import { PullCord } from "@/lib/pull-cord";
 import { sound } from "@/lib/sound/sound";
 import { theme } from "@/lib/theme";
+
+/** Once he has settled in, the cord moves a little. */
+const NUDGE_MS = 2200;
 
 /** The corner of every page: the sound, and the light on its pull cord. */
 export function Settings() {
@@ -60,24 +64,35 @@ function LightSwitch() {
     wanted.current = dark;
   }, [dark]);
 
-  function pull() {
-    const next = !(wanted.current ?? theme.isDark());
-    wanted.current = next;
-    sound.play({ name: next ? "night" : "day" });
-    const box = button.current!.getBoundingClientRect();
-    nightfall({
-      x: box.x + box.width / 2,
-      y: box.y + box.height / 2,
-      knob: knob.current!,
-      change: () => {
-        // The last pull counts.
-        const now = wanted.current ?? next;
-        if (now === theme.isDark()) return;
-        theme.set(now);
-        companion.nightfall(now);
+  useEffect(() => {
+    const listening = new AbortController();
+    const cord = new PullCord(button.current!, {
+      onClick: () => sound.play({ name: "cord" }),
+      onPulled() {
+        const next = !(wanted.current ?? theme.isDark());
+        wanted.current = next;
+        sound.play({ name: next ? "night" : "day" });
+        const box = knob.current!.getBoundingClientRect();
+        nightfall({
+          x: box.x + box.width / 2,
+          y: box.y + box.height / 2,
+          change() {
+            // The last pull counts.
+            const now = wanted.current ?? next;
+            if (now === theme.isDark()) return;
+            theme.set(now);
+            companion.nightfall(now);
+          },
+        });
       },
     });
-  }
+    cord.listen(listening.signal);
+    const hello = window.setTimeout(() => cord.nudge(), NUDGE_MS);
+    return () => {
+      listening.abort();
+      window.clearTimeout(hello);
+    };
+  }, []);
 
   return (
     <button
@@ -86,16 +101,17 @@ function LightSwitch() {
       className="light"
       aria-label={label}
       title={label}
-      onClick={pull}
     >
-      <span className="knob" ref={knob}>
-        <svg className="sun" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="5" />
-          <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4" />
-        </svg>
-        <svg className="moon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M21 15A10 10 0 0 1 9 3a9.5 9.5 0 1 0 12 12Z" />
-        </svg>
+      <span className="cord">
+        <span className="knob" ref={knob}>
+          <svg className="sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="5" />
+            <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4" />
+          </svg>
+          <svg className="moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 15A10 10 0 0 1 9 3a9.5 9.5 0 1 0 12 12Z" />
+          </svg>
+        </span>
       </span>
     </button>
   );

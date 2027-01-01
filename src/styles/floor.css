@@ -94,26 +94,21 @@
   color: var(--red);
 }
 
-/* The sound, and the light switch on its cord. */
+/* The sound, and the light switch: a cord from the top edge, in the margin. See lib/pull-cord.ts. */
 #settings {
+  /* From the top edge to the middle of the knob. */
+  --cord: 116px;
   position: fixed;
-  top: 16px;
-  right: 20px;
+  top: 0;
+  right: 0;
   z-index: 4;
   display: flex;
+  align-items: flex-start;
   color: var(--soft);
+  pointer-events: none;
 }
 #settings button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  min-width: 44px;
-  border-radius: 22px;
-}
-#settings button:hover {
-  background: var(--surface);
-  color: var(--ink);
+  pointer-events: auto;
 }
 #settings svg {
   width: 19px;
@@ -122,23 +117,97 @@
   stroke: currentColor;
   stroke-width: 1.7;
 }
-.knob {
-  position: relative;
-  display: grid;
-  transition: translate 0.2s var(--ease);
+.speaker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-top: 16px;
+  border-radius: 22px;
 }
+.speaker:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.light {
+  --down: 0px;
+  --swing: 0deg;
+  position: relative;
+  width: 44px;
+  height: calc(var(--cord) + 22px);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.light[data-held] {
+  cursor: grabbing;
+}
+.light:focus-visible {
+  outline: 0;
+}
+.light:focus-visible .knob {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+.cord {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: calc(var(--cord) + var(--down));
+  rotate: var(--swing);
+  transform-origin: top;
+  transition: translate 0.25s var(--ease);
+}
+/* It starts above the edge, so there is more of it to come down. */
+.cord::before {
+  content: "";
+  position: absolute;
+  inset: -24px auto 0 -1px;
+  width: 2px;
+  background: currentColor;
+}
+.knob {
+  position: absolute;
+  top: calc(100% - 13px);
+  left: -13px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.8px solid #292739;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #292739;
+  transition: scale 0.16s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+/* The knot it hangs from. */
 .knob::before {
   content: "";
   position: absolute;
-  bottom: calc(100% + 1px);
-  left: calc(50% - 0.8px);
-  width: 1.6px;
-  height: 60px;
-  border-radius: 1px;
-  background: currentColor;
+  bottom: calc(100% - 1px);
+  width: 8px;
+  height: 5px;
+  border-radius: 3px 3px 1px 1px;
+  background: #292739;
 }
-#settings .light:hover .knob {
-  translate: 0 2px;
+.dark .knob::before {
+  background: var(--soft);
+}
+#settings .knob svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.3;
+}
+.light[data-clicked] .knob {
+  scale: 0.84;
+}
+@media (hover: hover) {
+  .light:not([data-held]):hover .cord {
+    translate: 0 5px;
+  }
 }
 .hush,
 [data-sound="off"] .waves,

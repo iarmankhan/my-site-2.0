@@ -11,8 +11,6 @@ interface Pull {
   /** Where the light spreads from. */
   x: number;
   y: number;
-  /** What you pull on. */
-  knob: HTMLElement;
   change: () => void;
 }
 
@@ -20,11 +18,11 @@ interface Pull {
 let run = 0;
 
 /**
- * Switches the light. You tug the cord, and the other theme spreads from it like
- * a blot of paint with a wet orange edge. Without view transitions the colors
+ * Switches the light. The other theme spreads from the cord you pulled, like a
+ * blot of paint with a wet orange edge. Without view transitions the colors
  * fade instead, and with reduced motion they just change.
  */
-export function nightfall({ x, y, knob, change }: Pull) {
+export function nightfall({ x, y, change }: Pull) {
   const root = document.documentElement;
   const mine = ++run;
   const tidy = () => {
@@ -34,16 +32,6 @@ export function nightfall({ x, y, knob, change }: Pull) {
     change();
     return;
   }
-
-  knob.getAnimations().forEach((animation) => animation.cancel());
-  knob.animate(
-    [0, 13, -5, 2.5, 0].map((down, i) => ({
-      transform: `translateY(${down}px)`,
-      offset: [0, 0.2, 0.5, 0.76, 1][i],
-      easing: i === 0 ? "cubic-bezier(.2,.8,.4,1)" : "ease-in-out",
-    })),
-    620,
-  );
 
   if (!document.startViewTransition || document.hidden) {
     root.dataset.light = "fading";
@@ -77,12 +65,12 @@ function passClicksOn(transition: ViewTransition) {
   const listening = (passing = new AbortController());
   const { signal } = listening;
   const done = transition.finished.catch(() => {});
-  let pressed = false;
+  let pressed: { x: number; y: number } | null = null;
   window.addEventListener(
     "pointerdown",
-    ({ target }) => {
+    ({ target, clientX: x, clientY: y }) => {
       if (target !== root) return;
-      pressed = true;
+      pressed = { x, y };
       transition.skipTransition();
     },
     { signal, capture: true },
@@ -91,8 +79,11 @@ function passClicksOn(transition: ViewTransition) {
     "click",
     (event) => {
       if (event.target !== root || !pressed || !event.isTrusted) return;
-      pressed = false;
       const { clientX, clientY, detail } = event;
+      const moved = Math.hypot(clientX - pressed.x, clientY - pressed.y);
+      pressed = null;
+      // The end of a drag, such as the next pull on the cord.
+      if (moved > 8) return;
       void done.then(() => {
         const target = document.elementFromPoint(clientX, clientY);
         target?.dispatchEvent(

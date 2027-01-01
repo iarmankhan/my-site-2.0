@@ -1,3 +1,4 @@
+import { Spring } from "@/lib/spring";
 import { extras, glasses, headphones, headwear, shirt } from "../art/clothes";
 import { body, group, place as at } from "../art/draw";
 import { face, portrait } from "../art/face";
@@ -13,7 +14,6 @@ import {
   type Hold,
   type Point,
 } from "./art";
-import { Spring } from "./springs";
 
 /* All positions are CSS pixels. */
 const HEM = 40;

@@ -128,7 +128,8 @@ export type Cue =
   /** The thing on his head goes up and lands. */
   | { name: "toss" }
   | { name: "copied" }
-  /** The light is switched. */
+  /** The cord is down far enough. Let go, and the light is switched. */
+  | { name: "cord" }
   | { name: "night" | "day" }
   /** Sound is back on. */
   | { name: "hello" };
@@ -177,13 +178,16 @@ export function perform(desk: Desk, cue: Cue) {
       tap(desk, "E5", { level: 0.15 });
       tap(desk, "A5", { after: 0.08, level: 0.15 });
       return tap(desk, "C6", { after: 0.16, level: 0.13, ring: 0.6 });
+    case "cord":
+      paper(desk, 2000, { level: 0.24, ring: 0.02 });
+      return thud(desk, { level: 0.13, ring: 0.05 });
     case "night":
-      cord(desk);
+      unclick(desk);
       tap(desk, "E5", { after: 0.1, level: 0.13, ring: 0.5 });
       tap(desk, "C5", { after: 0.21, level: 0.13, ring: 0.6 });
       return tap(desk, "G4", { after: 0.33, level: 0.14, ring: 0.9 });
     case "day":
-      cord(desk);
+      unclick(desk);
       tap(desk, "G4", { after: 0.08, level: 0.13, ring: 0.4 });
       tap(desk, "C5", { after: 0.16, level: 0.13, ring: 0.45 });
       return tap(desk, "E5", { after: 0.24, level: 0.14, ring: 0.7 });
@@ -200,12 +204,8 @@ export function perform(desk: Desk, cue: Cue) {
 const pop = (desk: Desk, after: number) =>
   tone(desk, 360, { after, level: 0.15, ring: 0.075 }, 760);
 
-/** The two clicks of a pull cord. */
-function cord(desk: Desk) {
-  paper(desk, 2000, { level: 0.24, ring: 0.02 });
-  thud(desk, { level: 0.13, ring: 0.05 });
-  paper(desk, 2700, { after: 0.065, level: 0.17, ring: 0.018 });
-}
+/** A pull cord clicks a second time on its way back up. */
+const unclick = (desk: Desk) => paper(desk, 2700, { level: 0.17, ring: 0.018 });
 
 /** His cheek. Every poke in a row is a little higher, and the third leaves him dizzy. */
 function boing(desk: Desk, times: number) {

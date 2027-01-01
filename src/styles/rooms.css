@@ -122,12 +122,12 @@
     color: var(--bg);
   }
   #settings {
+    /* Ends above the line under the title. */
+    --cord: 88px;
     position: absolute;
-    top: 4px;
-    right: 8px;
   }
-  #settings button {
-    background: var(--bg);
+  .speaker {
+    margin-top: 4px;
   }
 
   /* Shut */
@@ -307,22 +307,32 @@
     stroke: currentColor;
     stroke-width: 2.4;
   }
-  /* Sewn on the curtain, which has no cord. */
+  /* The speaker is sewn on the curtain. The cord hangs in front of it, down to just above the way back. */
   [data-room="open"] #settings {
+    --hem: calc(var(--top) + 40px);
+    --cord: calc(var(--top) + 55px);
     position: fixed;
     z-index: 3;
-    inset: calc(var(--top) - 4px) auto auto 10px;
+    inset: 0 auto auto 10px;
     color: var(--on-cloth);
   }
-  [data-room="open"] #settings button {
+  [data-room="open"] .speaker {
+    margin-top: calc(var(--top) - 4px);
     background: none;
     color: inherit;
   }
-  [data-room="open"] #settings svg {
+  [data-room="open"] .light {
+    height: calc(var(--cord) + 15px);
+  }
+  [data-room="open"] .speaker svg {
     stroke-width: 2.1;
   }
-  [data-room="open"] .knob::before {
-    display: none;
+  [data-room="open"] .cord::before {
+    top: 0;
+    background: linear-gradient(
+      var(--on-cloth) var(--hem),
+      var(--soft) var(--hem)
+    );
   }
 
   /* Without the script */

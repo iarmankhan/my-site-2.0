@@ -278,7 +278,8 @@
     display: grid;
     grid-template-columns: var(--col) minmax(0, 1fr);
     gap: 0 clamp(24px, 3.2vw, 56px);
-    width: calc(100vw - var(--edge) - clamp(24px, 2.4vw, 44px));
+    /* The light cord hangs in the margin on the right. */
+    width: calc(100vw - var(--edge) - 52px);
     max-width: none;
     padding-top: clamp(40px, 7vh, 72px);
     align-items: start;
@@ -297,7 +298,7 @@
   .tile:hover .art {
     transform: scale(1.012);
   }
-  :root:has([data-view="work"]) #settings button {
+  :root:has([data-view="work"]) #settings .speaker {
     background: var(--bg);
   }
   /* He makes room: small, under the words. */
