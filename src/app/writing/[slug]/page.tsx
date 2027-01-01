@@ -1,10 +1,9 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { getEssayBySlug, getEssays } from "@/lib/content";
 import { EssayNav } from "@/components/essay/essay-nav";
 import { NoteHead } from "@/components/essay/note-head";
 import { MDXContent } from "@/components/mdx-content";
-import { Mark } from "@/components/site/mark";
+import { ReadNext } from "@/components/read-next";
 import { JsonLd } from "@/components/json-ld";
 import { formatDay } from "@/lib/dates";
 import { absoluteUrl, alternates, siteConfig } from "@/lib/seo";
@@ -108,15 +107,11 @@ export default async function EssayPage({ params }: Props) {
           <MDXContent code={essay.body} />
         </article>
         {next !== essay && (
-          <div className="next">
-            <p>Read next</p>
-            <Link className="entry" href={next.permalink}>
-              <b>
-                <Mark>{next.title}</Mark>
-              </b>
-              <small>{next.description}</small>
-            </Link>
-          </div>
+          <ReadNext
+            href={next.permalink}
+            title={next.title}
+            line={next.description}
+          />
         )}
       </div>
       <JsonLd data={blogPosting} />

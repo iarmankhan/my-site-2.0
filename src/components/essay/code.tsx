@@ -4,12 +4,14 @@ import {
   Children,
   cloneElement,
   isValidElement,
-  useState,
+  useRef,
   type ComponentProps,
   type ReactNode,
 } from "react";
+import { CopyButton } from "@/components/copy-button";
 import { readPlan } from "@/lib/query-plan";
 import { getTextContent } from "@/lib/text-content";
+import { useCopy } from "@/lib/use-copy";
 
 type PreProps = ComponentProps<"pre"> & {
   "data-language"?: string;
@@ -45,7 +47,7 @@ export const Code = ({ children, ...props }: ComponentProps<"code">) => (
 export function Pre(props: PreProps) {
   if (props["data-language"]) return <CodeBlock {...props} />;
   const plan = readPlan(getTextContent(props.children));
-  if (!plan) return <pre {...props} />;
+  if (!plan) return <pre {...props} className="more-right" />;
   return (
     <figure className="plan">
       <p className="scan">
@@ -61,34 +63,26 @@ export function Pre(props: PreProps) {
       </dl>
       <details>
         <summary>Full plan</summary>
-        <pre {...props} tabIndex={0} />
+        <pre {...props} className="more-right" tabIndex={0} />
       </details>
     </figure>
   );
 }
 
 function CodeBlock(props: PreProps) {
-  const [copied, setCopied] = useState(false);
-
-  async function copyCode() {
-    await navigator.clipboard.writeText(
-      getTextContent(props.children).trimEnd(),
-    );
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1200);
-  }
+  const { result, copy } = useCopy();
+  const code = useRef<HTMLPreElement>(null);
 
   return (
     <div className="code-block">
-      <button
-        type="button"
+      <CopyButton
         className="code-copy"
-        onClick={copyCode}
-        aria-label={copied ? "Code copied" : "Copy code"}
-      >
-        {copied ? "Copied" : "Copy"}
-      </button>
-      <pre {...props} />
+        result={result}
+        onClick={() =>
+          copy(getTextContent(props.children).trimEnd(), code.current)
+        }
+      />
+      <pre {...props} ref={code} />
     </div>
   );
 }

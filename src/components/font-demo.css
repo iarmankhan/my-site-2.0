@@ -44,27 +44,56 @@
   43%,
   80%,
   100% {
-    font-variation-settings: "LIFE" 0, "BLNK" 0;
+    font-variation-settings:
+      "LIFE" 0,
+      "BLNK" 0;
   }
   20%,
   60% {
-    font-variation-settings: "LIFE" 100, "BLNK" 0;
+    font-variation-settings:
+      "LIFE" 100,
+      "BLNK" 0;
   }
   41.5%,
   81.5% {
-    font-variation-settings: "LIFE" 0, "BLNK" 100;
+    font-variation-settings:
+      "LIFE" 0,
+      "BLNK" 100;
   }
   83% {
-    font-variation-settings: "LIFE" 0, "BLNK" 0;
+    font-variation-settings:
+      "LIFE" 0,
+      "BLNK" 0;
   }
 }
 
+/* Their purple is too light on paper and too dark at night. */
+@font-palette-values --font-demo-day {
+  font-family:
+    "Font demo ligature", "Font demo colour", "Font demo boundary",
+    "Font demo generated", "Font demo table", "Font demo counting",
+    "Font demo neuron";
+  override-colors: 1 #6f3fe0;
+}
+@font-palette-values --font-demo-night {
+  font-family:
+    "Font demo ligature", "Font demo colour", "Font demo boundary",
+    "Font demo generated", "Font demo table", "Font demo counting",
+    "Font demo neuron";
+  override-colors: 1 #b9a0ff;
+}
+.dark .font-demo {
+  --computed: #b9a0ff;
+  font-palette: --font-demo-night;
+}
+
 .font-demo {
-  /* The purple the fonts draw their answers in. */
-  --computed: #8c5cf5;
+  /* The purple the fonts draw their answers in, dark enough to read. */
+  --computed: #6f3fe0;
+  font-palette: --font-demo-day;
   --cell: 44px;
   margin: 1.75em 0 2.25em;
-  font-size: 14px;
+  font-size: var(--text-small);
   line-height: 1.5;
 
   .font-demo-icon {
@@ -81,10 +110,15 @@
     justify-content: space-between;
     gap: 16px;
     color: var(--soft);
-    font-size: 13px;
 
     a .font-demo-icon {
       margin: 0 4px;
+    }
+
+    /* Taller to the finger than it looks. */
+    a {
+      padding-block: 12px;
+      margin-right: 4px;
     }
 
     label .font-demo-icon {
@@ -95,7 +129,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      min-height: 40px;
+      min-height: 44px;
       cursor: pointer;
     }
 
@@ -103,14 +137,14 @@
       appearance: none;
       width: 36px;
       height: 20px;
-      border: 1px solid var(--soft);
+      border: 1.5px solid var(--soft);
       border-radius: 10px;
       background: radial-gradient(
           circle,
           var(--soft) 6px,
           transparent 6.5px
-        )
-        -8px 50% / 100% 100% no-repeat;
+        ) -8px
+        50% / 100% 100% no-repeat;
       cursor: pointer;
       transition: background-position 160ms ease;
     }
@@ -130,8 +164,8 @@
   .font-demo-stage {
     display: flex;
     align-items: center;
-    border: 1px solid var(--rule);
-    border-radius: 8px;
+    border: var(--border);
+    border-radius: var(--round-box);
     background: var(--surface);
     transition: background-color 160ms ease;
   }
@@ -166,9 +200,10 @@
   textarea {
     display: block;
     width: 100%;
-    border-radius: 7px;
+    border-radius: 11px;
     background: none;
     font: inherit;
+    font-palette: inherit;
     font-feature-settings: inherit;
     letter-spacing: inherit;
     resize: none;
@@ -195,9 +230,10 @@
     /* The tall poses are cut off in Chrome if the height isn't the line's. */
     height: auto;
     padding: 0 48px 0 18px;
-    border-radius: 7px;
+    border-radius: 11px;
     background: none;
     font: inherit;
+    font-palette: inherit;
     font-feature-settings: inherit;
     letter-spacing: inherit;
   }
@@ -248,27 +284,13 @@
   .font-demo-tries {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 12px 8px;
     margin-top: 12px;
 
     button {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      min-height: 34px;
-      padding: 4px 12px;
-      border: 1px solid var(--rule);
-      border-radius: 6px;
-      font-size: 13px;
-      cursor: pointer;
-      transition:
-        color 160ms ease,
-        border-color 160ms ease;
-    }
-
-    button:hover {
-      border-color: var(--blue);
-      color: var(--blue);
+      gap: 8px;
     }
   }
 
@@ -276,9 +298,8 @@
     display: flex;
     gap: 8px;
     min-height: 1.6em;
-    margin: 10px 0 16px;
+    margin: 12px 0 16px;
     color: var(--soft);
-    font-size: 14px;
     line-height: 1.6;
   }
 
@@ -300,7 +321,7 @@
     display: grid;
     width: max-content;
     min-width: 100%;
-    font-size: 13px;
+    font-size: var(--text-code);
   }
 
   [data-highlighted-line] {
@@ -325,9 +346,9 @@
     align-items: center;
     gap: 6px;
     width: fit-content;
-    margin-bottom: 8px;
+    min-height: 44px;
     color: var(--soft);
-    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
   }
 
@@ -366,7 +387,7 @@
       width: 10em;
       color: var(--soft);
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: var(--text-code);
       font-weight: 400;
       text-align: left;
     }
@@ -393,11 +414,11 @@
     > * {
       display: grid;
       place-content: center;
-      border: 1px solid var(--rule);
-      border-radius: 6px;
+      border: var(--border);
+      border-radius: var(--round-small);
       background: var(--bg);
       color: var(--soft);
-      font-size: 13px;
+      font-size: var(--text-code);
       font-variant-numeric: tabular-nums;
     }
 
@@ -459,10 +480,6 @@
 
     .font-demo-stage .font-demo-pixels {
       padding-bottom: 0;
-    }
-
-    .font-demo-tries button {
-      min-height: 40px;
     }
 
     /* Room for two lines, so a longer note doesn't push the article down. */

@@ -1,40 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { companion } from "@/character/companion";
+import { CopyButton } from "@/components/copy-button";
 import { sound } from "@/lib/sound/sound";
-
-type Result = "Copied" | "Selected";
+import { useCopy } from "@/lib/use-copy";
 
 /** Copies my address. Where that is not allowed, it selects the address instead. */
 export function CopyEmail({ email }: { email: string }) {
-  const [result, setResult] = useState<Result | null>(null);
+  const { result, copy } = useCopy();
 
-  useEffect(() => {
-    if (!result) return;
-    const timer = setTimeout(() => setResult(null), 2200);
-    return () => clearTimeout(timer);
-  }, [result]);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(email);
+  async function copyEmail() {
+    const done = await copy(email, document.getElementById("contact-email"));
+    if (done === "Copied") {
       sound.play({ name: "copied" });
       companion.celebrate();
-      setResult("Copied");
-    } catch {
-      const address = document.getElementById("contact-email");
-      if (address) window.getSelection()?.selectAllChildren(address);
+    } else {
       companion.point("email");
       companion.react("sad", 1300);
-      setResult("Selected");
     }
   }
 
-  return (
-    <button type="button" className="copy" onClick={copy}>
-      <span role="status">{result}</span>
-      {!result && "Copy"}
-    </button>
-  );
+  return <CopyButton result={result} onClick={copyEmail} />;
 }

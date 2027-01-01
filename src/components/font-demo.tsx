@@ -96,7 +96,12 @@ function RuleLines({
 }) {
   return (
     <div className="font-demo-code" data-rehype-pretty-code-figure="">
-      <pre tabIndex={0} role="region" aria-label={`Rules in ${file}`}>
+      <pre
+        className="more-right"
+        tabIndex={0}
+        role="region"
+        aria-label={`Rules in ${file}`}
+      >
         <code>
           {lines.map((line, index) => (
             <span
@@ -334,6 +339,7 @@ export function FontDemo({ name }: { name: FontDemoName }) {
           <button
             key={attempt.label}
             type="button"
+            className="small-button"
             onClick={() => type(attempt.text, attempt)}
           >
             {attempt.label}
@@ -341,7 +347,11 @@ export function FontDemo({ name }: { name: FontDemoName }) {
         ))}
         {/* The neuron's first button already types its sample. */}
         {name !== "neuron" && (
-          <button type="button" onClick={() => type(demo.sample, demo)}>
+          <button
+            type="button"
+            className="small-button"
+            onClick={() => type(demo.sample, demo)}
+          >
             <Icon name="reset" />
             Start over
           </button>

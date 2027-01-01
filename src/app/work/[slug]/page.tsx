@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Fragment } from "react";
 import { AllWork } from "@/components/work/all-work";
-import { Mark } from "@/components/site/mark";
+import { ReadNext } from "@/components/read-next";
 import { caseStudies, getCaseStudy } from "@/data/case-studies";
 import { pageMetadata } from "@/lib/seo";
 
@@ -50,11 +49,11 @@ export default async function StoryPage({ params }: Props) {
           </Fragment>
         ))}
       </div>
-      <p className="onward">
-        <Link href={`/work/${next.slug}`}>
-          <Mark>Next: {next.name}</Mark>
-        </Link>
-      </p>
+      <ReadNext
+        href={`/work/${next.slug}`}
+        title={next.name}
+        line={next.line}
+      />
     </>
   );
 }
