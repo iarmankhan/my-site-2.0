@@ -55,9 +55,14 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 #say{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #nogl{position:fixed;inset:0;display:none;place-items:center;color:var(--cream);font-size:20px;padding:32px;text-align:center;margin:0}
 @media (prefers-reduced-motion:reduce){#sample,#sample.up{transition:opacity .15s}}
+#home{position:fixed;z-index:2;left:max(16px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));min-height:44px;display:flex;align-items:center;color:#043947;font-weight:400;font-size:17px;text-decoration:none}
+#home:hover{text-decoration:underline;text-underline-offset:4px}#home:focus-visible{outline:3px solid var(--cream);outline-offset:4px;border-radius:8px}
+.framed #home{display:none}
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.toggle("framed",self!==top)</script>
+<a id="home" href="/">← Arman Khan</a>
 <canvas id="stage" aria-hidden="true"></canvas>
 <div id="kPump" class="key" tabindex="0" role="slider" aria-label="Hand pump. Space pumps, arrow down lets air out." aria-valuemin="0" aria-valuemax="100" aria-valuenow="24"></div>
 <div id="kToy" class="key" tabindex="0" role="button" aria-label="Copy padding"></div>
