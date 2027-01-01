@@ -13,6 +13,7 @@ import { Mark } from "@/components/site/mark";
 import { openPath, roomPaths } from "@/lib/places";
 import { useNarrow } from "@/lib/use-media";
 import { usePastCurtain } from "@/lib/use-past-curtain";
+import { useZen } from "./zen-switch";
 
 interface Section {
   /** Where it is on the page, like `#check-the-plan`. */
@@ -24,7 +25,7 @@ interface Section {
 const READING_LINE = 140;
 
 /** Where you are in an essay: the section, and how much you have read. */
-function useReading(sections: Section[]) {
+function useReading(sections: Section[], zen: boolean) {
   const nav = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
 
@@ -66,7 +67,8 @@ function useReading(sections: Section[]) {
       window.removeEventListener("scroll", soon);
       window.removeEventListener("resize", soon);
     };
-  }, [sections]);
+    // The other layout puts every heading somewhere else.
+  }, [sections, zen]);
 
   return { nav, at };
 }
@@ -74,7 +76,8 @@ function useReading(sections: Section[]) {
 /** The way back and the sections: a bar along the top, or a list beside the text where there is room. */
 export function EssayNav({ sections }: { sections: Section[] }) {
   const narrow = useNarrow();
-  const { nav, at } = useReading(sections);
+  const zen = useZen();
+  const { nav, at } = useReading(sections, zen);
   const past = usePastCurtain();
   const contents = useRef<HTMLDetailsElement>(null);
   const stops = [{ url: "#view", title: "Start" }, ...sections];
@@ -82,6 +85,8 @@ export function EssayNav({ sections }: { sections: Section[] }) {
   const close = () => {
     if (contents.current) contents.current.open = false;
   };
+  // Zen mode hides the list, so it should not be open when you come back.
+  useEffect(close, [zen]);
   useEffect(() => {
     const away = ({ target }: PointerEvent) => {
       if (!contents.current?.contains(target as Node)) close();

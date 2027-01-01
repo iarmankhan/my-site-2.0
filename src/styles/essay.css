@@ -261,7 +261,7 @@
   .rail :focus-visible {
     outline-offset: -1px;
   }
-  .note {
+  :root:not([data-zen]) .note {
     float: right;
     clear: right;
     flex-direction: column-reverse;
@@ -270,10 +270,10 @@
     width: var(--note);
     margin-right: calc(-28px - var(--note));
   }
-  .prose .note {
+  :root:not([data-zen]) .prose .note {
     margin-top: 0;
   }
-  .note svg {
+  :root:not([data-zen]) .note svg {
     width: 78px;
     height: 74px;
     margin: 6px 0 0 2px;

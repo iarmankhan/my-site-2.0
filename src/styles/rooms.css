@@ -14,7 +14,11 @@
     --head: 158px;
     /* What stays of it once the curtain has scrolled away: the way back. */
     --bar: 48px;
-    --top: env(safe-area-inset-top, 0px);
+    /*
+     * The notch, at most as tall as they come. In-app browsers such as X's add
+     * room for a bar of their own, which would stay blank above the way back.
+     */
+    --top: min(env(safe-area-inset-top, 0px), 62px);
   }
   .aside {
     display: none;
@@ -286,7 +290,8 @@
   /* Both knobs hang from the curtain, and the light ends just above the way back. */
   [data-room="open"] #settings {
     --hem: calc(var(--top) + 40px);
-    z-index: 3;
+    /* Over the way back, when you pull a knob down that far. */
+    z-index: 4;
     inset: 0 auto auto 10px;
     color: var(--on-cloth);
   }

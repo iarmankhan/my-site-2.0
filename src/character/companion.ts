@@ -71,6 +71,10 @@ class Companion {
   celebrate() {
     this.tiny?.celebrate();
   }
+  /** Zen mode is on or off: he leaves, or comes back. */
+  stepAside() {
+    this.tiny?.stepAside();
+  }
   nightfall(dark: boolean) {
     this.tiny?.nightfall(dark);
   }

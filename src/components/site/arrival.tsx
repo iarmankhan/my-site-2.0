@@ -3,7 +3,9 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { companion } from "@/character/companion";
+import { turnZen } from "@/components/essay/turn-zen";
 import { NARROW } from "@/lib/breakpoints";
+import { isTyping } from "@/lib/is-typing";
 import {
   isRoomDoor,
   OPEN_PARAM,
@@ -12,6 +14,8 @@ import {
   rooms,
   type Place,
 } from "@/lib/places";
+import { sound } from "@/lib/sound/sound";
+import { zen } from "@/lib/zen";
 import { useGo } from "./door";
 import { useWhereabouts } from "./place";
 import { playWay } from "./sounds";
@@ -111,10 +115,19 @@ export function Arrival() {
 
   useEffect(() => {
     const leave = (event: KeyboardEvent) => {
-      const typing =
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      // Out of zen mode first. Only the next one leaves the essay.
+      if (place.page === "essay" && zen.isOn()) {
+        if (event.isComposing || isTyping(event.target)) return;
+        sound.play({ name: "cord" });
+        turnZen(false);
+        return;
+      }
+      if (
         event.target instanceof Element &&
-        event.target.matches("input, textarea");
-      if (event.key !== "Escape" || event.defaultPrevented || typing) return;
+        event.target.matches("input, textarea")
+      )
+        return;
       const narrow = window.matchMedia(NARROW).matches;
       const up = pathUp(place, collection, { narrow, open });
       if (!up) return;
