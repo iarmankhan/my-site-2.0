@@ -190,16 +190,15 @@ export class Fidgets {
 
   private async glance() {
     const { gaze } = this.tiny;
-    const unwatched = () => Date.now() - gaze.pointedAt > 2500;
-    if (!unwatched()) return;
+    if (!gaze.unwatched) return;
     const side = Math.random() < 0.5 ? -1 : 1;
-    gaze.look(6 * side, between(-1.5, 1.5));
+    gaze.wander(side, between(-0.4, 0.4));
     await pause(between(500, 1100));
-    if (unwatched() && Math.random() < 0.5) {
-      gaze.look(-5 * side, between(-2, 1));
+    if (gaze.unwatched && Math.random() < 0.5) {
+      gaze.wander(-0.8 * side, between(-0.6, 0.3));
       await pause(between(400, 900));
     }
-    if (unwatched()) gaze.rest();
+    if (gaze.unwatched) gaze.rest();
   }
 
   private nod(deg: number, ms: number) {

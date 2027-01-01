@@ -17,6 +17,18 @@ import {
 } from "./draw";
 import { star } from "./scenery";
 
+/** Between his eyes, then a step to the right and one down: invisible points that tell where the head is on the screen and how it is turned. */
+export const eyeMarks = [
+  { x: 220, y: 142 },
+  { x: 270, y: 142 },
+  { x: 220, y: 192 },
+] as const;
+/** The middle of his right eye and of his left, as drawn. */
+export const eyeCenters = [
+  { x: 186, y: 142 },
+  { x: 254, y: 142 },
+] as const;
+
 /** His head without hair, glasses or an expression, which goes into the empty .face group. */
 export function portrait() {
   const ear =
@@ -56,6 +68,12 @@ export function portrait() {
       "M156 175L188 199Q202 209 220 209Q237 209 251 199L281 177",
       ink,
       2.55,
+    ) +
+    group(
+      eyeMarks
+        .map(({ x, y }) => `<circle cx="${x}" cy="${y}" r="1"/>`)
+        .join(""),
+      'class="marks" fill="none" stroke="none"',
     ) +
     line("M213 190l2 3m1-3 2 4m2-4 1 3m3-3v3m3-4v2", "#2b2126", 1.8) +
     mirror(
@@ -107,19 +125,6 @@ export const moods = [
 ] as const;
 export type Mood = (typeof moods)[number];
 
-/** How far the pupils may follow you, sideways and up or down, before they would leave the eye. */
-export const reach: Partial<Record<Mood, readonly [number, number]>> = {
-  smile: [1, 1],
-  wink: [1, 1],
-  surprised: [0.75, 0.6],
-  thinking: [0.55, 0.5],
-  smug: [0.6, 0.12],
-  focused: [0.5, 0.15],
-  love: [0.5, 0.4],
-  sad: [0.7, 0.5],
-  calm: [1, 1],
-};
-
 /** How far his head leans with each mood, in degrees. */
 export const lean: Partial<Record<Mood, number>> = {
   thinking: -4,
@@ -133,10 +138,16 @@ export const lean: Partial<Record<Mood, number>> = {
   dizzy: 5,
 };
 
-/** `still` is the white or the lid and stays put. `pupil` follows you. */
+/** `still` is the white and stays put. `pupil` is drawn in the middle of the eye and follows you. */
 interface Eye {
   still: string;
   pupil: string;
+  /** How far the pupil can go, sideways and up or down, before it would leave the eye. */
+  reach: readonly [number, number];
+  /** Where the pupil is when nothing has his attention. */
+  rest?: readonly [number, number];
+  /** An upper lid over the pupil. It opens as he looks up. */
+  lid?: string;
 }
 
 const gleam =
@@ -144,15 +155,16 @@ const gleam =
   dot(188, 138, 2.3, "#fff") +
   dot(184, 147, 1.3, "#ab7356");
 const bead = dot(186, 142, 8) + dot(188, 139, 2.4, paper);
-const lid = (d: string, width: number): Eye => ({
+const shut = (d: string, width: number): Eye => ({
   still: line(d, ink, width),
   pupil: "",
+  reach: [0, 0],
 });
-const open: Eye = { still: "", pupil: gleam };
-const closed = lid("M172 141q13 13 27 0", 3.8);
-const happy = lid("M173 147q12-19 26-1", 4.2);
-const squeezed = lid("M177 134l20 9-19 7", 3.9);
-const swirl = lid(
+const open: Eye = { still: "", pupil: gleam, reach: [9, 6.5] };
+const closed = shut("M172 141q13 13 27 0", 3.8);
+const happy = shut("M173 147q12-19 26-1", 4.2);
+const squeezed = shut("M177 134l20 9-19 7", 3.9);
+const swirl = shut(
   "M199 149C192 161 169 154 173 139S200 126 197 141S180 151 181 142Q183 135 189 141",
   3.2,
 );
@@ -163,18 +175,39 @@ const wide: Eye = {
     'stroke-width="2.1"',
   ),
   pupil: dot(186, 142, 5.4) + dot(188, 140, 1.6, paper),
+  reach: [8, 8],
 };
+const narrowed = path(
+  "M172 142C172 130 200 130 200 142C200 154 172 154 172 142Z",
+  paper,
+  'stroke-width="1.6"',
+);
 const half: Eye = {
-  still: path("M172 140q11 17 26-1Z", paper, 'stroke-width="1.6"'),
-  pupil: dot(186, 142.5, 5),
+  still: narrowed,
+  pupil: dot(186, 142, 5),
+  reach: [8, 4.6],
+  lid: wash("M170 126H202V139H170Z", skin) + line("M171 139h29", ink, 3.8),
 };
 const grim: Eye = {
-  still: wash("M172 136L201 140Q183 160 172 136Z", paper),
-  pupil: dot(187, 143.5, 5.4),
+  still: narrowed,
+  pupil: dot(186, 142, 5.2),
+  reach: [8, 4.6],
+  lid:
+    wash("M169 124H203V139.5L171 135.5Z", skin) +
+    line("M171 135.5l30 4", ink, 3.8),
 };
-const up: Eye = { still: "", pupil: place(bead, "translate(-4 -4)") };
-const lowered: Eye = { still: "", pupil: place(bead, "translate(0 4)") };
-const smitten: Eye = { still: "", pupil: heart(186, 142, 1.22) };
+const up: Eye = {
+  still: "",
+  pupil: bead,
+  reach: [9, 7],
+  rest: [-4, -4],
+};
+const lowered: Eye = { still: "", pupil: bead, reach: [9, 7], rest: [0, 4] };
+const smitten: Eye = {
+  still: "",
+  pupil: heart(186, 142, 1.22),
+  reach: [7, 5],
+};
 
 const grin =
   path(
@@ -215,8 +248,6 @@ interface Expression {
   crooked?: boolean;
   /** The pupils keep their own highlight side, so both eyes look the same way. */
   parallel?: boolean;
-  /** Drawn over both eyes. */
-  lids?: string;
   tears?: string;
 }
 
@@ -248,13 +279,11 @@ const expressions: Record<Mood, Expression> = {
     mouth: line("M203 179q20 5 36-6m-2-2 4 5", ink, 3.1),
     brows: 13,
     crooked: true,
-    lids: line("M171 139h29", ink, 3.8),
   },
   focused: {
     left: grim,
     mouth: line("M203 179q18 2 34-1", ink, 3.1),
     brows: 4,
-    lids: line("M171 135.5l30 4", ink, 3.8),
   },
   love: { left: smitten, mouth: wideOpen, brows: -7 },
   sad: {
@@ -288,24 +317,33 @@ const expressions: Record<Mood, Expression> = {
 };
 const flip = "translate(440 0) scale(-1 1)";
 
+/**
+ * Both eyes of a mood. Laughing, winking and the like shut them, which is fine
+ * for a moment. `watching` keeps the rest of the face and opens the eyes.
+ */
+export function eyesOf(mood: Mood, watching = false): readonly [Eye, Eye] {
+  const { left, right = left } = expressions[mood];
+  const opened = (eye: Eye) => (watching && !eye.pupil ? open : eye);
+  return [opened(left), opened(right)];
+}
+export const shutsEyes = (mood: Mood) =>
+  eyesOf(mood).some(({ pupil }) => !pupil);
+
 /** Mouth, brows and eyes for a mood. */
-export function face(mood: Mood) {
-  const {
-    left,
-    right = left,
-    mouth,
-    brows,
-    crooked,
-    parallel,
-    lids,
-    tears = "",
-  } = expressions[mood];
-  const twin = place(right.pupil, parallel ? "translate(68 0)" : flip);
+export function face(mood: Mood, watching = false) {
+  const { mouth, brows, crooked, parallel, tears = "" } = expressions[mood];
+  const [left, right] = eyesOf(mood, watching);
+  const see = ({ rest: [x, y] = [0, 0] }: Eye, pupil: string) =>
+    group(pupil, `class="see" transform="translate(${x} ${y})"`);
+  const lid = (art = "") => art && group(art, 'class="lid"');
+  const same = parallel || (watching && shutsEyes(mood));
   const eyes =
     left.still +
     place(right.still, flip) +
-    group(left.pupil + twin, 'class="see"') +
-    (lids ? mirror(lids) : "");
+    see(left, left.pupil) +
+    see(right, place(right.pupil, same ? "translate(68 0)" : flip)) +
+    lid(left.lid) +
+    place(lid(right.lid), flip);
   const brow = wash(
     "M159 119Q167 111 182 111Q198 111 204 118Q205 122 199 120Q179 114 159 119Z",
     hair,

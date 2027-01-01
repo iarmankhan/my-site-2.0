@@ -66,7 +66,7 @@ export class Cargo {
     if (!next || this.still) return;
     this.element?.animate(LANDING, { duration: 600 });
     this.dip(295);
-    this.tiny.gaze.glanceUp();
+    this.tiny.gaze.up();
   }
 
   /** Retires the real thing from where it is in the air, even in the middle of a toss. */
@@ -123,7 +123,7 @@ export class Cargo {
     if (this.still) return flip();
     this.busy = true;
     this.tiny.react("surprised", 640);
-    this.tiny.gaze.up();
+    this.tiny.gaze.up(770);
     for (const animation of cargo.getAnimations()) animation.finish();
     cargo.style.transformBox = "fill-box";
     cargo.style.transformOrigin = "center";
@@ -160,7 +160,6 @@ export class Cargo {
         window.setTimeout(() => {
           if (!current()) return;
           this.busy = false;
-          this.tiny.gaze.rest();
           this.tiny.react("laugh", 900, "");
         }, 480);
       })
@@ -180,7 +179,7 @@ export class Cargo {
           { duration: 900, easing: "ease-in-out" },
         ),
       );
-    this.tiny.gaze.glanceUp();
+    this.tiny.gaze.up();
     this.tiny.react("surprised", 900);
   }
 

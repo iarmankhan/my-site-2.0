@@ -1,97 +1,149 @@
-import { reach } from "../art/face";
 import type { Timers } from "./timers";
 import type { Tiny } from "./tiny";
+import { Eyes, type Goal, type Point } from "./eyes";
 
-/** How far up he looks at something landing on his head. */
-const UP = -4.2;
+/** While you read he looks up at the pointer for this long after it moved. */
+const READING_MS = 1600;
+/** The eyes are measured again for this long after anything that could have moved him or you. */
+const AWAKE_MS = 900;
+const UP: Point = { x: 0, y: -1 };
 
-/** Where his eyes point. */
+/**
+ * Where his eyes point: something that just landed on his head, else your
+ * pointer or last touch, else whatever suits the page.
+ */
 export class Gaze {
-  private x = 0;
-  private y = 0;
   /** When you last moved the pointer. */
-  pointedAt = 0;
+  pointedAt = -Infinity;
+  private readonly eyes: Eyes;
+  private pointer?: Point;
+  /** Without a pointer to follow. */
+  private idle: Point = { x: 0, y: 0 };
+  /** Somewhere he glances on his own. */
+  private wandering?: Point;
+  private lookingUp = false;
   private sweep = 0;
+  private frame = 0;
+  private lastFrame = 0;
+  private awakeUntil = 0;
 
   constructor(
     private readonly tiny: Tiny,
     private readonly timers: Timers,
-  ) {}
-
-  private get lookingUp() {
-    return this.y === UP;
+  ) {
+    this.eyes = new Eyes(() => tiny.rig.part("tilt"));
   }
 
-  look(x: number, y: number) {
-    this.x = x;
-    this.y = y;
-    const [across, down] = reach[this.tiny.mood] ?? [0, 0];
-    const pupils = this.tiny.rig
-      .part("tilt")
-      .querySelector<SVGGElement>(".see");
-    if (pupils)
-      pupils.style.transform = `translate(${x * across}px,${y * down}px)`;
+  stop() {
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
   }
 
-  refresh() {
-    this.look(this.x, this.y);
+  private get goal(): Goal {
+    if (this.lookingUp) return { toward: UP };
+    if (this.wandering) return { toward: this.wandering };
+    if (this.pointer && this.follows) return { at: this.pointer };
+    return { toward: this.idle };
+  }
+  private get follows() {
+    return (
+      !this.tiny.media.still.matches &&
+      (this.tiny.place.page !== "essay" ||
+        performance.now() - this.pointedAt < READING_MS)
+    );
+  }
+  /** You have not moved for a while, so he may look around. */
+  get unwatched() {
+    return performance.now() - this.pointedAt > 8000;
+  }
+
+  /* All of these only set what he looks at. The eyes follow in `tick`. */
+
+  follow(pointer: Point) {
+    this.pointer = pointer;
+    this.wandering = undefined;
+    this.pointedAt = performance.now();
+    this.timers.set("read", () => this.wake(), READING_MS);
+    this.wake();
+  }
+
+  /** The pointer left the window. */
+  lose() {
+    this.pointer = undefined;
+    this.rest();
+  }
+
+  /** Somewhere else for a moment, if you leave him alone. */
+  wander(x: number, y: number) {
+    this.wandering = { x, y };
+    this.wake();
   }
 
   /** At the page, or straight at you where there is nothing to read. */
   rest() {
     const { place, media, room } = this.tiny;
-    if (place.page === "essay") this.look(0, 3.2);
+    this.wandering = undefined;
+    if (place.page === "essay") this.idle = { x: 0, y: 1 };
     else if (media.narrow.matches)
-      room === "home" ? this.look(0, 0) : this.look(-1.5, 3);
+      this.idle = room === "home" ? { x: 0, y: 0 } : { x: -0.25, y: 0.9 };
     else
-      this.look(
-        room === "home" || room === "experience" ? 0 : -5,
-        room === "home" ? 0 : 1.2,
-      );
+      this.idle = {
+        x: room === "home" || room === "experience" ? 0 : -0.8,
+        y: room === "home" ? 0 : 0.35,
+      };
+    this.wake();
   }
 
-  up() {
-    this.look(0, UP);
-  }
-
-  glanceUp() {
+  /** At something landing on his head. */
+  up(ms = 520) {
     if (this.tiny.media.still.matches) return;
-    if (this.lookingUp) this.rest();
-    const { x, y } = this;
-    this.up();
+    this.lookingUp = true;
     this.timers.set(
       "glance",
       () => {
-        if (this.lookingUp) this.look(x, y);
+        this.lookingUp = false;
+        this.wake();
       },
-      520,
+      ms,
     );
-  }
-
-  follow(event: PointerEvent) {
-    const { media, rig, place, stage } = this.tiny;
-    if (media.still.matches || event.pointerType === "touch") return;
-    this.pointedAt = Date.now();
-    // While you read he reads too, unless you point at him.
-    if (
-      place.page === "essay" &&
-      event.clientX < stage.getBoundingClientRect().x
-    )
-      return;
-    if (this.lookingUp) return;
-    const eyes = rig.part("tilt").querySelector(".eyes");
-    if (!eyes) return;
-    const box = eyes.getBoundingClientRect();
-    const dx = event.clientX - (box.x + box.width / 2);
-    const dy = event.clientY - (box.y + box.height / 2);
-    const distance = Math.max(95, Math.hypot(dx, dy));
-    this.look((6 * dx) / distance, (3.2 * dy) / distance);
+    this.wake();
   }
 
   /** His eyes move along the line he is reading. */
   readAlong() {
-    if (this.y <= 2.4) return;
+    if (this.pointer && this.follows) return;
     this.sweep = (this.sweep + 1) % 5;
-    this.look(-3.4 + this.sweep * 1.7, 3.2);
+    this.idle = { x: -0.6 + this.sweep * 0.3, y: 0.9 };
+    this.wake();
+  }
+
+  /** The face was drawn again. It starts with the eyes where they were. */
+  refresh() {
+    this.step(0);
+    this.wake();
+  }
+
+  /** He or you moved, so the line between you may have changed. */
+  wake() {
+    if (this.tiny.media.still.matches) {
+      this.step();
+      return;
+    }
+    this.awakeUntil = performance.now() + AWAKE_MS;
+    if (this.frame) return;
+    this.lastFrame = performance.now();
+    this.frame = requestAnimationFrame(this.tick);
+  }
+
+  private readonly tick = (now: number) => {
+    const dt = Math.min(0.05, Math.max(0, now - this.lastFrame) / 1000);
+    this.lastFrame = now;
+    const arrived = this.step(dt);
+    this.frame =
+      arrived && now > this.awakeUntil ? 0 : requestAnimationFrame(this.tick);
+  };
+
+  private step(dt?: number) {
+    return this.eyes.step(this.goal, this.tiny.mood, this.tiny.watching, dt);
   }
 }

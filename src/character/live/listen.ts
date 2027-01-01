@@ -21,11 +21,22 @@ export function listen(tiny: Tiny, signal: AbortSignal) {
   followRoomLinks(tiny, signal);
   followScroll(tiny, signal);
 
-  const { gaze, media, stage } = tiny;
+  const { gaze, media } = tiny;
   const passive = { signal, passive: true };
-  document.addEventListener("pointermove", (e) => gaze.follow(e), passive);
-  for (const edge of [document.documentElement, stage])
-    edge.addEventListener("pointerleave", () => gaze.rest(), passive);
+  // A tap counts as well, and he goes on looking at it.
+  for (const type of ["pointermove", "pointerdown"] as const)
+    window.addEventListener(
+      type,
+      ({ clientX: x, clientY: y }) => gaze.follow({ x, y }),
+      passive,
+    );
+  document.documentElement.addEventListener(
+    "pointerleave",
+    // A finger leaves whenever it is lifted.
+    ({ pointerType }) => pointerType === "mouse" && gaze.lose(),
+    passive,
+  );
+  window.addEventListener("scroll", () => gaze.wake(), passive);
   media.still.addEventListener("change", () => tiny.motionChanged(), {
     signal,
   });

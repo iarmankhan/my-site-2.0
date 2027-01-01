@@ -1,6 +1,7 @@
 import { extras, glasses, headphones, headwear, shirt } from "../art/clothes";
 import { body, group, place as at } from "../art/draw";
-import { face, portrait, reach } from "../art/face";
+import { face, portrait } from "../art/face";
+import { Eyes, type Goal } from "../live/eyes";
 import type { Media } from "../live/media";
 import type { Tiny } from "../live/tiny";
 import { HEADPHONES } from "../wardrobe";
@@ -65,7 +66,9 @@ export class Hanging {
   private readonly lower = new Spring(120, 13);
   /** 1 when his left hand has let go to wave. */
   private readonly loose = new Spring(90, 13);
-  private readonly eye: Point = { x: 0, y: 0 };
+  private readonly eyes = new Eyes(() => this.part.him);
+  /** How far his glasses follow his eyes, in pixels. */
+  private readonly lean: Point = { x: 0, y: 0 };
 
   private readonly part: Record<LayerName, SVGGElement>;
   private readonly veil: HTMLElement;
@@ -74,7 +77,7 @@ export class Hanging {
   private width = 0;
   /** Seconds he has been hanging there. Everything below is measured in it. */
   private clock = 0;
-  private target?: Point;
+  private watched?: Point;
   private watchUntil = 0;
   private waveUntil = 0;
   private arrivedAt = 0;
@@ -147,14 +150,20 @@ export class Hanging {
     this.want();
   }
 
+  private get mood() {
+    const { mood } = this.tiny;
+    return mood === "calm" ? "smile" : mood;
+  }
+
   /** The same mood as the big drawing, turned over with him. A small closed smile reads as a frown upside down, so he grins. The doodle beside him stays upright. */
   feel() {
-    const { mood, doodle } = this.tiny;
+    const { doodle, watching } = this.tiny;
+    // The stylesheet blinks .eyes. Here the lids are drawn with everything else.
     this.part.him.querySelector(".face")!.innerHTML = face(
-      mood === "calm" ? "smile" : mood,
-    )
-      .replace('class="see"', 'data-hang="pupils"')
-      .replace('class="eyes"', 'data-hang="lids"');
+      this.mood,
+      watching,
+    ).replace('class="eyes"', 'data-hang="lids"');
+    this.look(0);
     this.part.fx.innerHTML = doodle && `<g class="pop">${doodle}</g>`;
     if (!this.still) this.blinkEnd = this.clock + 0.12;
     else if (this.live) this.settle();
@@ -208,14 +217,14 @@ export class Hanging {
     for (const type of ["pointermove", "pointerdown"] as const)
       window.addEventListener(
         type,
-        (e) => this.watch({ x: e.clientX, y: e.clientY }, 1.6),
+        (e) => this.watch({ x: e.clientX, y: e.clientY }, 3),
         passive,
       );
     // A scrolling finger stops sending pointer events but keeps sending touches.
     window.addEventListener(
       "touchmove",
       ({ touches: [touch] }) =>
-        this.watch({ x: touch.clientX, y: touch.clientY }, 1.1),
+        this.watch({ x: touch.clientX, y: touch.clientY }, 2),
       passive,
     );
     window.addEventListener("scroll", () => this.scrolled(), passive);
@@ -232,7 +241,7 @@ export class Hanging {
             x: event.clientX || box.left + 80,
             y: event.clientY || box.top + box.height / 2,
           },
-          0.9,
+          2,
         );
         if (target.dataset.item && this.tiny.place.page === "contact")
           this.wave();
@@ -284,7 +293,7 @@ export class Hanging {
 
   private watch(target: Point, seconds: number) {
     if (!this.live || this.still) return;
-    this.target = target;
+    this.watched = target;
     this.watchUntil = this.clock + seconds;
     this.wake();
   }
@@ -330,14 +339,13 @@ export class Hanging {
     this.lastFrame = now;
     this.step(dt);
     this.draw();
+    // After he is drawn, since they are measured from where his head is now.
+    this.look(dt);
   };
 
   /** One finished picture, for when he should not move. */
   private settle() {
     if (!this.width) return;
-    const { x, y } = this.aim();
-    this.eye.x = x;
-    this.eye.y = y;
     this.swing.x = 5;
     this.blinkEnd = 0;
     for (const spring of [
@@ -350,6 +358,7 @@ export class Hanging {
       spring.set();
     this.hoist.x = this.hoist.to;
     this.draw();
+    this.look();
   }
 
   /** The line you are probably on, or now and then at you. */
@@ -373,25 +382,28 @@ export class Hanging {
     };
   }
 
-  /** Where he looks: your finger or what you tapped, then the page. */
-  private aim() {
-    const at = this.clock < this.watchUntil ? this.target : this.reading();
-    if (!at) return { x: 0, y: 0, side: 0 };
-    const side = clamp((at.x - this.middle) / (this.width * 0.55), -1, 1);
-    const down = clamp((at.y - 100) / (window.innerHeight * 0.55), -0.4, 1);
-    return { x: side * 12, y: down * 13, side };
+  /** Your finger or what you tapped, then the page. Undefined is straight at you. */
+  private get target() {
+    return this.clock < this.watchUntil ? this.watched : this.reading();
+  }
+
+  private look(dt?: number) {
+    const at = this.target;
+    const goal: Goal = at ? { at } : { toward: { x: 0, y: 0 } };
+    this.eyes.step(goal, this.mood, this.tiny.watching, dt);
   }
 
   private step(dt: number) {
     this.clock += dt;
     const { clock } = this;
-    const aim = this.aim();
+    const at = this.target ?? { x: this.middle, y: 100 };
+    const side = clamp((at.x - this.middle) / (this.width * 0.55), -1, 1);
+    const down = clamp((at.y - 100) / (window.innerHeight * 0.55), -0.4, 1);
     const ease = 1 - Math.exp(-dt * 15);
-    this.eye.x += (aim.x - this.eye.x) * ease;
-    this.eye.y += (aim.y - this.eye.y) * ease;
+    this.lean.x += (side * 2.6 - this.lean.x) * ease;
+    this.lean.y += (down * 2.6 - this.lean.y) * ease;
     this.loose.to = clock < this.waveUntil ? 1 : 0;
-    this.swing.to =
-      -aim.side * 8 + Math.sin(clock * 1.5) * 1.7 + this.loose.x * 7;
+    this.swing.to = -side * 8 + Math.sin(clock * 1.5) * 1.7 + this.loose.x * 7;
     this.line.to = Math.sin(clock * 1.2 + 1) * 2;
     if (clock > this.fidgetAt) this.fidget();
     if (clock > this.blinkAt) {
@@ -479,7 +491,7 @@ export class Hanging {
       `translate(${middle - 80} ${HEM + 46 - this.hoist.x * 0.5 + loose.x * 30}) scale(.54)`,
     );
     this.veil.style.transform = `translateY(${-this.hoist.x}px)`;
-    this.drawEyes(tilt);
+    this.drawFace(tilt);
     this.drawString();
   }
 
@@ -532,28 +544,22 @@ export class Hanging {
     };
   }
 
-  private drawEyes(tilt: number) {
+  private drawFace(tilt: number) {
     const inside = (name: string) =>
       this.part.him.querySelector(`[data-hang="${name}"]`);
-    const [across, down] = reach[this.tiny.mood] ?? [0, 0];
+    const lids = this.clock < this.blinkEnd ? 0.1 : 1;
+    const middle = 142 + this.eyes.down;
+    inside("lids")?.setAttribute(
+      "transform",
+      `translate(0 ${middle}) scale(1 ${lids}) translate(0 ${-middle})`,
+    );
     // Screen directions into his upside-down head.
     const cos = Math.cos(tilt + Math.PI);
     const sin = Math.sin(tilt + Math.PI);
-    const x = this.eye.x * cos + this.eye.y * sin;
-    const y = -this.eye.x * sin + this.eye.y * cos;
-    const lids = this.clock < this.blinkEnd ? 0.1 : 1;
-    const lid = 142 + y * down;
-    inside("pupils")?.setAttribute(
-      "transform",
-      `translate(${(x * across).toFixed(2)} ${(y * down).toFixed(2)})`,
-    );
-    inside("lids")?.setAttribute(
-      "transform",
-      `translate(0 ${lid}) scale(1 ${lids}) translate(0 ${-lid})`,
-    );
+    const { x, y } = this.lean;
     inside("specs")?.setAttribute(
       "transform",
-      `translate(${(x * 0.22).toFixed(2)} ${(y * 0.2).toFixed(2)})`,
+      `translate(${(x * cos + y * sin).toFixed(2)} ${(y * cos - x * sin).toFixed(2)})`,
     );
   }
 

@@ -212,7 +212,7 @@ export const props: Record<PropId, (after: boolean) => string> = {
       group(
         portrait().replace(
           '<g class="face"></g>',
-          face(b ? "laugh" : "smile").replace('class="see"', ""),
+          face(b ? "laugh" : "smile").replaceAll('class="see"', ""),
         ) +
           headwear(b ? 1 : 0) +
           glasses(),

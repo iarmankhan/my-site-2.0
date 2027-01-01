@@ -8,7 +8,7 @@ import {
   type Room,
 } from "@/lib/places";
 import { stances, isSitting, type Stance } from "../arms";
-import { doodle, face, type Mood } from "../art/face";
+import { doodle, face, shutsEyes, type Mood } from "../art/face";
 import { ink, red } from "../art/draw";
 import {
   describe,
@@ -66,6 +66,9 @@ interface Options {
   announce: (text: string) => void;
 }
 
+/** How long he squints, laughs or winks before he looks at you again. */
+const WATCH_MS = 900;
+
 const isPart = (name: string): name is Part =>
   (partNames as string[]).includes(name);
 /**
@@ -81,6 +84,8 @@ export class Tiny {
   readonly gaze: Gaze;
   place: Place;
   mood: Mood;
+  /** The mood has lasted a while, so eyes that it shut are open again and can follow you. */
+  watching = false;
   /** Left alone at home he has a chai, then nods off. */
   idle: "no" | "tea" | "asleep" = "no";
   job: JobId = latestJob;
@@ -158,6 +163,7 @@ export class Tiny {
     this.listening.abort();
     this.timers.clearAll();
     this.fidgets.stop();
+    this.gaze.stop();
     this.arms.stop();
   }
 
@@ -233,15 +239,16 @@ export class Tiny {
     return moodFor(this.place, this.job, item);
   }
 
-  wear(next: Mood) {
+  wear(next: Mood, watching = false) {
     this.showMark(next);
     this.rig.part("dip").classList.toggle("doze", next === "sleepy");
-    if (next === this.mood) return;
+    if (next === this.mood && watching === this.watching) return;
     this.mood = next;
+    this.watching = watching;
     const host = this.rig.part("tilt").querySelector<SVGGElement>(".face")!;
     const eyes = () => host.querySelector(".eyes");
     const swap = () => {
-      host.innerHTML = face(this.mood);
+      host.innerHTML = face(this.mood, this.watching);
       this.gaze.refresh();
     };
     if (this.first || this.media.still.matches) swap();
@@ -285,17 +292,21 @@ export class Tiny {
 
   /** Back to his resting face. Running down a list should not flick through faces, so that waits a moment. */
   settle(wait = 0) {
-    this.timers.clear("settle");
+    this.timers.clear("settle", "watch");
     if (this.flash) return;
     const rest = () => {
-      if (!this.flash) this.wear(this.restingMood);
+      if (this.flash) return;
+      const mood = this.restingMood;
+      this.wear(mood, mood === this.mood && this.watching);
+      if (!this.watching && shutsEyes(mood) && mood !== "sleepy")
+        this.timers.set("watch", () => this.wear(mood, true), WATCH_MS);
     };
     if (wait && !this.first) this.timers.set("settle", rest, wait);
     else rest();
   }
 
   react(mood: Mood, ms = 1100, mark: Mood | "" = mood) {
-    this.timers.clear("settle");
+    this.timers.clear("settle", "watch");
     this.flashMark = mark;
     this.flash = mood;
     this.wear(mood);
@@ -331,7 +342,15 @@ export class Tiny {
     if (moved && isWorkView(before) && isWorkView(place))
       return this.turnTo(place, before);
 
-    this.timers.clear("flash", "strike", "settle", "point", "peek", "relax");
+    this.timers.clear(
+      "flash",
+      "strike",
+      "settle",
+      "watch",
+      "point",
+      "peek",
+      "relax",
+    );
     this.flash = this.strike = "";
     this.idle = "no";
     this.finished = this.relaxed = false;
@@ -442,6 +461,7 @@ export class Tiny {
   }
 
   resized() {
+    this.gaze.wake();
     this.spot = this.stage.getBoundingClientRect();
   }
 
