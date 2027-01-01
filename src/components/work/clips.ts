@@ -1,4 +1,4 @@
-import { pieces } from "@/data/work";
+import type { Piece } from "@/data/work";
 import { NARROW } from "@/lib/breakpoints";
 
 /** Every clip and its still are filmed 4 by 3, in two widths. */
@@ -27,9 +27,11 @@ function clipPath(slug: string) {
   return size(slug, "mp4");
 }
 
+/** More than hang on the wall at once, so what is thrown away is never on screen. */
+const KEPT = 40;
 const loaded = new Map<string, Promise<string>>();
 
-/** Clips are fetched whole and kept, so that changing views never loads one twice. */
+/** Clips are fetched whole and the last ones are kept, so that changing views never loads one twice. */
 export function loadClip(slug: string) {
   const known = loaded.get(slug);
   if (known) return known;
@@ -43,18 +45,18 @@ export function loadClip(slug: string) {
     // The browser can still try to stream it.
     .catch(() => path);
   loaded.set(slug, clip);
+  const [oldest] = loaded;
+  if (loaded.size > KEPT) {
+    loaded.delete(oldest[0]);
+    void oldest[1].then((source) => URL.revokeObjectURL(source));
+  }
   return clip;
 }
 
-let postersLoaded = false;
-/** The torch can light any of them. */
-export function loadPosters() {
-  if (postersLoaded) return;
-  postersLoaded = true;
-  for (const { kind, slug } of pieces) {
-    if (kind !== "toy") continue;
-    const { sizes, srcSet, src } = poster(slug);
-    // `src` last: it starts the download.
-    Object.assign(new Image(), { sizes, srcset: srcSet, src });
-  }
+/** For the piece you may go to next. */
+export function loadPoster({ kind, slug }: Piece) {
+  if (kind !== "toy") return;
+  const { sizes, srcSet, src } = poster(slug);
+  // `src` last: it starts the download.
+  Object.assign(new Image(), { sizes, srcset: srcSet, src });
 }

@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react";
 import { covers } from "@/character/art/covers";
 import type { Piece } from "@/data/work";
 import { useReducedMotion, useTabVisible } from "@/lib/use-media";
@@ -13,15 +19,47 @@ interface Props {
   eager?: boolean;
 }
 
+/** An image, or the first letter of its name if there is none. */
+export function Still({
+  name,
+  ...image
+}: { name: string } & ComponentProps<"img">) {
+  const [missing, setMissing] = useState(false);
+  if (missing) return <Blank name={name} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      // It may have failed before React was there to hear of it.
+      ref={(element) => {
+        if (element?.complete && !element.naturalWidth) setMissing(true);
+      }}
+      alt=""
+      draggable={false}
+      // The wall keeps moving while it is unpacked.
+      decoding="async"
+      {...image}
+      onError={() => setMissing(true)}
+    />
+  );
+}
+
+function Blank({ name }: { name: string }) {
+  return (
+    <span className="blank" aria-hidden="true">
+      {name[0]}
+    </span>
+  );
+}
+
 /** The picture of a piece: a silent clip of the real thing, or a drawing where there is nothing public to film. */
 export function Art({ piece, play, eager }: Props) {
   const frame = useRef<HTMLSpanElement>(null);
   const [seen, setSeen] = useState(false);
   // Kept, because a new object would draw the cover again and restart it.
-  const cover = useMemo(
-    () => (piece.kind === "toy" ? undefined : { __html: covers[piece.slug]() }),
-    [piece],
-  );
+  const cover = useMemo(() => {
+    const draw = piece.kind === "toy" ? undefined : covers[piece.slug];
+    return draw && { __html: draw() };
+  }, [piece]);
   const still = useReducedMotion();
   const visible = useTabVisible();
   const moving = play && seen && visible && !still;
@@ -38,13 +76,12 @@ export function Art({ piece, play, eager }: Props) {
   return piece.kind === "toy" ? (
     <span className="art" data-art={piece.slug} ref={frame}>
       {/* The clip covers it as soon as it moves, so it has to be the same file in every view. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Still
+        key={`still ${piece.slug}`}
+        name={piece.name}
         {...poster(piece.slug)}
-        alt=""
         width={1280}
         height={960}
-        draggable={false}
         loading={eager ? undefined : "lazy"}
       />
       {/* A player keeps its film, so the next piece needs a new one. */}
@@ -56,12 +93,16 @@ export function Art({ piece, play, eager }: Props) {
       data-art={piece.slug}
       ref={frame}
     >
-      <svg
-        className="cover ink"
-        viewBox="0 0 400 300"
-        aria-hidden="true"
-        dangerouslySetInnerHTML={cover}
-      />
+      {cover ? (
+        <svg
+          className="cover ink"
+          viewBox="0 0 400 300"
+          aria-hidden="true"
+          dangerouslySetInnerHTML={cover}
+        />
+      ) : (
+        <Blank name={piece.name} />
+      )}
     </span>
   );
 }

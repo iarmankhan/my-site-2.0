@@ -36,7 +36,7 @@ function focusAfter(before: Place, place: Place, restored: boolean) {
   const back =
     restored && before.page === "look" && isChildOf(before, place)
       ? document.querySelector<HTMLElement>(
-          `.frame[data-item="${before.piece}"], [data-item="${before.piece}"] .tile`,
+          `.room [data-item="${before.piece}"], [data-item="${before.piece}"] .tile`,
         )
       : null;
   const target =

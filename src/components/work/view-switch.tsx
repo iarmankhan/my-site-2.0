@@ -38,7 +38,7 @@ export function ViewSwitch({ current, paused, onPause }: Props) {
         className="knob-button"
         aria-label={
           current === "torch"
-            ? "Pause the clips and the torch"
+            ? "Pause the clips and the wall"
             : "Pause the clips"
         }
         aria-pressed={paused}

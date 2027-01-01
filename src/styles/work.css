@@ -15,6 +15,13 @@
   display: block;
   object-fit: cover;
 }
+/* For a piece without a picture. */
+.art .blank {
+  display: grid;
+  place-items: center;
+  color: var(--soft);
+  font: 800 72px/1 var(--font-title);
+}
 .art video {
   pointer-events: none;
   opacity: 0;

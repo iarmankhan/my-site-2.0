@@ -63,22 +63,6 @@
         rgb(12 32 66/0.2) 66.6%,
         transparent calc(66.6% + 9px)
       ),
-      linear-gradient(rgb(255 255 255/0.13) 1px, transparent 1px) -1px -1px /
-        60px 60px,
-      linear-gradient(
-          90deg,
-          rgb(255 255 255/0.13) 1px,
-          transparent 1px
-        ) -1px -1px /
-        60px 60px,
-      linear-gradient(rgb(255 255 255/0.055) 1px, transparent 1px) -1px -1px /
-        12px 12px,
-      linear-gradient(
-          90deg,
-          rgb(255 255 255/0.055) 1px,
-          transparent 1px
-        ) -1px -1px /
-        12px 12px,
       var(--wall);
     clip-path: polygon(
       0 2px,
@@ -147,7 +131,7 @@
   }
 
   /* Cut off at that line, corner included: the walls, the beam and the light. */
-  .plan {
+  .sheet {
     display: block;
     position: absolute;
     inset: 0;
@@ -159,6 +143,31 @@
       calc(100% - var(--margin) - var(--fold)) calc(100% - var(--margin)),
       var(--margin) calc(100% - var(--margin))
     );
+  }
+  /* One square larger on every side, because it moves by up to a square. */
+  .squares {
+    display: block;
+    position: absolute;
+    z-index: -2;
+    inset: -60px;
+    background:
+      linear-gradient(rgb(255 255 255/0.13) 1px, transparent 1px) -1px -1px /
+        60px 60px,
+      linear-gradient(
+          90deg,
+          rgb(255 255 255/0.13) 1px,
+          transparent 1px
+        ) -1px -1px /
+        60px 60px,
+      linear-gradient(rgb(255 255 255/0.055) 1px, transparent 1px) -1px -1px /
+        12px 12px,
+      linear-gradient(
+          90deg,
+          rgb(255 255 255/0.055) 1px,
+          transparent 1px
+        ) -1px -1px /
+        12px 12px;
+    will-change: transform;
   }
   .sketch img {
     filter: brightness(0) invert(1);
@@ -178,7 +187,7 @@
   .lens .frame b {
     background: none;
   }
-  .frame:focus-visible .sketch {
+  .room:has(a:focus-visible) [data-lit] .sketch {
     outline-width: 3px;
   }
   .beam {
@@ -204,8 +213,7 @@
   /* The box in the corner of a drawing that says what it is. */
   .caption {
     bottom: calc(var(--margin) + 12px);
-    /* Up to the last row of pictures, also when one of them is lit and larger. */
-    width: min(31em, 69.2cqw - min(17cqw, 29.5cqh) * 0.6 - var(--him) - 30px);
+    width: min(31em, 58cqw - var(--him));
     max-width: none;
     padding: 11px 14px 41px;
     border: 1.5px solid rgb(234 243 255/0.8);
@@ -226,12 +234,6 @@
   }
 }
 
-/* The lowest names stay above the margin. */
-@container room (min-aspect-ratio: 1001/1000) {
-  :where(:root:not(.dark)) .wall li {
-    --y: calc(16.3cqh + var(--wide-row) * 30.8cqh);
-  }
-}
 @media (min-width: 720px) and (max-width: 1080px) {
   :where(:root:not(.dark)) {
     .caption {
@@ -358,7 +360,7 @@
   .lens .frame::before {
     background: var(--pencil);
   }
-  .plan > .wall :is(b, .sketch) {
+  .expanse :is(b, .sketch) {
     opacity: 0;
   }
   .lens [data-lit] {

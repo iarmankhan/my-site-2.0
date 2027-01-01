@@ -47,7 +47,13 @@ const wood = "#a65c3a",
       path("M-7-7Q0-10 7-7L6 6Q0 9-6 6Z", white, 'stroke-width="2"'),
       `translate(${x} ${y}) rotate(${r})`,
     );
-export const props: Record<PropId, (after: boolean) => string> = {
+type Draw = (after: boolean) => string;
+/** For a piece that has no thing of its own yet. */
+const parcel: Draw = (b) => crate(0, 0, yellow) + (b ? star(0, -50, 1) : "");
+export const drawProp = (id: PropId, after: boolean) =>
+  (props[id] ?? parcel)(after);
+
+const props: Partial<Record<PieceId, Draw>> & Record<ContactId, Draw> = {
   "git-tidy": (b) =>
     line("M0-32Q-4-52 1-66T-1-92", "#7b5a45", 4.4) +
     (b
@@ -266,7 +272,7 @@ export const props: Record<PropId, (after: boolean) => string> = {
       : path("M-42-52Q0-54 42-52V0H-42Z", paper) +
         line("M-41-51L0-22L41-51") +
         dot(0, -22, 7, red)) + line("M-41-1L-12-27M41-1L12-27", ink, 1.8),
-  github: (b) => props["git-tidy"](b),
+  github: (b) => drawProp("git-tidy", b),
   linkedin: (b) =>
     path("M-13-48V-59Q0-62 13-59V-48", "none", 'stroke-width="4"') +
     path("M-40-48Q0-51 40-48L41-1Q0 1-41-1Z", "#a56a48") +

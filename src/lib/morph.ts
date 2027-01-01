@@ -92,9 +92,19 @@ function widen({ x, y, radius }: Light, opens: boolean) {
   );
 }
 
-/** On the wall of the torch every piece is there twice. This is the one you see. */
+/** On the wall of the torch every piece is there twice, and again further on. This is one that you see. */
 const isSeen = (art: HTMLElement) => {
-  if (!art.closest(".room")) return true;
+  const room = art.closest(".room");
+  if (!room) return true;
+  const wall = room.getBoundingClientRect();
+  const box = art.getBoundingClientRect();
+  if (
+    box.right < wall.left ||
+    box.left > wall.right ||
+    box.bottom < wall.top ||
+    box.top > wall.bottom
+  )
+    return false;
   const isLit = art.closest("[data-lit]") !== null;
   return isLit === (art.closest(".lens") !== null);
 };
@@ -103,9 +113,19 @@ function nameParts(on: boolean, single?: string) {
   const name = (part: HTMLElement | null, value: string) => {
     if (part) part.style.viewTransitionName = on ? value : "";
   };
-  for (const art of document.querySelectorAll<HTMLElement>("[data-art]")) {
+  // A name can be given only once, and the lit one comes first.
+  const named = new Set<string>();
+  const arts = [
+    ...document.querySelectorAll<HTMLElement>(".lens [data-lit] [data-art]"),
+    ...document.querySelectorAll<HTMLElement>("[data-art]"),
+  ];
+  for (const art of arts) {
     const slug = art.dataset.art!;
-    if (on && ((single && slug !== single) || !isSeen(art))) continue;
+    if (on) {
+      if ((single && slug !== single) || named.has(slug) || !isSeen(art))
+        continue;
+      named.add(slug);
+    }
     name(art, `art-${slug}`);
   }
   name(document.getElementById("stage"), "him");

@@ -8,6 +8,7 @@ import { pieceAt, pieces, type Piece, type PieceId } from "@/data/work";
 import { sound } from "@/lib/sound/sound";
 import { AllWork } from "./all-work";
 import { Art } from "./art";
+import { loadPoster } from "./clips";
 
 function Visit({ piece }: { piece: Piece }) {
   switch (piece.kind) {
@@ -43,6 +44,11 @@ export function CloseUp({ slug, play }: { slug: PieceId; play: boolean }) {
   const piece = pieces[at];
   const previous = pieces[(at - 1 + pieces.length) % pieces.length];
   const next = pieces[(at + 1) % pieces.length];
+
+  useEffect(() => {
+    const timer = setTimeout(() => [previous, next].forEach(loadPoster), 1200);
+    return () => clearTimeout(timer);
+  }, [previous, next]);
 
   useEffect(() => {
     const step = (event: KeyboardEvent) => {

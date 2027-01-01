@@ -13,7 +13,7 @@ import {
   wash,
 } from "../art/draw";
 import { hands } from "../art/hands";
-import { props } from "../art/props";
+import { drawProp } from "../art/props";
 import { bookLean, shutBook } from "../art/scenery";
 import { isStriped } from "../arms";
 import { jobLooks } from "../scenes";
@@ -229,8 +229,8 @@ export function pendant(look: Look): { id: string; art: string } {
         dot(0, -39, 3) +
         `<text class="tag" text-anchor="middle" y="-14">${jobLooks[job].mark}</text>`,
     };
-  if (load) return { id: load, art: props[load](flipped) };
+  if (load) return { id: load, art: drawProp(load, flipped) };
   if (place.page === "contact")
-    return { id: "contact", art: props.email(false) };
+    return { id: "contact", art: drawProp("email", false) };
   return { id: "", art: "" };
 }

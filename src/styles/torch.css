@@ -23,30 +23,77 @@
   -webkit-touch-callout: none;
   /* Nothing scrolls here on a large screen, so a finger may take the torch anywhere. */
   touch-action: pinch-zoom;
+  cursor: grab;
+}
+.room[data-grabbed] {
+  cursor: grabbing;
+  .frame {
+    cursor: inherit;
+  }
 }
 /* The sheet of the blueprint, and what is on it. */
 .paper {
   display: none;
 }
-.plan {
+.sheet {
   display: contents;
 }
 
-/* Two walls lie exactly on each other, so they get their size from the room and not from what they are in. */
-.wall {
-  --f: min(17cqw, 29.5cqh);
+/* Lines on the sheet that move with the wall, only by day. */
+.squares {
+  display: none;
+}
+/* The wall goes on past its edges, and makes room for him and for the words. */
+.expanse,
+:root:not([data-room]) .lens {
+  --side: 7cqw;
+  --end: 9cqh;
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--side) calc(100% - var(--side)),
+      transparent
+    ),
+    linear-gradient(
+      transparent,
+      #000 var(--end) calc(100% - var(--end)),
+      transparent
+    ),
+    radial-gradient(
+      calc(var(--him) * 1.15) calc(var(--him) * 1.5) at calc(var(--him) * 0.48)
+        100%,
+      transparent 62%,
+      #000
+    ),
+    radial-gradient(
+      calc(var(--him) + 40em) calc(var(--him) * 0.98) at var(--him) 100%,
+      transparent 58%,
+      #000
+    );
+  mask-composite: intersect;
+}
+.expanse {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100cqw;
-  height: 100cqh;
+  inset: 0;
+}
+
+/*
+ * Two walls lie exactly on each other. This is the spot of the first picture, and
+ * the rest hang around it: see wall.ts. As wide as a picture, for the script to read.
+ */
+.wall {
+  --f: min(20cqw, 33cqh);
+  position: absolute;
+  left: 41cqw;
+  top: 31cqh;
+  width: var(--f);
+  will-change: transform;
 }
 .wall li {
-  --x: calc(11.6cqw + var(--wide-column) * 19.2cqw);
-  --y: calc(16.5cqh + var(--wide-row) * 31.6cqh);
   position: absolute;
-  left: calc(var(--x) - var(--f) / 2);
-  top: calc(var(--y) - var(--f) * 0.375 + var(--drop) * 1cqh);
+  left: calc((var(--x) - 0.5) * var(--f));
+  top: calc((var(--y) - 0.375) * var(--f));
   width: var(--f);
   height: calc(var(--f) * 0.75);
 }
@@ -99,21 +146,21 @@
 .sketch img {
   opacity: 0.5;
 }
+.sketch .blank {
+  color: var(--pencil);
+}
 .sketch::after {
   box-shadow: inset 0 0 0 1.5px var(--pencil);
   opacity: 0.75;
 }
-.frame:focus-visible {
-  outline: 0;
-}
-.frame:focus-visible .sketch {
+.room:has(a:focus-visible) [data-lit] .sketch {
   outline: 2px solid var(--ray);
   outline-offset: 4px;
 }
 
 /* The light. Its soft rim is the wall, painted over its edge. */
 .lens {
-  --r: min(15.8cqw, 27.5cqh);
+  --r: min(18.6cqw, 30.8cqh);
   position: absolute;
   top: 0;
   left: 0;
@@ -123,9 +170,6 @@
   border-radius: 50%;
   background: var(--glow);
   pointer-events: none;
-  will-change: transform;
-}
-.lens .wall {
   will-change: transform;
 }
 .lens::after {
@@ -150,11 +194,15 @@
     0 0 0 6.6px #292739,
     0 12px 18px 2px rgb(48 37 31/0.35);
 }
+.lens .blank {
+  background: var(--paper);
+  color: #30251f;
+}
 .lens .frame b {
   top: calc(100% + 11px);
   color: #30251f;
 }
-.room:has(.wall .frame:focus-visible) .lens [data-lit] .art {
+.room:has(a:focus-visible) .lens [data-lit] .art {
   outline: 3px solid #a3351e;
   outline-offset: 8px;
 }
@@ -163,7 +211,7 @@
   top: 0;
   left: 0;
   width: 100px;
-  height: calc(min(15.8cqw, 27.5cqh) * 2);
+  height: calc(min(18.6cqw, 30.8cqh) * 2);
   transform-origin: 0 50%;
   background: linear-gradient(
     90deg,
@@ -199,7 +247,6 @@
   bottom: 6cqh;
   width: fit-content;
   max-width: min(36cqw, 30em);
-  pointer-events: none;
 }
 /* The beam passes behind the words. In the dark this is not there. */
 .caption::before {
@@ -230,20 +277,16 @@
   line-height: 1.45;
 }
 
-/* Higher than wide, as on a tablet: three to a row. */
+/* Higher than wide, as on a tablet. */
 @container room (max-aspect-ratio: 1/1) {
   .wall {
-    --f: min(26.5cqw, 19.8cqh);
-  }
-  .wall li {
-    --x: calc(18cqw + var(--tall-column) * 32cqw);
-    --y: calc(10.5cqh + var(--tall-row) * 20cqh);
+    --f: min(32cqw, 24cqh);
   }
   .lens {
-    --r: min(24.5cqw, 18.4cqh);
+    --r: min(29.8cqw, 22.4cqh);
   }
   .beam {
-    height: calc(min(24.5cqw, 18.4cqh) * 2);
+    height: calc(min(29.8cqw, 22.4cqh) * 2);
   }
   .caption {
     bottom: 3.5cqh;
@@ -315,22 +358,23 @@
 }
 
 /*
- * A strip: one large picture at a time, with its neighbours looking in. It needs
- * the script, so without that even a phone gets the whole wall.
+ * A strip: one row of large pictures, one at a time in the middle. It needs the script,
+ * so without that even a phone gets the whole wall.
  */
 @container room (max-width: 559px) or (max-height: 399px) {
+  [data-room] .expanse {
+    --side: 9cqw;
+    --end: 0px;
+  }
   [data-room] .wall {
     --strip: 1;
-    /* Where the light is, from the left. */
-    --middle: 0.5;
-    --f: min(62cqw, 46cqh);
-    --step: calc(var(--f) * 1.15);
-    width: calc(var(--step) * 12);
-  }
-  [data-room] .wall li {
-    --x: calc(var(--middle) * 100cqw + var(--i) * var(--step));
-    --y: max(5cqh + var(--f) * 0.48, 34cqh);
     --grow: 1;
+    --f: min(62cqw, 46cqh);
+    left: 50cqw;
+    top: max(5cqh + var(--f) * 0.48, 34cqh);
+  }
+  [data-room] .wall li:not([data-row="0"]) {
+    display: none;
   }
   [data-room] .frame b {
     font-size: var(--text-small);
@@ -349,7 +393,7 @@
 /* He and the light stand side by side. */
 @container room (min-width: 420px) and (max-height: 399px) {
   [data-room] .wall {
-    --middle: 0.66;
+    left: 66cqw;
   }
   [data-room] .caption {
     bottom: 12px;

@@ -30,7 +30,7 @@ import {
   yellow,
 } from "./art/draw";
 import { face, lean, portrait, type Mood } from "./art/face";
-import { props } from "./art/props";
+import { drawProp } from "./art/props";
 import {
   bookLean,
   environment,
@@ -177,7 +177,7 @@ function pile(look: Look) {
 
 export function drawCargo(look: Look) {
   if (!look.load) return "";
-  return look.load === "books" ? pile(look) : props[look.load](look.flipped);
+  return look.load === "books" ? pile(look) : drawProp(look.load, look.flipped);
 }
 
 export function drawLoad(look: Look) {

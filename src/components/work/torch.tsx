@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import {
+  memo,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -12,58 +14,121 @@ import {
 } from "react";
 import { companion } from "@/character/companion";
 import { roomLines } from "@/data/copy";
-import { pieceAt, pieces, type Piece } from "@/data/work";
+import { pieceAt, pieces } from "@/data/work";
 import { sound } from "@/lib/sound/sound";
 import { useReducedMotion } from "@/lib/use-media";
-import { Art } from "./art";
+import { Art, Still } from "./art";
 import { loadClip } from "./clips";
 import { kindLabel } from "./gallery";
-import { TorchMotion } from "./torch-motion";
+import { TorchMotion, type WallView } from "./torch-motion";
+import {
+  cellsAround,
+  copyNear,
+  hook,
+  isSame,
+  pieceIn,
+  type Cell,
+} from "./wall";
 
 const isModified = (event: MouseEvent) =>
   event.metaKey || event.ctrlKey || event.shiftKey;
 
-/** Nobody hangs pictures straight. */
-const leans = [-1.2, 0.7, 0.4, -0.8, 1.1, -0.4, 0.9, -1, 0.5, -0.6, 1.2, -0.7];
-const drops = [0.2, -0.7, 0.5, -0.3, 0.6, -0.5, 0.4, -0.2, 0.7, -0.6, 0.1, 0.5];
+/** Where the wall was when you left it. */
+let lastView: WallView | undefined;
 
-/** Where a picture hangs, for the three shapes of the wall in torch.css. */
-function hook(i: number): CSSProperties {
-  // Two rows of five, and the rest on the right, where he is not in the way.
-  const low = Math.max(0, i - 9);
-  const place: Record<`--${string}`, number> = {
-    "--i": i,
-    "--wide-column": low ? 2 + low : i % 5,
-    "--wide-row": low ? 2 : Math.floor(i / 5),
-    "--tall-column": i % 3,
-    "--tall-row": Math.floor(i / 3),
-    "--lean": leans[i % leans.length],
-    "--drop": drops[i % drops.length],
+/** It starts on whatever he is carrying, or where you left it. */
+function firstView(): WallView {
+  const carried = pieceAt(companion.carrying);
+  const piece = carried < 0 ? pieceAt(companion.lit) : carried;
+  if (!lastView) return { cell: { col: piece, row: 0 } };
+  if (pieceIn(lastView.cell) === piece) return lastView;
+  const { x, y } = hook(lastView.cell);
+  return { ...lastView, cell: copyNear(piece, x, y, false) };
+}
+
+interface PictureProps {
+  col: number;
+  row: number;
+  lit: boolean;
+}
+
+function place({ col, row }: Cell): CSSProperties {
+  const { x, y, lean } = hook({ col, row });
+  const style: Record<`--${string}`, string> = {
+    "--x": x.toFixed(4),
+    "--y": y.toFixed(4),
+    "--lean": lean.toFixed(3),
   };
-  return place;
+  return style;
 }
 
-/** The pencil drawing of a picture, made from the same still. */
-function Sketch({ piece }: { piece: Piece }) {
+/** A pencil drawing with a name. The list for the keyboard has the real links, so these are only for a pointer. */
+const Drawing = memo(function Drawing({
+  col,
+  row,
+  lit,
+  onOpen,
+}: PictureProps & { onOpen: (event: MouseEvent, cell: Cell) => void }) {
+  const piece = pieces[pieceIn({ col, row })];
   return (
-    <span className="art sketch" data-art={piece.slug}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={`/work/${piece.slug}-sketch.webp`}
-        alt=""
-        width={680}
-        height={510}
+    <li
+      style={place({ col, row })}
+      data-row={row}
+      data-lit={lit ? "" : undefined}
+    >
+      <Link
+        className="frame"
+        href={`/projects/${piece.slug}`}
+        scroll={false}
+        tabIndex={-1}
         draggable={false}
-      />
-    </span>
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={(event) => onOpen(event, { col, row })}
+      >
+        {/* The pencil drawing of a picture, made from the same still. */}
+        <span className="art sketch" data-art={piece.slug}>
+          <Still
+            name={piece.name}
+            src={`/work/${piece.slug}-sketch.webp`}
+            width={680}
+            height={510}
+          />
+        </span>
+        <b>{piece.name}</b>
+      </Link>
+    </li>
   );
-}
+});
+
+/** The same picture in full color, for the light. */
+const Painting = memo(function Painting({
+  col,
+  row,
+  lit,
+  play,
+}: PictureProps & { play: boolean }) {
+  const piece = pieces[pieceIn({ col, row })];
+  return (
+    <li
+      style={place({ col, row })}
+      data-row={row}
+      data-lit={lit ? "" : undefined}
+    >
+      <span className="frame">
+        <Art piece={piece} play={play} eager />
+        <b>{piece.name}</b>
+      </span>
+    </li>
+  );
+});
 
 /**
  * All the work on the wall of a dark room, and his torch. By day the wall is a
- * blueprint. Away from the light the pictures are line drawings with their names, and those are the links. The
- * light is a round window on a second wall in front of it, in full color, that
- * only eyes can see. Without the script that one covers everything: lights on.
+ * blueprint. It has no end: it drifts by, and only what is near the view hangs on it.
+ * Away from the light the pictures are line drawings with their names. The
+ * light is a round window on a second wall in front of it, in full color.
+ * Without the script that one covers everything: lights on. Both are only for
+ * eyes and pointers, because pieces return on them. A list has every piece once.
  */
 export function Torch({
   play,
@@ -77,14 +142,12 @@ export function Torch({
 }) {
   const room = useRef<HTMLDivElement>(null);
   const motion = useRef<TorchMotion | null>(null);
-  // It starts on whatever he is carrying, or where you left it.
-  const [start] = useState(() => {
-    const carried = pieceAt(companion.carrying);
-    return carried < 0 ? pieceAt(companion.lit) : carried;
-  });
+  const list = useRef<HTMLUListElement>(null);
+  const [start] = useState(firstView);
   const [wasBurning] = useState(burning);
-  const [focus, setFocus] = useState(start);
-  const [lit, setLit] = useState<number | null>(null);
+  const [cells, setCells] = useState(() => cellsAround(start.cell));
+  const [focus, setFocus] = useState(start.cell);
+  const [lit, setLit] = useState(false);
   const still = useReducedMotion();
   const stillNow = useRef(still);
   useLayoutEffect(() => {
@@ -96,12 +159,13 @@ export function Torch({
     const torch = new TorchMotion({
       room: room.current!,
       stage: document.getElementById("stage")!,
-      start,
+      view: start,
       burning: wasBurning,
       still: () => stillNow.current,
-      onFocus(i, byYou) {
-        if (byYou) sound.play({ name: "lit", picture: i });
-        setFocus(i);
+      onCells: setCells,
+      onFocus(cell, byYou) {
+        if (byYou) sound.play({ name: "lit", picture: pieceIn(cell) });
+        setFocus(cell);
       },
       onLit: setLit,
       onSwitch: () => sound.play({ name: "torch" }),
@@ -115,29 +179,31 @@ export function Torch({
       if (!room.current?.clientWidth) return;
       switch (event.key) {
         case "ArrowLeft":
-          torch.step(-1);
+          torch.step(-1, 0);
           break;
         case "ArrowRight":
-          torch.step(1);
+          torch.step(1, 0);
           break;
         case "ArrowUp":
-          if (!torch.climb(-1)) return;
+          if (!torch.step(0, -1)) return;
           break;
         case "ArrowDown":
-          if (!torch.climb(1)) return;
+          if (!torch.step(0, 1)) return;
           break;
         default:
           return;
       }
       event.preventDefault();
-      if (document.activeElement?.matches(".frame"))
-        room.current
-          .querySelectorAll<HTMLElement>("a.frame")
-          [torch.at].focus({ preventScroll: true });
+      // The keyboard goes along.
+      if (list.current?.contains(document.activeElement))
+        list.current
+          .querySelectorAll("a")
+          [pieceIn(torch.at)].focus({ preventScroll: true });
     };
     document.addEventListener("keydown", keys);
     return () => {
       document.removeEventListener("keydown", keys);
+      lastView = torch.view;
       torch.destroy();
       motion.current = null;
       companion.shine(null);
@@ -146,35 +212,35 @@ export function Torch({
 
   // After the motion above, so that it is there to be told.
   useEffect(() => {
-    motion.current?.allowWander(play && !still);
+    motion.current?.allowDrift(play && !still);
   }, [play, still, start]);
 
+  const at = pieceIn(focus);
   useEffect(() => {
-    companion.lit = pieces[focus].slug;
-  }, [focus]);
+    companion.lit = pieces[at].slug;
+  }, [at]);
 
   // The next one is fetched early, so it already moves when the light gets there.
   useEffect(() => {
-    if (!play || still || lit === null) return;
-    const next = pieces[(lit + 1) % pieces.length];
+    if (!play || still || !lit) return;
+    const next = pieces[(at + 1) % pieces.length];
     if (next.kind === "toy") void loadClip(next.slug);
-  }, [lit, play, still]);
+  }, [lit, at, play, still]);
 
-  function open(event: MouseEvent, i: number) {
+  const open = useCallback((event: MouseEvent, cell: Cell) => {
     const torch = motion.current;
     if (isModified(event) || !torch) return;
     if (torch.justDragged) event.preventDefault();
-    // The keyboard opens any picture.
-    else if (event.detail && !torch.pointing && i !== torch.at) {
+    else if (!torch.pointing && !isSame(cell, torch.at)) {
       event.preventDefault();
-      torch.show(i);
+      torch.show(cell);
     } else {
-      torch.show(i);
+      torch.show(cell);
       sound.play({ name: "open" });
     }
-  }
+  }, []);
 
-  const shown = pieces[focus];
+  const shown = pieces[at];
   const label = kindLabel(shown);
   return (
     <>
@@ -182,11 +248,34 @@ export function Torch({
         <h1 tabIndex={-1}>Work</h1>
         <p className="door-line phone-only">{roomLines.work}</p>
         <p className="sum hint">
-          Point the torch at something. Click to look closer.
+          Point the torch or drag the wall. Click to look closer.
         </p>
         {children}
       </div>
       <div className="room" ref={room}>
+        <ul className="sr-only" ref={list}>
+          {pieces.map((piece, i) => (
+            <li key={piece.slug}>
+              <Link
+                data-item={piece.slug}
+                href={`/projects/${piece.slug}`}
+                scroll={false}
+                prefetch={false}
+                onClick={(event) => {
+                  if (isModified(event)) return;
+                  motion.current?.showPiece(i);
+                  sound.play({ name: "open" });
+                }}
+                onFocus={(event) => {
+                  if (event.currentTarget.matches(":focus-visible"))
+                    motion.current?.showPiece(i);
+                }}
+              >
+                {piece.name}. {piece.line}
+              </Link>
+            </li>
+          ))}
+        </ul>
         <span className="paper" aria-hidden="true">
           <i />
           <i />
@@ -199,47 +288,30 @@ export function Torch({
             />
           </svg>
         </span>
-        <div className="plan">
-          <ul className="wall">
-            {pieces.map((piece, i) => (
-              <li
-                key={piece.slug}
-                style={hook(i)}
-                data-lit={i === focus ? "" : undefined}
-              >
-                <Link
-                  className="frame"
-                  data-item={piece.slug}
-                  href={`/projects/${piece.slug}`}
-                  scroll={false}
-                  draggable={false}
-                  onClick={(event) => open(event, i)}
-                  onFocus={(event) => {
-                    if (event.currentTarget.matches(":focus-visible"))
-                      motion.current?.show(i);
-                  }}
-                >
-                  <Sketch piece={piece} />
-                  <b>{piece.name}</b>
-                  <span className="sr-only">. {piece.line}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <span className="beam" />
-          <div className="lens" aria-hidden="true">
+        <div className="sheet" aria-hidden="true">
+          <span className="squares" />
+          <div className="expanse">
             <ul className="wall">
-              {pieces.map((piece, i) => (
-                <li
-                  key={piece.slug}
-                  style={hook(i)}
-                  data-lit={i === focus ? "" : undefined}
-                >
-                  <span className="frame">
-                    <Art piece={piece} play={play && i === lit} eager />
-                    <b>{piece.name}</b>
-                  </span>
-                </li>
+              {cells.map((cell) => (
+                <Drawing
+                  key={`${cell.col} ${cell.row}`}
+                  {...cell}
+                  lit={isSame(cell, focus)}
+                  onOpen={open}
+                />
+              ))}
+            </ul>
+          </div>
+          <span className="beam" />
+          <div className="lens">
+            <ul className="wall">
+              {cells.map((cell) => (
+                <Painting
+                  key={`${cell.col} ${cell.row}`}
+                  {...cell}
+                  lit={isSame(cell, focus)}
+                  play={play && lit && isSame(cell, focus)}
+                />
               ))}
             </ul>
           </div>
@@ -249,7 +321,7 @@ export function Torch({
             {shown.name}{" "}
             <small>
               {label && `${label} · `}
-              {focus + 1} of {pieces.length}
+              {at + 1} of {pieces.length}
             </small>
           </b>
           <p>{shown.line}</p>

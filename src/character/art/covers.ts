@@ -26,7 +26,8 @@ const big = (art: string, x: number, y: number, s: number) =>
   `<g transform="translate(${x} ${y}) scale(${s})" stroke-width="${(2.7 / s) * 1.15}">${art}</g>`;
 const write = (d: string, delay: number, w = 6) =>
   `<path class="c-line" pathLength="1" style="animation-delay:${delay}s" d="${d}" stroke="${blue}" stroke-width="${w}"/>`;
-export const covers: Record<DrawnPieceId, () => string> = {
+/** One without a drawing gets its first letter instead. */
+export const covers: Partial<Record<DrawnPieceId, () => string>> = {
   "production-ai": () =>
     ground("#8fa9e0") +
     path(
